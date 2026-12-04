@@ -1,0 +1,9 @@
+*.edf
+*.EDF
+*.h5
+*.npz
+*.npy
+*.parquet
+*.csv
+__pycache__/
+.env

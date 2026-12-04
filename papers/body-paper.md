@@ -1,0 +1,266 @@
+# Two body signals, no fitted fusion: sleep staging from a heart signal and a pulse oximeter, on open data, with the failures reported
+
+Michal Planicka, Tepna project
+
+## Summary in plain words
+
+A sleep tracker without brain electrodes has to guess the sleep stage from the body. I built two such stagers from openly licensed recordings only: one reads the heart (an ECG lead with a breathing belt), the other a finger oximeter (oxygen saturation and pulse rate). This paper asks what happens when a device has both.
+
+The answer is simple. Averaging the two stagers' outputs, with no extra model, improves agreement with human scorers by about 0.03 kappa (measured before the final refit of the heart models) on 994 clinic nights that neither stager had seen. A single model trained on all signals together did worse, because few open recordings carry every signal. A version for a ring alone, which takes the heartbeat from the finger pulse, looked very good on 66 open nights and then failed on 2,029 unseen nights. I report that failure, and the other ideas that did not work, with the same care as the result.
+
+## Terms used in this paper
+
+- **Ensemble.** A finished stager: one model, or the average of a few models, that turns a night's signal into a stage for every 30 s.
+- **Four classes.** Wake, light sleep (N1 and N2), deep sleep (N3) and REM.
+- **Kappa.** Cohen's kappa: agreement with the human scorer beyond chance; 0 is chance, 1 is full agreement.
+- **Fit side, out of fold.** Scores on the open recordings used for fitting, each night scored by a model that did not see that person. These figures guided choices and are not estimates.
+- **Blind.** Scores on recordings that no model saw, evaluated once per question by a separate scoring session that fitted nothing. These are the estimates.
+- **Closed-form stager, formula.** A stager that is a table of coefficients and a fixed piece of arithmetic, with no neural network.
+
+## Abstract
+
+**Background.** Devices worn in sleep rarely carry one sensor. A chest strap with a finger or ring oximeter, or a ring that measures pulse and oxygen saturation, gives two body signals. How much the second signal adds to sleep staging, and how the two should be combined, is usually answered inside one restricted cohort and with a fused model.
+
+**Methods.** All models were fitted on openly licensed corpora only. A heart ensemble (one ECG lead with a breathing belt) and an oximetry ensemble (1 Hz oxygen saturation and pulse rate) were each built on their own list of open nights. The body ensemble is the equal-weight mean of their posteriors; nothing is fitted for it. The same mean was formed for two closed-form stagers that are coefficient tables. Each alternative (a network fed all signals together, a waveform member, a pulse-wave heart member for a ring-only device, a motion block, more fit corpora) was tested under a rule written before its run. A separate scoring session, which fitted nothing, scored 994 unseen clinic nights once per question.
+
+**Results.** With thirteen heart corpora the body ensemble scores kappa 0.560 (four classes) on the unseen clinic nights: +0.031 over its heart member (95 % interval +0.026 to +0.036) and +0.050 over the oximetry ensemble. The formula body ensemble scores 0.463, +0.030 over the better formula. As released, with the heart members refitted on twelve corpora, the two score 0.5585 and 0.4614. The gains over the members were measured with the thirteen-corpus heart members; the refitted members alone were not evaluated in these pairs. A single network fed heart, belt and oximetry inputs together was worse than the plain mean by 0.040 on the fit side. Adding the ECG waveform to the heart member raised the heart ensemble by 0.013 but did not raise the body ensemble (−0.002). A ring-only variant, with the heart member fed beats from the finger pulse wave, gained 0.079 on 66 held-out open nights. It then failed on 2,029 blind nights, where it scored below the oximetry network alone. Motion added nothing to a sequence network on 193 watch nights (+0.0002).
+
+**Conclusions.** A second body signal is worth about 0.03 kappa (measured with thirteen heart corpora) with no fitted fusion, for networks and for coefficient tables alike. The plain mean beat the fitted fusion because each member keeps its own larger list of fit nights. A fit-side gain on a few dozen nights of one laboratory family did not survive a blind evaluation; I report it as it fell.
+
+## 1 Introduction
+
+Sleep staging without an electroencephalogram relies on what the body does while the brain changes state: the heart slows and steadies, breathing becomes regular, oxygen saturation drifts and recovers. Each of these is recorded by a cheap sensor, and consumer devices combine several. Validation studies of such devices against the sleep laboratory report four-class agreement that is modest and varies widely between devices. In one side-by-side study of six devices, four-class agreement with the laboratory ran from kappa 0.20 to 0.52 [D1] (Table 1).
+
+**Table 1. Published validations of consumer devices against the sleep laboratory (figures as each abstract states them).**
+
+| ref | devices | sample | staging figure |
+|---|---|---|---|
+| [D1] | six wearables side by side: three wrist devices, a ring, a wrist strap and a forehead EEG patch | 53 healthy adults, one laboratory night | agreement with the laboratory over wake and the sleep stages: kappa 0.20, 0.25 and 0.28 for the three wrist devices, 0.43 for the ring, 0.44 for the strap, 0.52 for the forehead device |
+| [D2] | one multi-sensor wristband | 44 adults, one laboratory night | per-stage epoch accuracy in the main group: 0.81 light, 0.49 deep, 0.74 REM; deep sleep under-estimated by 24 minutes |
+| [D3] | a ring: movement, pulse-derived autonomic features, circadian features | 440 nights of 106 people, five-fold cross-validation | four-class accuracy 79 % (57 % from movement alone) |
+
+None is like for like with my figures: the samples are mostly healthy adults, and [D3] is tested by cross-validation inside its own data. The table shows the range a reader meets: four-class kappa from 0.2 to about 0.5 for body-worn devices in an independent comparison.
+
+Two questions follow for anyone building such a stager. What is a second signal worth, measured on people and clinics the model never saw? And how should two signals be combined: by one model that reads everything, or by two models that each read one signal?
+
+The common answer to the second question is a fused model, fitted on a large restricted cohort in which every night carries every signal. I did not take that route: I fit on openly licensed data only, and open nights that carry an ECG, a belt and an oximeter together are few. This constraint turned into the main finding. Two single-signal models, each fitted on every open night that carries its signal, averaged with equal weight, beat a single model fitted on the smaller set of nights that carry everything.
+
+The paper also reports, at the same level of detail, the combinations that failed:
+
+- a waveform member that helped the heart ensemble and not the pair;
+- a ring-only body ensemble that looked excellent on held-out open nights and failed blind;
+- a motion channel that gave nothing once the model had a sequence part;
+- more fit data that lowered the score.
+
+## 2 Data
+
+**Fit corpora.** Heart ensemble: 686 nights of 13 open corpora in the experiments, and 630 nights of twelve in the released models (section 4.1). Oximetry ensemble: 321 nights of six open corpora. Five corpora are in both lists. Of their nights, 267 carry both ensembles' posteriors and give the fit-side figures of this paper; 419 further nights carry the heart ensemble only and 64 the oximetry ensemble only. The stored oximetry posteriors cover 331 nights, ten more than the 321 of the fit list. Licences and records are listed in Table 1 of the two companion papers.
+
+**Blind test.** The data of "You Snooze, You Win", the PhysioNet/Computing in Cardiology Challenge 2018 [T1]: its 994 training recordings with public labels, 994 referred patients with one night each, called the clinic challenge set below. No model was fitted on it for these ensembles. For the ring-only question: 2,029 nights of a restricted research cohort with a finger pulse wave, never fitted, scored by the separate scoring session. Only pooled figures of that cohort are printed here; its per-night values are not published, as its data-use agreement requires.
+
+**Other sets.** Two open corpora with a finger pulse wave (66 nights), held out whole for the ring-only question; two open watch corpora (193 nights) for the motion question.
+
+## 3 Methods
+
+### 3.1 The members
+
+*Heart ensemble.* A whole-night sequence network on 361 per-epoch inputs from one ECG lead and a breathing belt, averaged with a second network on 1 Hz heart-period tracks (kappa 0.530 blind with thirteen corpora). It was not evaluated alone after the refit. A later ensemble adds a small network on the ECG waveform (0.5429; 0.5375 as released). *Oximetry ensemble.* The same kind of sequence network on 256 per-epoch features of 1 Hz oxygen saturation and pulse rate, averaged with a network on the raw 1 Hz series (0.510). *Closed-form stagers.* For each signal a two-pass multinomial formula, a coefficient table with no network (heart 0.4325, and 0.4303 as released; oximetry 0.402). Details are in the companion papers.
+
+### 3.2 The body ensemble
+
+For each epoch, the body ensemble's posterior is the arithmetic mean of the heart ensemble's and the oximetry ensemble's posteriors, and the stage is its largest entry. No weight, temperature or bias is fitted. The formula body ensemble is the same mean of the two closed-form stagers. A night that lacks one signal keeps the other member's stages; this fallback is a rule for use and was not scored here.
+
+### 3.3 Alternatives tested
+
+1. **A joint network**: one sequence network fed the heart, belt and oximetry inputs together, with presence flags (run 95.5).
+2. **The waveform heart member inside the body ensemble** (run 95.9).
+3. **A ring-only body ensemble**: the heart network fed beat times detected in the finger pulse wave in place of ECG beats, averaged with the oximetry ensemble (runs 96.1, 96.2); and the same network refitted on pulse-beat nights (run 97.3).
+4. **A motion block** for wrist devices, added to a pulse-rate network (run 97.1).
+5. **One more open clinic corpus** (285 apnoea-clinic recordings) added to both fit lists (run 95.2).
+
+### 3.4 Protocol and statistics
+
+Every alternative had a written rule (a minimum kappa difference with its interval clear of zero), an expectation and script hashes, committed before its run. Each question had one evaluation. The session that fitted the models loaded no label of a blind recording, and a separate scoring session, which fitted nothing, made each blind evaluation. Cohen's kappa [T2] on the argmax, four classes (wake, light, deep, REM), pooled over epochs; paired bootstrap over subjects, 1,000 resamples, 95 % percentile intervals. Fit-side figures are out of fold with folds grouped by subject, and are selection figures, not estimates.
+
+## 4 Results
+
+### 4.1 The body ensemble
+
+**Table 2. Blind, 994 clinic nights, four classes.** The first six rows are the experiment, with thirteen heart corpora. The last two rows are the released models.
+
+| model | kappa | body ensemble minus it (95 % interval) |
+|---|---|---|
+| heart ensemble (features and 1 Hz tracks) | 0.5297 | +0.0306 (+0.0255 to +0.0357) |
+| oximetry ensemble | 0.5104 | +0.0499 (+0.0435 to +0.0561) |
+| **body ensemble: plain mean of the two** | **0.5603** | |
+| heart formula | 0.4325 | +0.0301 (+0.0254 to +0.0348) |
+| oximetry formula | 0.4018 | +0.0608 (+0.0552 to +0.0667) |
+| **formula body ensemble** | **0.4626** | |
+| **released body ensemble (heart member refitted on twelve corpora)** | **0.5585** | |
+| **released formula body ensemble (heart formula refitted on twelve corpora)** | **0.4614** | |
+
+The gain is the same size for networks and for coefficient tables: 0.030 over the better member. On the fit side (267 open nights that carry both signals) the body ensemble scored 0.5690 against 0.5557 for the heart feature network, a gain of 0.0133 (interval +0.0043 to +0.0226) (run 95.3a). Here the blind gain was larger than the fit-side one, the reverse of what I saw for most single-line changes.
+
+**The released models.** One heart corpus states no terms for its data, so I refitted the heart models on the other twelve (run 99; the companion ECG paper gives the detail). The scoring session evaluated each refit once on the same 994 nights. The body ensemble with the refitted heart member scores 0.5585, lower by 0.0018 (interval 0.0007 to 0.0029). The formula body ensemble scores 0.4614, lower by 0.0013 (interval −0.0034 to +0.0009, which includes zero). The oximetry members are unchanged. The comparisons of this paper were run with thirteen heart corpora, and I did not repeat them.
+
+**Table 3. The same pairs on the fit side: 267 open nights that carry both signals, out of fold (selection figures).**
+
+| model | kappa | pair minus it (95 % interval) |
+|---|---|---|
+| heart feature network | 0.5557 | +0.0133 (+0.0043 to +0.0226) |
+| oximetry feature network | 0.4911 | +0.0779 (+0.0648 to +0.0907) |
+| plain mean of the two | 0.5690 | |
+| heart formula | 0.4406 | +0.0346 (+0.0243 to +0.0455) |
+| oximetry formula | 0.4313 | +0.0439 (+0.0326 to +0.0553) |
+| plain mean of the two formulas | 0.4752 | |
+
+Before the network pair was read I expected +0.02 to +0.04 on the fit side and got +0.013, at the low edge; the blind gain (+0.031) was inside the expected range.
+
+**Table 4. Per-class figures of the same blind evaluation.** The heart row is the present heart ensemble, which includes the waveform member; it is not the earlier heart member that the body ensemble averages. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed.
+
+| model | per-night kappa, quartile / median / quartile | recall W / L / D / R | precision W / L / D / R |
+|---|---|---|---|
+| heart ensemble (with waveform member), thirteen corpora | 0.428 / 0.545 / 0.642 | 0.727 / 0.799 / 0.528 / 0.602 | 0.636 / 0.763 / 0.646 / 0.794 |
+| oximetry ensemble | 0.382 / 0.510 / 0.616 | 0.696 / 0.738 / 0.642 / 0.576 | 0.622 / 0.772 / 0.531 / 0.676 |
+| body ensemble, thirteen heart corpora | 0.439 / 0.565 / 0.661 | 0.818 / 0.758 / 0.584 / 0.616 | 0.596 / 0.794 / 0.639 / 0.800 |
+| formula body ensemble, thirteen heart corpora | 0.340 / 0.462 / 0.563 | 0.646 / 0.760 / 0.573 / 0.461 | 0.562 / 0.740 / 0.567 / 0.693 |
+| heart ensemble, released | not computed | 0.7194 / 0.7948 / 0.5477 / 0.5873 | 0.6331 / 0.7616 / 0.6315 / 0.7935 |
+| body ensemble, released | not computed | 0.8188 / 0.7611 / 0.5760 / 0.6070 | 0.5945 / 0.7914 / 0.6459 / 0.8054 |
+| formula body ensemble, released | not computed | 0.6497 / 0.7581 / 0.5774 / 0.4524 | 0.5599 / 0.7398 / 0.5664 / 0.6881 |
+
+The two members fail differently, which is why their mean helps. The heart ensemble calls deep sleep sparingly (recall 0.53, precision 0.65); the oximetry ensemble calls it generously (0.64, 0.53). The body ensemble lands between them on deep sleep and gains most on wake: it finds 82 % of wake epochs against 73 % and 70 %. Its REM calls are right 80 % of the time. These per-class figures come from one descriptive evaluation by the scoring session, made after the models were fixed; it selected nothing. The heart row is the present heart ensemble, which includes the waveform member (0.5429); the body ensemble's own heart member is the earlier ensemble (0.5297), which was not in the per-class evaluation. The released refits are close to these figures. The released body ensemble finds 82 % of wake epochs, and its REM calls are right 81 % of the time. The released heart ensemble has deep-sleep recall 0.55 and precision 0.63.
+
+![per-class](figs/perclass-fig.png)
+
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven models of the descriptive evaluation.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+
+### 4.2 A fitted fusion lost to the plain mean
+
+One network fed all inputs scored 0.5294 out of fold against 0.5690 for the plain mean of the two single networks on the same 267 nights: −0.0396 (interval −0.0498 to −0.0298). The joint network can only be fitted on nights that carry every signal, about 215 per fold. Each single network is fitted on its own longer list (the heart network saw about 550 nights per fold). The joint network was also below the heart network alone on these nights (0.5294 against 0.5557). With open data, breadth per signal was worth more than a learned interaction between signals.
+
+### 4.3 A better heart member did not make a better pair
+
+The waveform network raised the heart ensemble from 0.5297 to 0.5429 blind (+0.0131, interval +0.0064 to +0.0198). The body ensemble built with that heart member scored 0.5582 against 0.5603 (−0.0021, interval −0.0064 to +0.0021) and was not adopted. My expectation (+0.005 to +0.015) was wrong. One possible explanation, not tested: what the waveform adds to beat features overlaps with what the oximeter already adds.
+
+### 4.4 A ring-only body ensemble: a fit-side gain that did not survive
+
+A ring measures a pulse wave and oxygen saturation at one site. If beat times from the pulse wave can stand in for ECG beats, a ring alone has both members.
+
+On two open corpora held out whole (66 nights), they could: the heart network scored 0.4508 from ECG beats and 0.4417 from pulse beats (−0.0090, interval holds zero). The mean of the pulse-fed heart network and the oximetry ensemble scored 0.4598 against 0.3803 for the oximetry ensemble alone: +0.0794 (interval +0.0570 to +0.1006) (run 96.1a).
+
+On 2,029 blind nights it failed. The pulse-fed pair scored 0.4072, below the oximetry network alone at 0.4236 (the feature network of the oximetry ensemble), and the pulse-fed heart network was 0.092 below the ECG-fed one. On the same nights the ECG-fed heart member added +0.033 to the oximetry network, so the pair itself held; the pulse beats did not (run 96.2a).
+
+A label-free check found the cause in the signal. On the open nights 98.8 % of the pulse detector's beats matched an ECG beat, with a 6 ms interval error; on the blind cohort 94.1 % matched, with a wider tail of errors. Sampling rate and number format were ruled out (run 96.4). Refitting the heart network on pulse-beat nights gave no improvement (+0.0032, interval −0.0210 to +0.0247) (run 97.3a).
+
+Published networks that read the raw finger pulse wave report four-class kappa from 0.54 on clinic patients [P1] to 0.75 on restricted research cohorts [P3], so the pulse wave itself is not the obstacle. My pulse route reduces the wave to beat times with a detector tuned on open recordings, and that reduction is what failed.
+
+I draw two lessons. A pulse wave is a heart source only as good as its beat detection on that recording chain, and open finger-pulse recordings are cleaner than the blind cohort's. And 66 held-out nights of one laboratory family, with an interval far from zero, were not evidence about another cohort.
+
+### 4.5 Motion, and more data
+
+Motion: on 193 nights of two watch corpora the sequence network with the motion block scored 0.5655 against 0.5653 without it (+0.0002, interval −0.0107 to +0.0110) (run 97.1a). An earlier tree model without a sequence part had gained 0.025 from the same block. Once a model reads the night as a sequence, pulse rate carries what motion told the tree.
+
+More data: adding 285 recordings of one more open apnoea-clinic corpus to the fit lists lowered the out-of-fold score of both ensembles (heart −0.025, oximetry −0.036); it is not used (run 95.2).
+
+![combinations](figs/body-fig-combinations.png)
+
+**Figure 2. Every tested combination, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on open nights. The two ring rows are the same construction on 66 held-out open nights and on 2,029 blind nights; the blind row is drawn without its interval.
+
+## 5 Discussion
+
+1. **What a second signal is worth.** About 0.03 kappa over the better single line, for a network and for a table. This was measured with thirteen heart corpora. It closes about a sixth of the distance from its heart member (0.530) to a single-channel EEG stager on the same nights (0.713).
+2. **Why not fuse.** A fused model needs nights that carry everything. Under an open-data rule those are a minority, and the plain mean lets each member use all of its nights. The mean is also the form a device can run when a sensor drops out: the other member is already a complete stager.
+3. **Complementary errors.** The members disagree most on deep sleep and wake (Table 4), the two classes where their physiology differs: saturation and pulse-rate recovery mark arousals and wake; heart-period regularity marks deep sleep.
+4. **The ring.** On present evidence a ring-only body ensemble is not supported; an oximeter beside an ECG is. The per-stretch quality of pulse beats is the untested next step, and its test needs a blind cohort not yet read for this question.
+5. **Comparison with devices.** Beside Table 1, the released body ensemble scores 0.5585 and the released formula body ensemble 0.4614, on referred clinic patients and from clinic-grade sensors. The comparison is not like for like in either direction: the published devices were tested on mostly healthy adults, who are easier to stage, and with consumer sensors, which are harder to read. What the table supports is modest: two open-data body-signal models, one of them a pair of coefficient tables, sit at or above the range that other studies report for commercial body-worn devices (a comparison across studies).
+6. **Selection against estimate.** Three results in this paper changed sign or size between a fit-side evaluation and a blind evaluation (Sections 4.1, 4.3, 4.4). I keep both in the tables.
+
+**The ceiling: agreement between human scorers.** Two trained scorers do not agree fully. A meta-analysis of eleven studies gives an overall five-stage kappa of 0.76 (95 % interval 0.71 to 0.81), with 0.57 for deep sleep and 0.69 for REM [S1]. A 72-recording study under the current manual gives the same 0.76 [S2]. In a programme with more than 2,500 scorers agreement with the majority score averaged 82.6 % and fell to 67.4 % for deep sleep, where telling N2 from N3 was the particular difficulty [S3]. These are five-stage figures and mine are four-class, so they are a scale and not a target. They also say where to expect trouble: deep sleep is the stage on which humans agree least after N1, and it is the weak class of the body ensemble. The formula body ensemble is weakest on REM.
+
+**Checks on the result.**
+
+| question | answer |
+|---|---|
+| Is the equal weight tuned? | No. No weight was ever fitted or compared on the test cohort; a fitted fusion was tested on the fit side and lost. |
+| Was the clinic set used to choose the pair? | No. The rule and the two member folders were fixed before the single read. |
+| Why does the ring result differ between fit side and blind? | Beat detection quality differs between the open recordings and the blind cohort (label-free check), and the open test was 66 nights of one family. |
+| Do the members share fit nights with the test? | No night of the clinic set is in any fit list of these ensembles. |
+
+## 6 Limitations
+
+**One test population.** The estimates rest on one clinic challenge set: 994 referred patients, one night each, in a sleep laboratory. A referred patient is not a healthy sleeper at home, and a first laboratory night is not a usual night. I have no night recorded at home with both sensors and with stages scored from a simultaneous sleep-laboratory recording. So the figures say what the body ensemble does on clinic recordings and not what it does on the devices it is meant for.
+
+**The heart member needs a belt.** The heart member of the body ensemble reads a breathing-belt block beside the ECG. A chest strap has no belt. My strap ensemble, the heart ensemble without the belt, scores 0.5162 against 0.5375 with it (released models; companion ECG paper). The pair of a strap ensemble and the oximetry ensemble was not evaluated on the clinic set, and I give no figure for it. A reader should not take 0.5585 as the figure for a strap and a ring.
+
+**A small fit set on one side.** The oximetry member was fitted on 321 nights of six open corpora, the heart member on 686 nights of 13 (630 nights of twelve as released). Only 267 nights carry both, and every fit-side figure of this paper comes from those 267. The fitted fusion that lost to the plain mean (Section 4.2) may have lost for want of nights; I cannot tell that from a loss to a better method.
+
+**The ring question rests on one cohort.** The pulse-fed pair failed on one restricted cohort of 2,029 nights. That is one recording chain. The label-free check gives a mechanism (fewer matched beats and a wider error tail), which makes the failure believable, but a second cohort with another finger sensor has not been read.
+
+**Four classes.** Light sleep is N1 and N2 together. The body ensemble does not tell N1 from N2 and nothing here bears on that.
+
+**Selection on the clinic set.** The body ensemble is the product of several evaluations of the same 994 nights (ledger, Appendix A). Each evaluation had its rule written first and was made once, but the nights are the same, and an estimate chosen after several looks is somewhat optimistic. I give no correction for it; the ledger lets a reader count the looks.
+
+## 7 Reproducibility
+
+As in the companion papers, every run has a rule written before it, hashes of its scripts, a dry run and a row in the run ledger (Appendix A), the failed runs included. The fit corpora are open and listed with their licences. Per-night values of restricted cohorts are not published. The formula body ensemble can be released whole as two coefficient tables and one line of arithmetic. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
+
+## Acknowledgements
+
+This work exists because other people recorded, scored and shared their data openly. I thank the creators and the participants of: Haaglanden HMC sleep staging database; DOD-H, the Dreem Open Dataset of healthy adults; DOD-O, the Dreem Open Dataset of apnoea patients; MIT-BIH polysomnographic database; UCD sleep apnoea database; CAP sleep database; iSLEEPS, first release; iSLEEPS, second release; COVISleep; AAUWSS wearable sleep study; ANPHY-Sleep; Surrey cEEGrid sleep data set; Mobile sleep lab; BOAS, the Bitbrain Open Access Sleep dataset; and of the PhysioNet/Computing in Cardiology Challenge 2018 data, on which the blind estimate is read. Each is cited in the reference lists of the companion papers and listed with its licence in Table 1 of the two companion papers. The restricted research cohort was used under its data-use agreement and is acknowledged in the wording that agreement asks for.
+
+**Restricted cohorts, used for verification only.** No model in this paper was fitted on this cohort. It was used as a blind test, and only pooled figures are printed. The data came from the National Sleep Research Resource (NSRR): the Multi-Ethnic Study of Atherosclerosis (MESA), sleep exam. I thank the participants and the investigators.
+
+Citations: Zhang GQ, Cui L, Mueller R, Tao S, Kim M, Rueschman M, Mariani S, Mobley D, Redline S. The National Sleep Research Resource: towards a sleep data commons. J Am Med Inform Assoc. 2018;25(10):1351-1358. doi:10.1093/jamia/ocy064 · Chen X, Wang R, Zee P, Lutsey PL, Javaheri S, Alcántara C, Jackson CL, Williams MA, Redline S. Racial/ethnic differences in sleep disturbances: the Multi-Ethnic Study of Atherosclerosis (MESA). Sleep. 2015;38(6):877-88. doi:10.5665/sleep.4732. Dataset doi:10.25822/n7hq-c406
+
+Funding statements, as each cohort asks: The Multi-Ethnic Study of Atherosclerosis (MESA) Sleep Ancillary study was funded by NIH-NHLBI Association of Sleep Disorders with Cardiovascular Health Across Ethnic Groups (RO1 HL098433). MESA is supported by NHLBI funded contracts HHSN268201500003I, N01-HC-95159, N01-HC-95160, N01-HC-95161, N01-HC-95162, N01-HC-95163, N01-HC-95164, N01-HC-95165, N01-HC-95166, N01-HC-95167, N01-HC-95168 and N01-HC-95169 from the National Heart, Lung, and Blood Institute, and by cooperative agreements UL1-TR-000040, UL1-TR-001079, and UL1-TR-001420 funded by NCATS. The National Sleep Research Resource was supported by the National Heart, Lung, and Blood Institute (R24 HL114473, 75N92019R002, 75N92025R00007).
+
+## Declarations
+
+- **Authorship.** One author, Michal Planicka.
+- **Not a medical device.** These models and formulas do not diagnose or treat any condition and are not FDA or CE cleared. They are for research and personal use only. © 2026 Michal Planicka; text and figures under CC BY 4.0.
+- **Use of AI.** The analysis code, the runs and the drafting of this text were done with AI assistance under the author's direction. The author set the questions and the rules, made every decision recorded in the run ledger, and is responsible for the content. No AI system is an author.
+- **Competing interests.** None declared.
+
+## References
+
+The data records and data papers of the fit corpora are listed once, in the reference lists of the two companion papers (heart signal; oximetry), and are not repeated here.
+
+- [D1] Miller DJ, Sargent C, Roach GD. A validation of six wearable devices for estimating sleep, heart rate and heart rate variability in healthy adults. Sensors (Basel) 2022;22(16):6317. doi:10.3390/s22166317
+- [D2] de Zambotti M, Goldstone A, Claudatos S, Colrain IM, Baker FC. A validation study of a consumer multi-sensor wristband compared with polysomnography in adults. Chronobiol Int 2018;35(4):465-476. doi:10.1080/07420528.2017.1413578
+- [D3] Altini M, Kinnunen H. The promise of sleep: a multi-sensor approach for accurate sleep stage detection using a wearable ring. Sensors (Basel) 2021;21(13):4302. doi:10.3390/s21134302
+- [P1] Korkalainen H, Aakko J, Duce B, et al. Deep learning enables sleep staging from photoplethysmogram for patients with suspected sleep apnea. Sleep 2020;43(11):zsaa098. doi:10.1093/sleep/zsaa098
+- [P3] Kotzen K, Charlton PH, Salabi S, et al. SleepPPG-Net: a deep learning algorithm for robust sleep staging from continuous photoplethysmography. IEEE J Biomed Health Inform 2023;27(2):924-932. doi:10.1109/JBHI.2022.3225363
+- [S1] Lee YJ, Lee JY, Cho JH, Choi JH. Interrater reliability of sleep stage scoring: a meta-analysis. J Clin Sleep Med 2022;18(1):193-202. doi:10.5664/jcsm.9538
+- [S2] Danker-Hopfe H, Anderer P, Zeitlhofer J, et al. Interrater reliability for sleep scoring according to the Rechtschaffen & Kales and the new AASM standard. J Sleep Res 2009;18(1):74-84. doi:10.1111/j.1365-2869.2008.00700.x
+- [S3] Rosenberg RS, Van Hout S. The American Academy of Sleep Medicine inter-scorer reliability program: sleep stage scoring. J Clin Sleep Med 2013;9(1):81-87. doi:10.5664/jcsm.2350
+- [T1] Ghassemi MM, Moody BE, Lehman LH, Song C, Li Q, Sun H, Mark RG, Westover MB, Clifford GD. You Snooze, You Win: the PhysioNet/Computing in Cardiology Challenge 2018. Comput Cardiol (2010) 2018;45. doi:10.22489/cinc.2018.049 (PMID 34796237; 1,983 recordings, of which the 994 with public labels are the test nights of this work)
+- [T2] Cohen J. A coefficient of agreement for nominal scales. Educ Psychol Meas 1960;20(1):37-46. doi:10.1177/001316446002000104
+
+
+## Appendix A. Run ledger
+
+Every row had its rule written and recorded before the run; the clock times show that order. Blind evaluations were made once each by the scoring session.
+
+| run | rule written | question | result | outcome |
+|---|---|---|---|---|
+| 95.2 | 2026-11-30 01:29 | add one open apnoea-clinic corpus (285 of 287 recordings converted) to both fit lists | 02:51: out-of-fold score lower on both ensembles, intervals clear of zero | corpus not used |
+| 95.3 | 02:54 | plain mean of heart and oximetry network posteriors, fit side | 02:55: +0.013 over the better model | rule met; sent to blind evaluation |
+| 95.3b | | the same, blind | 02:58: 0.5603 | **body ensemble adopted** |
+| 95.4 | 02:59 | plain mean of the two formulas, fit side | 03:00: +0.035 over the better formula | rule met; sent to blind evaluation |
+| 95.4b | | the same, blind | 03:04: 0.4626 | **formula body ensemble adopted** |
+| 95.5 | 05:14 | one network on heart, belt and oximetry inputs together | 05:38: 0.040 under the plain mean | rule missed; closed |
+| 95.6, 95.7 | 05:45, 06:52 | a network on the ECG waveform as a second heart member (seven, then thirteen corpora) | 06:52, 08:48: +0.023 over the feature network, confirmed on thirteen | rule met; sent to blind evaluation |
+| 95.9 | 08:48 | the waveform member blind: in the heart ensemble, and in the body ensemble | 14:51: heart ensemble 0.5429; body ensemble with it 0.5582 against 0.5603 | heart ensemble adopted; **body ensemble unchanged** |
+| 96.1 | 2026-11-30 21:19 | ring test: pulse-wave beats feed the heart network, two open corpora held out whole | 21:52: +0.079 over the oximetry network alone | rule met on the fit side |
+| 96.2 | 21:59 | the ring line, blind | 2026-12-01 00:29: below the oximetry network alone | rule failed; closed |
+| 96.3, 96.4, 96.4a | | label-free: why a third of nights are refused by the pulse path; beat agreement on open nights and on the blind cohort | 98.8 % of beats matched open, 94.1 % blind | diagnostic; explains 96.2 |
+| 96.5 | 01:43 | an open-licensed pretrained sleep encoder on the heart signal alone | 01:45: adds nothing to the heart ensemble | rule missed |
+| 97.1 | 2026-12-01 10:51 | wrist motion beside pulse rate in the oximetry network, two watch corpora | 11:27: +0.0002 | rule missed |
+| 97.2 | 11:29 | the strap ensemble: the heart ensemble without the belt | 11:55 fit side 0.5572; 12:34 blind 0.5135 | adopted as its own line, by a narrow pass |
+| 97.3 | 11:56 | pulse-beat nights in the fit of a pulse-fed heart network | 12:33: +0.0032, interval spans zero | rule missed |
+| 97.5 | 13:54 | breathing from the R-wave height for the strap | 15:18: +0.0035 | rule missed |
+| 97.6 | | label-free: a chest accelerometer as a breathing source | 15:33: a clear breathing line as often as a clinic belt | cannot be scored; no labelled night |
+| 97.4 | 15:56 | a heart member from a headband's own pulse sensor beside the EEG network | 17:29: +0.0136, interval touches zero | rule not met, narrowly |
+| 99 | 2026-12-03 | every heart model refitted on twelve corpora, without the corpus that states no data terms; each refit evaluated once | body ensemble 0.5585 (−0.0018); formula body ensemble 0.4614 (−0.0013) | **the refits are the released models**, as stated before the fits |
+
+Of fourteen pre-stated questions, five ended in an adoption or a confirmation and nine did not. The ledger of Appendix A has more rows than questions: the two halves of a paired run are one question, and a label-free diagnostic is not a question. The ring ensemble is the clearest case of the difference between the two kinds of figure: it passed on held-out open nights (run 96.1) and failed blind (run 96.2).

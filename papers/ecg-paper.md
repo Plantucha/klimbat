@@ -1,0 +1,419 @@
+# Sleep staging from one ECG lead, fitted on open data only: a network, a chest-strap version and a closed-form stager
+
+Michal Planicka, Tepna project
+
+## Summary in plain words
+
+A chest strap or an adhesive patch can record the heart's electrical signal (ECG) for weeks at home. I asked how well sleep stages can be read from that one signal, using only recordings that anyone may download and reuse.
+
+On 994 clinic nights that my models had never seen, the best model agrees with human scorers at kappa 0.54 when a breathing belt is worn as well. From the ECG alone, as a chest strap gives it, the figure is 0.52. A published network trained on about sixteen times as many restricted nights scores 0.55 on the same clinic's nights. A much simpler stager, a table of numbers with no neural network, reaches 0.43. I also report seven ideas that failed their tests, among them two pretrained models and two attempts to add more training nights.
+
+## Terms used in this paper
+
+- **Ensemble.** A finished stager: one model, or the average of a few models, that gives a stage for every 30 s of a night.
+- **Net.** A small neural network.
+- **Four classes.** Wake, light sleep (N1 and N2), deep sleep (N3) and REM.
+- **Kappa.** Cohen's kappa: agreement with the human scorer beyond chance; 0 is chance, 1 is full agreement.
+- **Fit side, out of fold.** Scores on the open recordings used for fitting, each night scored by a model that did not see that person. These figures guided choices and are not estimates.
+- **Blind.** Scores on recordings that no model saw, evaluated once per question by a separate scoring session that fitted nothing. These are the estimates.
+- **Closed-form stager, formula.** A stager that is a table of coefficients and a fixed piece of arithmetic, with no neural network.
+- **Posterior.** The four probabilities (one per stage) that a model gives to a 30 s epoch.
+- **Run.** One pre-stated experiment; the run numbers in the tables point to rows of the run ledger (Appendix A).
+
+## Abstract
+
+**Background.** Published heart-signal sleep stagers are mostly fitted on thousands of nights of restricted research cohorts and tested inside the same data. I ask what one ECG lead gives when every fitted night comes from an openly available corpus and every test cohort is unseen.
+
+**Methods.** The experiments fitted models on 686 nights of 13 openly available corpora (667,285 epochs). Twelve carry an explicit open licence and one states no terms for its data. The released models are refits on 630 nights of the twelve licensed corpora only. Three kinds of model read the same lead. The feature net takes 361 hand-made inputs per 30 s epoch into a small whole-night sequence network. The waveform net takes the ECG at 128 Hz into a small convolutional encoder and the same sequence head. The closed-form stager is a two-pass multinomial formula: a coefficient table with no network. Each change was adopted or dropped by a rule written before its run. A separate scoring session, which fitted nothing, scored the unseen cohorts once per question.
+
+**Results.** On 994 unseen clinic nights (four classes: wake, light, deep, REM) the heart ensemble scores kappa 0.5375 with a breathing-belt block and 0.5162 from the ECG alone, the case of a chest strap. These are the released models, fitted on twelve corpora; with a thirteenth, later removed, the figures were 0.5429 and 0.5135. A published network fitted on more than 10,000 restricted nights scores 0.55 on the same public clinic set. The closed-form stager scores 0.4303. On 14,492 nights of restricted cohorts, never fitted, the earlier ensemble scores 0.5552 as refitted (0.5572 with thirteen corpora). Adding a large clinical cohort to the thirteen-corpus fit lowered its figure (−0.0065, p 0.002). The equal-weight mean of the heart net and an oximetry net scores 0.5585, with no fitted weight.
+
+**Conclusions.** One ECG lead, open data only, gives a four-class kappa a little above 0.5 on unseen clinics. That is within 0.04 of a model fitted on about sixteen times as many restricted nights and evaluated on the same clinic. The waveform adds to beat features only as a second member of a mean; a breathing signal is worth about 0.02 for the released models (0.03 with thirteen corpora). A fitted fusion, a pretrained sleep encoder and more fit nights of the wrong kind each failed their rules.
+
+## 1 Introduction
+
+A night in a sleep laboratory gives one hypnogram. A chest strap or an adhesive patch records an electrocardiogram (ECG) for weeks at home. Heart rhythm changes with sleep stage: heart period lengthens and steadies in deep sleep, becomes irregular in rapid-eye-movement (REM) sleep, and reacts to every arousal. [1, 2] A stager that reads only the ECG would therefore put sleep architecture within reach of long home recordings, at a quality below the electroencephalogram but far above movement alone.
+
+A decade of work has shown that this is possible. Recurrent networks on heart-rate variability reach a four-class Cohen's kappa near 0.6 [3, 4]. A network fitted on more than ten thousand nights of instantaneous heart rate reaches 0.66 on held-out nights of the fit cohorts and 0.55 on an independent clinic set [5]. ECG with a respiratory effort signal reaches 0.585 for five stages [6]. A recent feed-forward network on one ECG lead reports a median five-stage kappa of 0.725 [7]. A review of deep learning on the ECG lists sleep staging among its established tasks [8].
+
+Three properties of this literature limit what a reader can take from it. First, the fits rest on restricted research cohorts or private clinic archives, so a reader cannot repeat the fit, and a device maker cannot ship it without the data owner's terms. Second, most figures are evaluated on a held-out part of the same cohorts that were fitted, which measures memory of a cohort's recording chain and scoring habits together with skill. Third, results that did not work are rarely printed, so the next group repeats them.
+
+This paper takes the opposite position on all three. (a) **Open data only.** Every fitted night comes from an openly available corpus (Table 1): 686 nights of 13 corpora in the experiments, and 630 nights of twelve in the released models. One corpus of the thirteen states no terms for its data; it is in no released model. (b) **Unseen cohorts only.** The estimate is evaluated on 994 clinic nights that no model met, once per question, by a separate scoring session that fits nothing. A second table gives an earlier ensemble on 14,492 nights of restricted cohorts that were never fitted. (c) **A stager that is a table.** Beside the networks I give a closed-form stager, a two-pass multinomial formula whose whole content is a coefficient table. The released table has 14,668 coefficients in both passes (run 99). I measure what it loses against the network it imitates. (d) **The negative results in full.** Seven levers were tried under rules written before their runs and failed them; they are reported with the same care as the adopted ones.
+
+My contributions are:
+
+- a heart ensemble with and without a breathing signal (kappa 0.5375 and 0.5162 on unseen clinic nights, as released);
+- the finding that the raw ECG waveform adds to beat features only as a second member of a mean;
+- the closed-form stager (0.4303 as released);
+- the measured worth of a breathing belt (about 0.02 as released; 0.03 with thirteen corpora);
+- the finding that more fit nights of a different kind lowered unseen scores twice;
+- a label-free measurement of how much of the night the network uses to place REM and deep sleep.
+
+## 2 Data and licences
+
+**Table 1. Fit corpora (heart list).** All 13 are openly available, and all 13 entered the experiments of this paper. Twelve carry an explicit open licence. One (dodo) states no terms for its data: it is in no released model (Table 2, last three rows) and is not redistributed.
+
+| corpus (short name used in the text) | kind | nights in the fit | licence | record |
+|---|---|---|---|---|
+| Haaglanden HMC sleep staging database (hmc) | clinic, mixed sleep disorders | 150 | CC BY 4.0 | physionet.org/content/hmc-sleep-staging |
+| DOD-H, the Dreem Open Dataset of healthy adults (dodh) | healthy adults, five scorers | 25 | MIT (data record) | doi 10.5281/zenodo.15900394 |
+| DOD-O, the Dreem Open Dataset of apnoea patients (dodo) | apnoea patients, five scorers | 56 | code MIT; data terms not stated: used in the experiments with citation, in no released model, not redistributed | published with its code |
+| MIT-BIH polysomnographic database (slpdb) | older clinic set | 16 | ODC-By 1.0 | physionet.org/content/slpdb |
+| UCD sleep apnoea database (ucddb) | apnoea clinic | 25 | ODC-By 1.0 | physionet.org/content/ucddb |
+| CAP sleep database (capslpdb) | clinic, healthy and disordered | 102 | ODC-By 1.0 | physionet.org/content/capslpdb |
+| iSLEEPS, first release (isleeps) | clinic set, first release | 38 | CC BY 4.0 | doi 10.5281/zenodo.14873844 |
+| iSLEEPS, second release (isleeps2) | clinic set, second release | 60 | CC BY 4.0 | doi 10.6084/m9.figshare.29253068.v2 |
+| COVISleep (covisleep) | adults with chronic insomnia | 89 | CC BY 4.0 | doi 10.5281/zenodo.10527276 |
+| AAUWSS wearable sleep study (aauwss) | wearable sleep study, 13 adults | 16 | CC BY 4.0 | doi 10.5281/zenodo.16919071 |
+| ANPHY-Sleep (anphy) | healthy adults | 29 | CC0 1.0 | osf.io/r26fh |
+| Surrey cEEGrid sleep data set (surrey) | healthy adults, ear-EEG study | 20 | CC0 | doi 10.18112/openneuro.ds005207.v1.0.0 |
+| Mobile sleep lab (msl) | mobile sleep laboratory, 15 adults, 4 nights each | 60 | CC BY 4.0 | doi 10.5281/zenodo.14020530 |
+| **all** | | **686** (609 subjects) | | |
+| **released models: all but dodo** | | **630** | | |
+
+Night counts are the nights that enter the heart fit. A corpus may hold a few more recordings than are used (a night without a usable ECG or label span is left out before any feature is made). The licence of each corpus was checked at its source; a supplementary licence table lists the citation each record asks for.
+
+**Test cohorts, never fitted.** (1) The data of "You Snooze, You Win", the PhysioNet/Computing in Cardiology Challenge 2018 [9]: its 994 training recordings with public labels, 994 referred patients with one night each, called the clinic challenge set below (892,262 epochs); the estimate of this paper. (2) Restricted research cohorts under data-use agreements: 14,492 nights of 13,469 subjects; pooled and per-cohort figures only. (3) A wrist-pulse set of 98 nights for the pulse route (section 4.6).
+
+**Labels.** Five-stage scoring merged to four classes (N1 and N2 = light). Where a corpus was scored under the older eight-stage rules, stages 3 and 4 are merged to deep. One mapping function serves every corpus, and movement time, artefact and unscored epochs carry no label and enter neither a fit nor a score. Scoring as each record states it: hmc, the AASM manual, version 2.4; ucddb, the Rechtschaffen and Kales rules, one technologist; capslpdb, the Rechtschaffen and Kales rules; covisleep, sleep physicians under the AASM rules (version not stated); aauwss, one rater, AASM rules (version not stated); isleeps, the 2017 manual according to its data paper [10]. The label files of slpdb carry stages 1 to 4, the older rules. The label files of dodh, dodo, isleeps2, anphy, surrey and msl carry the stage names N1 to N3 of the AASM rules; the labels of dodh and dodo are the published consensus of five scorers. Three of the 13 corpora (143 of 686 nights) thus follow the older rules, and a stager fitted on all of them carries a mixture of the two conventions for deep sleep.
+
+## 3 Methods
+
+### 3.1 Protocol
+
+All model fitting used the open corpora of Table 1 and nothing else. Model choice was made on out-of-fold nights of those corpora: five folds grouped by subject, so that every night of a person, and every derived view of one night, falls in one fold (a check of all fold assignments found no violation). I call an out-of-fold figure on the fit corpora a *selection figure*; it chooses between models and is never quoted as an estimate of performance.
+
+Every change to an ensemble was a pre-stated test. Before a run I wrote down the rule that would adopt or drop the change (a minimum difference in kappa and a condition on its interval), my expectation, and the hashes of the scripts. The text was recorded with a time stamp before the run started. Each question was evaluated once. Where an expectation proved wrong I say so in the results.
+
+Two sessions shared the work. The fitting session built every model and never loaded a label of a test cohort. A separate scoring session, which fitted nothing, checked the hashes against the pre-statement, scored the stored posteriors once, and reported aggregates only.
+
+### 3.2 Feature net
+
+For every 30 s epoch I compute 361 inputs in three signal blocks.
+
+The ECG block has 155 columns:
+
+- the mean beat interval, its standard deviation, the root mean square of successive differences and the share of successive differences above 50 ms;
+- spectral power of the interval series in the very-low, low and high bands, their ratio and the high-band peak frequency [11];
+- a short-term fractal exponent [12];
+- the power and peak frequency of respiration estimated from the ECG;
+- cardiorespiratory coherence in the high band [13];
+- the share of the window with usable beats.
+
+Each quantity is computed over windows of 60, 150 or 300 s and is given five times: as it is, as a mean over 2, 10 and 30 epochs each side, and as its departure from a 30-epoch surround. The second block has 105 columns of first differences of the same quantities, and the third has 95 columns from a thoracic breathing belt. Two time-of-night columns, a missing-data share and three presence flags, which tell the network which blocks a night carries, complete the list. Appendix B gives all 361 names (the saved model lists 155, 105 and 95 columns for the three blocks).
+
+The network reads the whole night as one sequence. A 1x1 convolution maps the inputs to 64 channels. Six residual blocks follow, each a dilated convolution of width 5 (dilations 1, 2, 4, 8, 16, 32; group normalisation, GELU, dropout 0.1) and a 1x1 convolution, giving a receptive field of about 253 epochs, roughly two hours. A bidirectional gated recurrent layer of width 64 and a linear layer give four logits per epoch. The network has 222,596 parameters. It is fitted with uniform class weights for 14 passes, and five seeds are averaged. The optimiser is AdamW with weight decay 0.01 and a one-cycle learning-rate schedule that peaks at 0.002 after 15 % of the steps; a step is 16 nights and gradients are clipped at norm 1. The stage of an epoch is the largest posterior.
+
+The strap variant is the same network fitted without the 95 belt columns, for a device that records an ECG and no breathing signal.
+
+### 3.3 Raw-seconds net and waveform net
+
+The raw-seconds net reads a 1 Hz series of heart period and related tracks through a U-shaped convolutional network; its mean with the feature net was the heart ensemble until the waveform net was added.
+
+The waveform net reads the ECG itself. The stored signal is resampled to 128 Hz, high-passed at 0.5 Hz, divided by the night's 99th percentile of its absolute value and clipped at 4. Four strided convolutions (47,328 parameters) turn each epoch into one 64-vector, and the sequence part of the feature net turns the night of vectors into stages. It is fitted for 24 passes on crops of 384 epochs; the pass with the best inner-validation score is kept. Fifteen models (five folds, three seeds) are averaged.
+
+An ensemble is the equal-weight mean of its members' posteriors. No weight is fitted: a fitted fusion was tested and lost to the plain mean (Section 4.4).
+
+### 3.4 Closed-form stager
+
+The closed-form stager has no network. Its first pass is a multinomial logistic formula on the 361 inputs with a low-rank second-order part of rank 8, which lets pairs of inputs interact without a full quadratic table.
+
+Its second pass has the same form and reads the inputs together with 55 columns made from the first pass's posteriors of the same night:
+
+- the posteriors of the two epochs before and after;
+- their means over 5 and 10 epochs each side;
+- their means over the 20, 40 and 80 minutes before and after the epoch, each side apart;
+- the minutes since the first pass last called deep sleep, REM and wake, capped at 120.
+
+The formula thus sees some of the context that Section 4.5 shows the network uses. A night's first-pass posteriors always come from a first-pass fit that did not hold that night.
+
+The whole stager is a coefficient table and a page of arithmetic. A reference implementation in plain array code, with synthetic test vectors, reproduces my fitting code on 25 open nights without a single changed stage.
+
+### 3.5 Statistics
+
+Agreement is Cohen's kappa [14] between the largest-posterior stage and the scored stage, on four classes (wake, light, deep, REM), pooled over all epochs of a cohort. A difference between two models on the same nights is given with a 95 % percentile interval from a paired bootstrap over subjects with 1,000 resamples; a person's nights are drawn together.
+
+## 4 Results
+
+### 4.1 The heart ensemble on unseen nights
+
+**Table 2. Blind, four classes, 994 clinic nights.** The first seven rows are the experiments, run with thirteen corpora. The last three rows are the released models, refitted on twelve corpora (run 99).
+
+| model | kappa | against | difference (95 % interval) | run |
+|---|---|---|---|---|
+| feature net + raw-seconds net (earlier ensemble) | 0.5297 | ensemble before it, 0.5178 | +0.0119 (+0.0064 .. +0.0181) | 70.9 |
+| **heart ensemble: that ensemble + waveform net** | **0.5429** | 0.5297 | +0.0131 (+0.0064 .. +0.0198) | 95.9 |
+| strap, feature net without belt | 0.5026 | | | 97.2c |
+| **strap ensemble: no-belt feature net + waveform net** | **0.5135** | 0.5026 | +0.0109 (+0.0058 .. +0.0165) | 97.2c |
+| strap ensemble against the ensemble with belt | | 0.5429 | −0.0294 (−0.0356 .. −0.0232) | 97.2c |
+| closed-form stager, two passes, low-rank first pass | 0.4325 | | | 91.5 |
+| closed-form, two passes, earlier form | 0.4274 | its first pass, 0.3795 | | 75.P4 |
+| **released heart ensemble, twelve corpora** | **0.5375** | thirteen-corpus heart ensemble, 0.5429 | −0.0053 (−0.0071 .. −0.0037) | 99.1f |
+| **released strap ensemble, twelve corpora** | **0.5162** | released heart ensemble, 0.5375 | −0.0214 (−0.0270 .. −0.0156) | 99.4b |
+| **released closed-form stager, twelve corpora** | **0.4303** | thirteen-corpus stager, 0.4325 | −0.0022 (−0.0054 .. +0.0010) | 99.2c |
+
+With thirteen corpora the heart ensemble scores 0.5429. Its newest member, the waveform network, is weaker alone than the feature network (fit side 0.5140 against 0.5604). Its worth is as a second member of the mean, which rises to 0.5857 on the fit side (+0.0253, interval +0.0192 to +0.0319, 686 nights) and by +0.0131 on the unseen nights. The gain was smaller on unseen nights than on the fit side both with the belt (+0.013 against +0.025) and without it (+0.011 against +0.040), the usual direction for a selected change.
+
+Without the breathing belt the same construction scores 0.5135, again with thirteen corpora. The belt is therefore worth 0.029 kappa (interval 0.023 to 0.036), more than I expected before the run and more than any modelling change in this paper.
+
+**The released models.** One of the thirteen corpora, the apnoea set of the Dreem Open Datasets, states no terms for its data. I therefore refitted every heart model without it, on 630 nights of twelve corpora, with no other change (run 99). The scoring session evaluated each refit once on the same 994 nights. The heart ensemble scores 0.5375, lower by 0.0053 (interval 0.0037 to 0.0071). The closed-form stager scores 0.4303, lower by 0.0022 (interval −0.0054 to +0.0010, which includes zero). The strap ensemble scores 0.5162. Its thirteen-corpus predictions were not kept, so the difference to 0.5135 is unpaired and shows no gain. Between the released models the belt is worth 0.021 kappa (interval 0.016 to 0.027). The experiments above and in the sections below were run with thirteen corpora, and I did not repeat them.
+
+**Table 3. Per-class figures on the 994 clinic nights.**
+
+| model | kappa | per-night kappa, quartile / median / quartile | recall W / L / D / R | precision W / L / D / R |
+|---|---|---|---|---|
+| heart ensemble (with belt), thirteen corpora | 0.5429 | 0.428 / 0.545 / 0.642 | 0.727 / 0.799 / 0.528 / 0.602 | 0.636 / 0.763 / 0.646 / 0.794 |
+| closed-form heart stager, thirteen corpora | 0.4325 | 0.307 / 0.427 / 0.538 | 0.648 / 0.750 / 0.508 / 0.435 | 0.520 / 0.725 / 0.569 / 0.709 |
+| body ensemble (heart + oximetry networks), thirteen heart corpora | 0.5603 | 0.439 / 0.565 / 0.661 | 0.818 / 0.758 / 0.584 / 0.616 | 0.596 / 0.794 / 0.639 / 0.800 |
+| formula body ensemble, thirteen heart corpora | 0.4626 | 0.340 / 0.462 / 0.563 | 0.646 / 0.760 / 0.573 / 0.461 | 0.562 / 0.740 / 0.567 / 0.693 |
+| heart ensemble (with belt), released | 0.5375 | not computed | 0.7194 / 0.7948 / 0.5477 / 0.5873 | 0.6331 / 0.7616 / 0.6315 / 0.7935 |
+| strap ensemble, released | 0.5162 | not computed | 0.5980 / 0.7950 / 0.6071 / 0.6084 | 0.6732 / 0.7502 / 0.5784 / 0.7207 |
+| closed-form heart stager, released | 0.4303 | not computed | 0.6527 / 0.7435 / 0.5223 / 0.4231 | 0.5134 / 0.7261 / 0.5701 / 0.7032 |
+| body ensemble, released | 0.5585 | not computed | 0.8188 / 0.7611 / 0.5760 / 0.6070 | 0.5945 / 0.7914 / 0.6459 / 0.8054 |
+| formula body ensemble, released | 0.4614 | not computed | 0.6497 / 0.7581 / 0.5774 / 0.4524 | 0.5599 / 0.7398 / 0.5664 / 0.6881 |
+
+These figures come from one descriptive evaluation by the scoring session, made after the models were fixed, under its own written rule: 994 clinic nights per line, no length or label mismatch. The evaluation selected nothing. W wake, L light, D deep, R REM. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed.
+
+- These notes use the released rows. Deep sleep is the weak class of the heart ensemble: half of the scored deep epochs are found (recall 0.55), and nearly two thirds of the called ones are right (precision 0.63). REM is called cautiously (recall 0.59, precision 0.79).
+- The formula loses most on REM (recall 0.42 against 0.59) and wake; its deep recall is close to the network's (0.52 against 0.55).
+- Adding the oximetry network raises wake recall most (0.72 to 0.82) and deep recall a little (0.55 to 0.58). The body ensemble uses the earlier heart ensemble as its member.
+- A typical night: the median per-night kappa equals the pooled figure (0.545 against 0.543); a quarter of nights scored below 0.43. These per-night figures are from the thirteen-corpus row.
+- Without the belt the strap ensemble finds less wake than the heart ensemble (recall 0.60 against 0.72) and calls deep sleep more often (recall 0.61 against 0.55, precision 0.58 against 0.63). The thirteen-corpus strap ensemble has no per-class row: its predictions on the clinic set were not kept.
+
+
+![per-class](figs/perclass-fig.png)
+
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven models of the descriptive evaluation.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+
+### 4.2 Restricted cohorts
+
+**Table 4. Earlier ensemble (0.5297 on the clinic set), restricted cohorts, never fitted.**
+
+| cohort | nights | kappa, open-only fit | with the clinic set added to the fit | difference (95 % interval) |
+|---|---|---|---|---|
+| pool | 14,492 | 0.5572 | 0.5507 | −0.0065 (−0.0081 .. −0.0048), p 0.002 |
+| Sleep Heart Health Study, visit 1 | 5,134 | 0.6014 | 0.6087 | +0.0074 (+0.0050 .. +0.0097) |
+| Sleep Heart Health Study, visit 2 | 2,651 | 0.5670 | 0.5829 | +0.0160 (+0.0125 .. +0.0195) |
+| Multi-Ethnic Study of Atherosclerosis | 2,056 | 0.5426 | 0.5407 | −0.0019 (−0.0071 .. +0.0032) |
+| Cleveland Family Study | 730 | 0.6819 | 0.6682 | −0.0137 (−0.0199 .. −0.0069) |
+| Osteoporotic Fractures in Men Study | 3,921 (2,898 subjects) | 0.4879 | 0.4546 | −0.0333 (−0.0367 .. −0.0302) |
+
+Night counts are per signal as loaded: each paper keeps the nights that carry its own signal, so the count of one cohort or corpus can differ by a few nights between the companion papers. The ensemble was never fitted on any of these cohorts. It reads higher on most of them than on the clinic set: 0.557 pooled with thirteen corpora (0.555 as refitted), 0.60 on the largest cohort and 0.68 on the family cohort (both with thirteen corpora). On the cohort of older men it scores 0.49, its lowest figure anywhere. The clinic set is the harder population (referred patients, one clinic's scoring), and I keep it as the headline because it is the cohort that the fitting session never touched in any form.
+
+The third and fourth columns are a test of more data. Adding about a thousand clinic nights to the fit lowered the pooled figure by 0.0065 (interval clear of zero). Two cohorts rose, two fell and one did not move (Table 4; a further guard cohort, which is outside the pool, is not listed). The refit was not adopted.
+
+Table 4 is the earlier ensemble. The present ensemble (0.5375 on the clinic set as released) and the strap ensemble have not been evaluated on the restricted cohorts. The waveform network that both contain has predictions for the open corpora and the clinic set only, and applying it to the 14,492 restricted nights was not done. The feature member of the present ensemble is the earlier ensemble of Table 4, so the table is a lower reference for the present ensemble and not its figure. Refitted on twelve corpora, the earlier ensemble scores 0.5552 on the same 14,492 nights against 0.5572, lower by 0.0020 (interval 0.0014 to 0.0025; run 99.1f).
+
+### 4.3 The closed-form stager
+
+With thirteen corpora the closed-form stager scores 0.4325 on the unseen clinic nights (0.4303 as released). With thirteen corpora that is 0.110 below the heart ensemble and 0.053 above the first pass of the earlier form (Table 2). The released pair differs by 0.107. So the second pass, which gives the formula a view of the night, carries a third of the distance to the network. A purely linear formula on the same inputs scores 0.3748 when fitted to a network's posteriors and 0.3795 when fitted to the scored stages.
+
+The stager was adopted by its pre-stated rule, with a small gain over its predecessor and a lower bound near zero. On the fit side one small apnoea corpus fell under it (run 91.4), and I carry that caution with the table: the formula is the weaker stager on heavily disordered breathing.
+
+Per class (Table 3), the formula loses to the network mostly in REM, where it finds 42 % of epochs against 59 % (released models); its deep-sleep recall is close to the network's.
+
+### 4.4 Levers that failed their rules
+
+Seven changes were tested under a written rule and did not meet it. I list them because each is a route another group would otherwise try.
+
+| lever | result | run |
+|---|---|---|
+| one net on heart, belt and oximetry inputs together | −0.0396 against the plain mean of two nets (−0.0498 .. −0.0298), 267 open nights | 95.5 |
+| open-licensed pretrained sleep encoder, ECG alone | +0.0009 on the heart ensemble (−0.0067 .. +0.0086), 376 open nights | 96.5 |
+| open-licensed clinical-ECG encoder (pretrained on 10 s clinical ECGs) [19], frozen, small sequence head | alone 0.393; mixed at one third into the heart ensemble −0.0103 (−0.0147 .. −0.0059), 686 fit-side nights; rule (+0.010) not met (interval by night; the reader counted each of the 686 nights as a subject where 609 people exist, so the interval is somewhat too narrow) | 98.4 |
+| one more open apnoea-clinic corpus in the fit (285 recordings) | −0.025 out of fold | 95.2 |
+| pulse-wave beats in place of ECG beats | formula −0.043 to −0.054 fit side; net −0.092 blind | 89.4, 96.2 |
+| pulse-beat nights added to the fit of a pulse-fed net | rule missed | 97.3 |
+| breathing from the R-wave height, for the strap | +0.0035; the belt gives about eight times that with thirteen corpora, about six times as released | 97.5 |
+
+Three of the rows deserve a sentence. The fitted fusion lost because a network that reads every signal can be fitted only on the nights that carry every signal, while each single network keeps its own longer list. Both pretrained encoders were used frozen, with a small sequence head; fine-tuning was not tested, so the rows say that their fixed representations add nothing to beat features here, not that pretraining cannot help. And the pulse route failed blind after passing on open nights, a result the companion paper on the two-signal ensemble reports in full.
+
+For a strap with no belt, breathing estimated from the R-wave height adds 0.0035, about an eighth of what the belt gives with thirteen corpora, and a sixth as released. A chest accelerometer shows a clear breathing line as often as a clinic belt does (a label-free count, run 97.6). But no labelled night carries one, so it cannot be scored; the validated strap figure stays 0.5162.
+
+![levers](figs/ecg-fig-levers.png)
+
+**Figure 2. Every tested change to the heart ensemble, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on the fit corpora. An open marker has no interval in this figure.
+
+### 4.5 How much night the net uses
+
+To see why the formula trails the network I asked the network how much of the night it needs. For each epoch that the whole-night network calls REM or deep, I cut the input to a window around that epoch and counted how often the call survived. No label is used.
+
+**Table 5. Share of its own whole-night calls the ECG net keeps when given a window (label-free).**
+
+| window each side | REM | deep |
+|---|---|---|
+| 5 minutes | 0.23 | 0.09 |
+| 20 minutes | 0.55 | 0.30 |
+| 40 minutes | 0.76 | 0.61 |
+| 80 minutes | 0.92 | 0.78 |
+
+With five minutes each side the network keeps a quarter of its REM calls and a tenth of its deep calls. It needs 40 minutes each side to keep three quarters of REM and 80 minutes to keep three quarters of deep sleep. Staging from the heart is therefore a judgement about where an epoch sits in the night's cycle more than about the epoch itself. This is the opposite of EEG staging, and it explains why per-epoch formulas on heart features stall near 0.38.
+
+The measurement has a limit: the network was fitted on whole nights, so a cut window is an input it never met, and part of the loss is unfamiliarity and not missing information.
+
+![context](figs/context-fig.png)
+
+**Figure 3. How much night a network uses.** Share of its own whole-night REM and deep-sleep calls that a network keeps when it sees only a window around the epoch (label-free; the heart network and the oximetry network).
+
+### 4.6 Two signals, and the pulse route
+
+Averaged with an oximetry network, the heart network (the earlier ensemble, 0.5297) scores 0.5603 on the same clinic nights: +0.0306 (interval +0.0255 to +0.0357). The same mean of the two closed-form stagers scores 0.4626, +0.0301 over the heart formula. Putting the waveform member into that pair did not raise it (0.5582 against 0.5603). As released, with the heart members refitted on twelve corpora, the two means score 0.5585 and 0.4614. The two-signal ensemble and its failed variants are the subject of a companion paper.
+
+On a credentialed wrist-device set of 98 nights, where the heart period comes from the wrist pulse, the feature network of the ensemble before the raw-seconds member scores 0.4649 and the later feature network 0.4646 (−0.0003). So the wrist route stayed on the earlier network (run 70.9). The set is small and its figure is not comparable with the ECG rows: the sensor, the site and the population all differ.
+
+## 5 Discussion
+
+**What the figure means.** A stager fitted on 630 nights that anyone may download scores 0.54 with a breathing signal and 0.52 without, on a clinic population it never met. The figure is an estimate in the strict sense: one model, fixed before the evaluation, read once by a session that fitted nothing. It is lower than most published figures, and Table 6 and Table 4 together show how much of that gap is the test design and how much is the size of the fit.
+
+**The waveform.** On 686 nights, in the thirteen-corpus experiment, a small end-to-end network on the ECG does not beat hand-made beat features; it adds 0.013 as a second opinion in a mean. I did not test whether a larger waveform network on more open nights would lead, and two frozen pretrained encoders did not.
+
+**Breathing.** The breathing belt is the largest single lever I found: about 0.02 for the released models, and 0.03 with thirteen corpora. For a chest strap the open question is the accelerometer, which shows breathing as clearly as a belt but has no labelled open night.
+
+**Why the formula is behind the network.** Context. The network places REM and deep sleep from 40 to 80 minutes of surrounding night (Table 5); the formula's second pass gives it part of that view and recovers a third of the gap (with thirteen corpora). A table cannot yet read a night the way a recurrent layer does.
+
+**Comparison with published work.** Table 6 sets my figures beside six published heart-signal stagers. None is like for like: each was fitted on restricted or private recordings, most are tested inside the same cohorts, and class counts differ. The nearest design to mine is the independent test of [5] on the same 993-subject clinic set that carries my estimate. That model was fitted on more than 10,000 restricted nights (8,299 and 2,033 of two cohorts) and scores kappa 0.55 there, with 72 % accuracy (Table 7).
+
+**Table 6. Published heart-signal stagers (figures as their abstracts state them).**
+
+| ref | input | fit data | test design | classes | kappa |
+|---|---|---|---|---|---|
+| [5] | instantaneous heart rate from the ECG | more than 10,000 nights, two restricted research cohorts | held-out part of one fit cohort; also an independent clinic set of 993 subjects | 4 | 0.66 (held-out part); 0.55 (independent clinic set) |
+| [3] | heart-rate variability, LSTM | 292 participants, 584 nights, private | across the same database | 4 | 0.61 ± 0.15 |
+| [4] | 132 variability features + body movement | two public sets | independent clinic hold-out, sleep-disordered | 4 | 0.60 |
+| [6] | R-peak timing + abdominal effort | 8,682 polysomnograms, one hospital | held-out part of the same hospital data | 5 | 0.585 |
+| [7] | one ECG lead, feed-forward net | large multi-cohort set, ages 5 to 90 | held-out part of the same cohorts | 5 | 0.725 (median per night) |
+| [15] | RR intervals + wrist actigraphy, transfer learning | one large restricted cohort, then a small wristband set | within the wristband set | not given in the abstract | 0.59 |
+| this work, experiment | one ECG lead (+ belt) | 686 open nights, 13 corpora | unseen clinic set, read once | 4 | 0.543 (0.514 without belt) |
+| this work, released models | one ECG lead (+ belt) | 630 open nights, 12 corpora | unseen clinic set, read once | 4 | 0.538 (0.516 without belt) |
+
+**Table 7. The same public clinic set, two fits (the figures of [5] are from its full text).**
+
+| | input | fit | nights read | kappa | per-night kappa | recall W / L / D / R | precision W / L / D / R |
+|---|---|---|---|---|---|---|---|
+| [5] | heart rate from the ECG, 2 Hz | more than 10,000 nights of two restricted cohorts | 993 | 0.55 | mean 0.53 (SD 0.17) | 0.74 / 0.76 / 0.48 / 0.76 | 0.61 / 0.79 / 0.67 / 0.66 |
+| this work, heart ensemble, thirteen corpora | ECG beats, ECG waveform and a breathing belt | 686 open nights | 994 | 0.543 | median 0.545 | 0.73 / 0.80 / 0.53 / 0.60 | 0.64 / 0.76 / 0.65 / 0.79 |
+| this work, heart ensemble, released | ECG beats, ECG waveform and a breathing belt | 630 open nights | 994 | 0.538 | not computed | 0.72 / 0.79 / 0.55 / 0.59 | 0.63 / 0.76 / 0.63 / 0.79 |
+| this work, strap ensemble, thirteen corpora | ECG beats and ECG waveform | 686 open nights | 994 | 0.514 | not available | | |
+| this work, strap ensemble, released | ECG beats and ECG waveform | 630 open nights | 994 | 0.516 | not computed | 0.60 / 0.80 / 0.61 / 0.61 | 0.67 / 0.75 / 0.58 / 0.72 |
+
+This is the nearest comparison in the paper, and it is still a comparison across studies. What the two share is the same clinic's labelled recordings (993 nights there, 994 here; whether the two selections are identical I cannot verify), four classes, a model that never met the clinic. From the ECG alone, 630 open nights carry my released ensemble to within 0.04 of a model fitted on about sixteen times as many restricted nights. With the breathing belt the two point figures are close. The two models fail alike on deep sleep, where both find about half of the scored epochs. They differ on REM: [5] finds more of it (0.76 against 0.59) and is right less often (0.66 against 0.79). Different input (I add a belt in the heart-ensemble rows; [5] uses heart rate only), so those rows are not a claim that open data equal restricted data for the same signal. The strap row is the fair one for that, and it stands 0.04 lower.
+
+Two readings of the table. First, the published figures above 0.6 come with thousands of restricted nights in the fit or with a test inside the fit cohorts. Mine comes with at most 686 open nights (630 as released) and a test cohort no model met. Second, my own restricted-cohort table (Table 4) shows an earlier ensemble scoring 0.555 pooled and 0.60 on the largest cohort as refitted (0.557 pooled with thirteen corpora), without ever being fitted there. That places the open-only ensemble closer to the published range than the clinic-set figure alone suggests. One difference of reporting does not matter here: [7] reports a per-night median and I report a pooled figure. For my thirteen-corpus heart ensemble the two are 0.545 and 0.543 on the clinic set (Table 3).
+
+**Deep sleep.** The heart formula's deep amount follows the scoring it was fitted to, not the wearer: on a population that scores little deep sleep it still returns about 17 to 21 % of the night. As an amount estimate beside an EEG stager it helped on one small set, on a second only when its two corpora were pooled, and not on the one large cohort. On an unseen open clinic (60 nights, 15 subjects) the rounded mean of an EEG net's deep count and the heart formula's summed deep score, with the EEG net choosing the epochs, gained +0.0579 kappa over the EEG net alone (+0.0400 .. +0.0741). A second pre-stated test on two further open corpora (97 nights, 68 subjects) gained +0.0136 (+0.0034 .. +0.0233). It also showed the limit of the heart formula as an amount estimate. On one of the two, a small wearable study, the formula called less than half the deep sleep the EEG net called (5.7 % against 13.2 % of the night) and the mean lost 0.050 there. The formula carries the average deep amount of its fit clinics in both directions.
+
+The third test was the large one. On a restricted family cohort scored blind by the scoring session (730 nights of 730 subjects; the earlier two-pass heart formula of run 75.P4 as the amount), the same form scored −0.0017 against the EEG net alone (−0.0048 .. +0.0011) and failed its pre-stated rule. Deep recall rose by 0.060 and deep precision fell by 0.068. The heart formula is therefore not claimed as an amount estimate for an EEG stager. The tables of these results are in the companion EEG paper.
+
+**More data is not always better.** Two additions of fit nights lowered unseen scores: a thousand clinic nights lowered the restricted pool (Section 4.2), and 285 recordings of an apnoea clinic lowered the out-of-fold score (Section 4.4). In both cases the added nights came from one population with its own scoring habits. With a few hundred fit nights, the mix of sources mattered more than their count.
+
+**Checks on the result.**
+
+| question | answer |
+|---|---|
+| Was the model chosen on the test data? | No. Chosen out of fold; the unseen cohort is evaluated once for the picked model. |
+| Do views of one night leak between folds? | Checked: 0 violations. |
+| Why not a tiny net in place of a formula? | Not tested on heart inputs. On EEG inputs, in the companion paper, a network of 4,652 parameters read above a formula of 6,716 coefficients on every held-out corpus; the same comparison has not been made for the heart ensemble. |
+| Is the fit-side number an estimate? | No. It is labelled as selected. |
+| Does the encoder result hold for an encoder pretrained on heart signals alone? | No. Tested with one frozen open-licensed clinical-ECG encoder: 0.393 alone, and it lowers the heart ensemble by 0.010 when mixed in (Section 4.4). Fine-tuning was not tested. |
+
+**The ceiling: agreement between human scorers.** Two trained scorers do not agree fully. A meta-analysis of eleven studies gives an overall five-stage kappa of 0.76 (95 % interval 0.71 to 0.81), with 0.57 for deep sleep and 0.69 for REM [16]. A 72-recording study under the current manual gives the same 0.76 [17]. In a programme with more than 2,500 scorers agreement with the majority score averaged 82.6 % and fell to 67.4 % for deep sleep, where telling N2 from N3 was the particular difficulty [18]. These are five-stage figures and mine are four-class, so they are a scale and not a target. They also say where to expect trouble: deep sleep is the stage on which humans agree least after N1, and it is the weak class of the released heart ensemble.
+
+## 6 Limitations
+
+One clinic challenge set carries the estimate, and its population is referred patients with one night each. The restricted-cohort table belongs to the earlier ensemble; the present ensemble is not yet read there. The ECG lead differs between corpora and I made no per-lead analysis. I report four classes and no five-class figure. The waveform network is small and its settings were a first guess, so its row is a floor for that route. No home-recorded strap night with labels exists in my data: the strap ensemble is a clinic ECG read without the belt, not a strap recording. The closed-form stager's gain over its predecessor is small, and it is weaker on one apnoea corpus. Deep sleep is the weak class of the released heart ensemble (recall 0.55). The strap ensemble is weakest on wake and the formula on REM.
+
+## 7 Reproducibility
+
+Every run has a pre-statement, script hashes, a dry run under its own tag and an entry in the run ledger (Appendix A), failed variants included. The open corpora and their licences are in Table 1 and in a supplementary licence table. Per-night values of restricted cohorts are not published, as their data-use agreements require; pooled figures are printed. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
+
+## Acknowledgements
+
+This work exists because other people recorded, scored and shared their data openly. I thank the creators and the participants of: Haaglanden HMC sleep staging database; DOD-H, the Dreem Open Dataset of healthy adults; DOD-O, the Dreem Open Dataset of apnoea patients; MIT-BIH polysomnographic database; UCD sleep apnoea database; CAP sleep database; iSLEEPS, first release; iSLEEPS, second release; COVISleep; AAUWSS wearable sleep study; ANPHY-Sleep; Surrey cEEGrid sleep data set; Mobile sleep lab; and of the PhysioNet/Computing in Cardiology Challenge 2018 data, on which the blind estimate is read. Each is cited in the references and listed with its licence in Table 1. The restricted research cohorts were used under their data-use agreements and are acknowledged in the wording those agreements ask for.
+
+**Restricted cohorts, used for verification only.** No model in this paper was fitted on these cohorts. They were used as a blind test, and only pooled figures are printed. The data came from the National Sleep Research Resource (NSRR): the Sleep Heart Health Study (SHHS), visits 1 and 2, Multi-Ethnic Study of Atherosclerosis (MESA), sleep exam, Osteoporotic Fractures in Men Study (MrOS), sleep visit and the Cleveland Family Study (CFS). I thank the participants and the investigators.
+
+Citations: Zhang GQ, Cui L, Mueller R, Tao S, Kim M, Rueschman M, Mariani S, Mobley D, Redline S. The National Sleep Research Resource: towards a sleep data commons. J Am Med Inform Assoc. 2018;25(10):1351-1358. doi:10.1093/jamia/ocy064 · Quan SF, et al. The Sleep Heart Health Study: design, rationale, and methods. Sleep. 1997;20(12):1077-85. Dataset doi:10.25822/ghy8-ks59 · Chen X, Wang R, Zee P, Lutsey PL, Javaheri S, Alcántara C, Jackson CL, Williams MA, Redline S. Racial/ethnic differences in sleep disturbances: the Multi-Ethnic Study of Atherosclerosis (MESA). Sleep. 2015;38(6):877-88. doi:10.5665/sleep.4732. Dataset doi:10.25822/n7hq-c406 · Blackwell T, Yaffe K, Ancoli-Israel S, Redline S, Ensrud KE, Stefanick ML, Laffan A, Stone KL; Osteoporotic Fractures in Men Study Group. Associations between sleep architecture and sleep-disordered breathing and cognition in older community-dwelling men: the Osteoporotic Fractures in Men Sleep Study. J Am Geriatr Soc. 2011;59(12):2217-25. doi:10.1111/j.1532-5415.2011.03731.x. Dataset doi:10.25822/kc27-0425 · Redline S, Tishler PV, Tosteson TD, Williamson J, Kump K, Browner I, Ferrette V, Krejci P. The familial aggregation of obstructive sleep apnea. Am J Respir Crit Care Med. 1995;151(3 Pt 1):682-7. doi:10.1164/ajrccm/151.3_Pt_1.682. Dataset doi:10.25822/jmyx-mz90
+
+Funding statements, as each cohort asks: The Sleep Heart Health Study (SHHS) was supported by National Heart, Lung, and Blood Institute cooperative agreements U01HL53916 (University of California, Davis), U01HL53931 (New York University), U01HL53934 (University of Minnesota), U01HL53937 and U01HL64360 (Johns Hopkins University), U01HL53938 (University of Arizona), U01HL53940 (University of Washington), U01HL53941 (Boston University), and U01HL63463 (Case Western Reserve University). The Multi-Ethnic Study of Atherosclerosis (MESA) Sleep Ancillary study was funded by NIH-NHLBI Association of Sleep Disorders with Cardiovascular Health Across Ethnic Groups (RO1 HL098433). MESA is supported by NHLBI funded contracts HHSN268201500003I, N01-HC-95159, N01-HC-95160, N01-HC-95161, N01-HC-95162, N01-HC-95163, N01-HC-95164, N01-HC-95165, N01-HC-95166, N01-HC-95167, N01-HC-95168 and N01-HC-95169 from the National Heart, Lung, and Blood Institute, and by cooperative agreements UL1-TR-000040, UL1-TR-001079, and UL1-TR-001420 funded by NCATS. The National Heart, Lung, and Blood Institute provided funding for the ancillary MrOS Sleep Study, "Outcomes of Sleep Disorders in Older Men," under the following grant numbers: R01 HL071194, R01 HL070848, R01 HL070847, R01 HL070842, R01 HL070841, R01 HL070837, R01 HL070838, and R01 HL070839. The Cleveland Family Study (CFS) was supported by grants from the National Institutes of Health (HL46380, M01 RR00080-39, T32-HL07567, RO1-46380). The National Sleep Research Resource was supported by the National Heart, Lung, and Blood Institute (R24 HL114473, 75N92019R002, 75N92025R00007).
+
+## Declarations
+
+- **Authorship.** One author, Michal Planicka.
+- **Not a medical device.** These models and formulas do not diagnose or treat any condition and are not FDA or CE cleared. They are for research and personal use only. © 2026 Michal Planicka; text and figures under CC BY 4.0.
+- **Use of AI.** The analysis code, the runs and the drafting of this text were done with AI assistance under the author's direction. The author set the questions and the rules, made every decision recorded in the run ledger, and is responsible for the content. No AI system is an author.
+- **Competing interests.** None declared.
+
+## References
+
+1. Somers VK, Dyken ME, Mark AL, Abboud FM. Sympathetic-nerve activity during sleep in normal subjects. N Engl J Med 1993;328(5):303-307.
+2. Bonnet MH, Arand DL. Heart rate variability: sleep stage, time of night, and arousal influences. Electroencephalogr Clin Neurophysiol 1997;102(5):390-396.
+3. Radha M, Fonseca P, Moreau A, et al. Sleep stage classification from heart-rate variability using long short-term memory neural networks. Sci Rep 2019;9:14149. doi:10.1038/s41598-019-49703-y
+4. Fonseca P, van Gilst MM, Radha M, et al. Automatic sleep staging using heart rate variability, body movements, and recurrent neural networks in a sleep disordered population. Sleep 2020;43(9):zsaa048. doi:10.1093/sleep/zsaa048
+5. Sridhar N, Shoeb A, Stephens P, et al. Deep learning for automated sleep staging using instantaneous heart rate. NPJ Digit Med 2020;3:106. doi:10.1038/s41746-020-0291-x
+6. Sun H, Ganglberger W, Panneerselvam E, et al. Sleep staging from electrocardiography and respiration with deep learning. Sleep 2020;43(7):zsz306. doi:10.1093/sleep/zsz306
+7. Jones AM, Itti L, Sheth BR. Expert-level sleep staging using an electrocardiography-only feed-forward neural network. Comput Biol Med 2024;176:108545. doi:10.1016/j.compbiomed.2024.108545
+8. Hong S, Zhou Y, Shang J, Xiao C, Sun J. Opportunities and challenges of deep learning methods for electrocardiogram data: a systematic review. Comput Biol Med 2020;122:103801. doi:10.1016/j.compbiomed.2020.103801
+9. Ghassemi MM, Moody BE, Lehman LH, Song C, Li Q, Sun H, Mark RG, Westover MB, Clifford GD. You Snooze, You Win: the PhysioNet/Computing in Cardiology Challenge 2018. Comput Cardiol (2010) 2018;45. doi:10.22489/cinc.2018.049
+10. Maiti S, Sharma SK, Mythirayee S, Rajendran S, Bapi RS. Polysomnography dataset for sleep analysis in ischemic stroke patients. Sci Data 2026;13(1). doi:10.1038/s41597-026-06747-w
+11. Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology. Heart rate variability: standards of measurement, physiological interpretation and clinical use. Circulation 1996;93(5):1043-1065.
+12. Penzel T, Kantelhardt JW, Grote L, Peter JH, Bunde A. Comparison of detrended fluctuation analysis and spectral analysis for heart rate variability in sleep and sleep apnea. IEEE Trans Biomed Eng 2003;50(10):1143-1151.
+13. Thomas RJ, Mietus JE, Peng CK, Goldberger AL. An electrocardiogram-based technique to assess cardiopulmonary coupling during sleep. Sleep 2005;28(9):1151-1161.
+14. Cohen J. A coefficient of agreement for nominal scales. Educ Psychol Meas 1960;20(1):37-46. doi:10.1177/001316446002000104
+15. Ma YJX, Zschocke J, Glos M, et al. Automatic sleep-stage classification of heart rate and actigraphy data using deep and transfer learning approaches. Comput Biol Med 2023;163:107193. doi:10.1016/j.compbiomed.2023.107193
+16. Lee YJ, Lee JY, Cho JH, Choi JH. Interrater reliability of sleep stage scoring: a meta-analysis. J Clin Sleep Med 2022;18(1):193-202. doi:10.5664/jcsm.9538
+17. Danker-Hopfe H, Anderer P, Zeitlhofer J, et al. Interrater reliability for sleep scoring according to the Rechtschaffen & Kales and the new AASM standard. J Sleep Res 2009;18(1):74-84. doi:10.1111/j.1365-2869.2008.00700.x
+18. Rosenberg RS, Van Hout S. The American Academy of Sleep Medicine inter-scorer reliability program: sleep stage scoring. J Clin Sleep Med 2013;9(1):81-87. doi:10.5664/jcsm.2350
+19. Li J, et al. An electrocardiogram foundation model built on over 10 million recordings with external evaluation across multiple domains. arXiv:2410.04133 (first posted 2024).
+
+## Appendix A. Run ledger, including the failed variants
+
+Every row had its rule written and recorded before the run. Blind evaluations were made once each by the scoring session.
+
+| run | date | question | result | outcome |
+|---|---|---|---|---|
+| 55 | 2026-11-10 | the first feature network fitted on open corpora only | 0.4843 blind | the starting point |
+| 63.9 | 2026-11-12 | three more open corpora in the fit | 0.4903, +0.0060 (+0.0012 to +0.0112); restricted pool +0.0543 | not adopted by its rule: the gain on the clinic set was inside the band the rule calls not shown |
+| 64.6 | 2026-11-14 | the mean of five seeds, on the expanded fit set | 0.5063 | adopted |
+| 69.10 | 2026-11-15 | a second expansion of the fit set | 0.5178 against 0.5063, +0.0115 (+0.0084 to +0.0144); restricted pool +0.0090 | adopted |
+| 75.Ed | 2026-11-18 | add the public clinic set (about a thousand nights) to the fit; read on the restricted pool | pool 0.5507 against 0.5572, −0.0065 (−0.0081 to −0.0048) | not adopted |
+| 70.9 | 2026-11-16 | add a raw-seconds network to the feature network | 0.5297 blind, +0.0119 | adopted (the earlier ensemble) |
+| 75.P0 | 2026-11-19 | a closed formula for this signal, in the sense of the EEG formula: columns, degree, teacher and rule fixed before any fit | none (pre-statement; the teacher is the feature network's out-of-fold posterior) | plan |
+| 75.P3, 75.P3a | 2026-11-23 | first pass alone, linear in the inputs, against the feature network of that time | teacher target 0.3748 against 0.5280, -0.1532 (-0.1625 to -0.1436); label target 0.3795, -0.1485 (-0.1576 to -0.1392) | nothing adopted |
+| 75.P4 to 75.P6 | 2026-11-23, 2026-11-24 | a second pass over the first pass's posteriors of the same night; pick by the fit names only | the pick (label target) 0.4274 against the network 0.5280, -0.1006 (-0.1085 to -0.0921); its first pass scored 0.3795 on the same nights (not paired) | the rule of this evaluation adopted nothing, since no earlier heart formula existed to compare with; this form served as the ensemble's formula until 91.5 |
+| 89.4 | 2026-11-29 | pulse-wave beats in place of ECG beats, formula | −0.043 with the belt, −0.054 without; the loss sits in wake | closed |
+| 91.2 | 2026-11-29 | a low-rank second-order first pass (rank 8) | +0.014 on the fit side | rule met; next step |
+| 91.4, 91.5 | 2026-11-29 | the two-pass form on that first pass | +0.013 fit side; 0.4325 blind | **closed-form stager adopted** |
+| 95.2 | 2026-11-30 | one more open apnoea-clinic corpus in the fit | −0.025 out of fold | corpus not used |
+| 95.5 | 2026-11-30 | one network on heart, belt and oximetry inputs | −0.040 against the plain mean of two | closed |
+| 95.6 to 95.9 | 2026-11-30 | a waveform network as a second member | +0.025 fit side; 0.5429 blind, +0.0131 | **heart ensemble adopted** |
+| 96.2 | 2026-12-01 | pulse-fed heart network, blind | 0.092 below the ECG-fed one | closed |
+| 96.5 | 2026-12-01 | an open-licensed pretrained sleep encoder on the ECG alone | +0.0009 | rule missed |
+| 97.2 | 2026-12-01 | the strap ensemble (no belt) | 0.5572 fit side; 0.5135 blind | **adopted as its own line, by a narrow pass** |
+| 97.3 | 2026-12-01 | pulse-beat nights in the fit of a pulse-fed network | +0.0032, interval spans zero | rule missed |
+| 97.5 | 2026-12-01 | breathing from the R-wave height | +0.0035 | rule missed |
+| 97.6 | 2026-12-01 | a chest accelerometer as a breathing source (label-free) | a clear breathing line as often as a clinic belt | cannot be scored |
+| 98.4 | 2026-12-02 | an open-licensed clinical-ECG encoder, frozen, with a small sequence head | 0.393 alone; −0.0103 mixed into the ensemble | rule missed; route closed |
+| 99 | 2026-12-03 | every heart model refitted on twelve corpora, without the corpus that states no data terms; each refit evaluated once | heart ensemble 0.5375 (−0.0053); strap ensemble 0.5162; closed-form stager 0.4303 (−0.0022) | **the refits are the released models**, as stated before the fits |
+
+Deviations recorded for row 98.4: the head-fitting script was changed twice after its pre-statement, each change recorded before the full run. The run waited 74 minutes for free memory. The reader counted 686 nights as 686 subjects where the true count is 609, so its interval is by night.
+
+## Appendix B. Column list of the 361 inputs
+
+The names are those stored with the model. Each quantity enters in five forms (as computed; mean over 2, 10 and 30 epochs each side; a context form over 30 epochs), except the two time-of-night columns and the four columns of the last row. Bands of heart period: very low 0.0033 to 0.04 Hz, low 0.04 to 0.15 Hz, high 0.15 to 0.4 Hz. A beat interval outside 300 to 2,000 ms is not used.
+
+| block | quantity | windows | quantities |
+|---|---|---|---|
+| ECG | share of the window covered by valid beats; mean beat interval; SDNN; log RMSSD; pNN50 | 60, 150, 300 s | 15 |
+| ECG | log power in the low and the high band; their log ratio; frequency of the largest spectral peak of heart period between 0.1 and 0.5 Hz | 150, 300 s | 8 |
+| ECG | breathing from the ECG: log power 0.1 to 0.5 Hz and peak frequency; coherence of heart period and that breathing, averaged over 0.1 to 0.4 Hz | 150, 300 s | 6 |
+| ECG | log power in the very low band; short-range scaling exponent | 300 s | 2 |
+| ECG change | difference to the epoch before, to the epoch after, and to the mean of the ten epochs before, for: mean beat interval and log RMSSD (60 s); log high-band power and the band ratio (150 s); the scaling exponent (300 s) | | 15 |
+| ECG change | shortest and longest beat interval and the log of their range | 30 s | 3 |
+| ECG change | largest rise and largest fall of the three-beat mean heart rate within the epoch against the median heart rate of the 60 s before it; share of the epoch's beats at least 10 beats per minute above that median | | 3 |
+| breathing belt | rate; log power 0.1 to 0.5 Hz; peak ratio; spectral entropy; variation of breath interval and of breath amplitude; rate from breath intervals; lag-one autocorrelation of breath intervals | 150, 300 s | 16 |
+| breathing belt | coherence of breathing and heart period, averaged over 0.1 to 0.4 Hz | 300 s | 1 |
+| breathing belt | count of drops in breathing amplitude (at least 10 s with the amplitude envelope under half of its 10-minute median); share of time in one | 10 min | 2 |
+| | position in the night (two columns, one form each) | | 2 |
+| | share of missing input; three flags saying which signals are present | | 4 |
+
+71 quantities in five forms (355), two time columns and four others: 361. By block: ECG 155, ECG change 105, breathing belt 95.
