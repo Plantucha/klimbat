@@ -1,6 +1,8 @@
-# Sleep staging from one ECG lead, fitted on open data only: a network, a chest-strap version and a closed-form stager
+# Klimbat Heart: sleep staging from one ECG lead, fitted on open data only: a network, a chest-strap version and a closed-form stager
 
 Michal Planicka, Tepna project
+
+*Klimbat is the name of this set of small sleep stagers. The word is Czech for "to nod off".*
 
 ## Summary in plain words
 

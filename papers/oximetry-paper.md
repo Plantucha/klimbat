@@ -1,6 +1,8 @@
-# Sleep staging from a finger oximeter with models fitted on openly licensed data only
+# Klimbat Oximeter: sleep staging from a finger oximeter with models fitted on openly licensed data only
 
 Michal Planicka, Tepna project
+
+*Klimbat is the name of this set of small sleep stagers. The word is Czech for "to nod off".*
 
 ## Summary in plain words
 

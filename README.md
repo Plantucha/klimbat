@@ -1,12 +1,12 @@
 <!--
-  README.md — Small sleep stagers from open data
+  README.md — Klimbat: small sleep stagers from open data
   Copyright 2026 Michal Planicka
   SPDX-License-Identifier: Apache-2.0
 -->
 
 <div align="center">
 
-# Small sleep stagers from open data
+# Klimbat — small sleep stagers from open data
 
 ### Read one night of EEG, heart or oximeter signal → name the sleep stage of every 30 seconds.
 **Fitted on open recordings. Scored on 994 clinic nights that no model had seen.**
@@ -28,7 +28,7 @@ A side project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepn
 Tepna reads sleep recordings from consumer devices: a ring oximeter, a chest strap, an EEG headband.
 It needed a **sleep-stage classifier** that runs inside a **single HTML page** and on small embedded
 devices, with **no server and no licence fee**. I did not find one that was open, small and tested on
-nights the models had never seen, so I built my own. It may be useful to others, so the models, the
+nights the models had never seen, so I built my own and named it **Klimbat**, Czech for *to nod off*. It may be useful to others, so the models, the
 code and the full record of how they were made are here.
 
 This work stands on other people's work. I fitted every model here on recordings that research groups
