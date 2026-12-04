@@ -1,12 +1,12 @@
 <!--
-  README.md — Tepna sleep staging
+  README.md — Small sleep stagers from open data
   Copyright 2026 Michal Planicka
   SPDX-License-Identifier: Apache-2.0
 -->
 
 <div align="center">
 
-# Tepna — small sleep stagers from open data
+# Small sleep stagers from open data
 
 ### Read one night of EEG, heart or oximeter signal → name the sleep stage of every 30 seconds.
 **Fitted on open recordings. Scored on 994 clinic nights that no model had seen.**
@@ -21,7 +21,7 @@
 ![Papers](https://img.shields.io/badge/papers-4-555)
 ![Runs in](https://img.shields.io/badge/runs_in-one_HTML_page-555)
 
-**[tepna.net](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)
+A side project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)
 
 </div>
 
