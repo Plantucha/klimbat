@@ -190,6 +190,30 @@ Each paper opens with a summary in plain words and a short list of terms.
 
 ---
 
+## What is in this repository
+
+Everything needed to check the work, and to run a released model on your own signal.
+
+| Folder | What it holds | Check it |
+|---|---|---|
+| [`papers/`](papers/) | The four papers and their figures. Each has a run ledger with the failed runs in it. | |
+| [`formulas/`](formulas/) | The three formulas as plain files of numbers, with a reference evaluator in Python. | `python formulas/check_vectors.py` |
+| [`features/`](features/) | The code that turns a night of signal into the inputs of the models. Plain JavaScript, no dependency. | `node features/check_features.mjs` |
+| [`networks/`](networks/) | The definitions of the networks, a loader for the weight files, and the smallest EEG network itself. | `python networks/check_networks.py` |
+| [`fit/`](fit/) | The scripts that made every model, and the command of each. | |
+| [`RUN-RECORD.md`](RUN-RECORD.md) | What each numbered choice in the code fixed, and why. | |
+
+Every check runs on synthetic signals. No recording is needed and none is included.
+
+The large weight files are release files, not part of the repository: 101 files, about 1.5 gigabytes.
+`MANIFEST.json` lists each with its checksum.
+
+Two things are not here, and a reader should know it. The loader that reads each corpus into the form the
+fit scripts expect is not included, so the fits are documented but cannot yet be run again from this
+repository alone. And the heart code starts from a series of beats: it does not find the beats in an ECG.
+
+---
+
 ## Method, in four rules
 
 - **Open recordings only.** I fitted the models on openly licensed recordings only.
