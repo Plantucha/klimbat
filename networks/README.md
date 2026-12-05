@@ -86,11 +86,13 @@ the fit people; `fall` networks saw all of them. For a new night, average all fi
 
 ## What to know before you compare numbers
 
-- The fits scored the unseen nights in batches of 32 nights, padded to the longest night of the batch. The
-  output of the feature and waveform networks for a night depends a little on that padded length. A night
-  scored alone gives slightly different posteriors.
-- The fit stored a stage transition table for each feature network (`per_file` in `config.json`). This code
-  does not use it.
+- The heart, strap and oximeter figures come from nights scored in batches of 32, padded to the longest night
+  of the batch. The output of the feature and waveform networks for a night depends a little on that padded
+  length, so a night scored alone gives slightly different posteriors. The EEG figure comes from nights
+  scored alone; for the EEG ensemble the two ways differ by 0.0008 in kappa (EEG paper, Section 4).
+- The fit stored a stage transition table for each feature network (`per_file` in `config.json`). The fit
+  used it only to choose which pass to keep. The published figures take the largest posterior, and this
+  code does not use the table.
 - The weight files hold weights only. The fit's own records (losses, scores on held-out people) are not in
   them.
 

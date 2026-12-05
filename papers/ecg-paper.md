@@ -106,13 +106,15 @@ Each quantity is computed over windows of 60, 150 or 300 s and is given five tim
 
 The network reads the whole night as one sequence. A 1x1 convolution maps the inputs to 64 channels. Six residual blocks follow, each a dilated convolution of width 5 (dilations 1, 2, 4, 8, 16, 32; group normalisation, GELU, dropout 0.1) and a 1x1 convolution, giving a receptive field of about 253 epochs, roughly two hours. A bidirectional gated recurrent layer of width 64 and a linear layer give four logits per epoch. The network has 222,596 parameters. It is fitted with uniform class weights for 14 passes, and five seeds are averaged. The optimiser is AdamW with weight decay 0.01 and a one-cycle learning-rate schedule that peaks at 0.002 after 15 % of the steps; a step is 16 nights and gradients are clipped at norm 1. The stage of an epoch is the largest posterior.
 
-The strap variant is the same network fitted without the 95 belt columns, for a device that records an ECG and no breathing signal.
+The strap variant is the same network fitted without the 95 belt columns, for a device that records an ECG and no breathing signal. It has 216,388 parameters; five fold models are averaged.
 
 ### 3.3 Raw-seconds net and waveform net
 
-The raw-seconds net reads a 1 Hz series of heart period and related tracks through a U-shaped convolutional network; its mean with the feature net was the heart ensemble until the waveform net was added.
+The raw-seconds net reads three 1 Hz series (heart rate, beat amplitude and, where a night has one, the chest effort belt) through a U-shaped convolutional network after a published design [20]. Each series is scaled per night by its median and its median absolute deviation. One fitted network has 6,653,188 parameters; fifteen (five folds, three seeds) are averaged. Its mean with the feature net was the heart ensemble until the waveform net was added.
 
-The waveform net reads the ECG itself. The stored signal is resampled to 128 Hz, high-passed at 0.5 Hz, divided by the night's 99th percentile of its absolute value and clipped at 4. Four strided convolutions (47,328 parameters) turn each epoch into one 64-vector, and the sequence part of the feature net turns the night of vectors into stages. It is fitted for 24 passes on crops of 384 epochs; the pass with the best inner-validation score is kept. Fifteen models (five folds, three seeds) are averaged.
+The waveform net reads the ECG itself. The stored signal is resampled to 128 Hz, high-passed at 0.5 Hz, divided by the night's 99th percentile of its absolute value and clipped at 4. Four strided convolutions (47,328 parameters) turn each epoch into one 64-vector, and the sequence part of the feature net turns the night of vectors into stages. It is fitted for 24 passes on crops of 384 epochs; the pass with the best inner-validation score is kept. A fitted waveform net has 250,916 parameters in all. Fifteen models (five folds, three seeds) are averaged.
+
+The heart ensemble is therefore 35 weight files: 5 feature networks of 222,596 parameters, 15 raw-seconds networks of 6,653,188 and 15 waveform networks of 250,916. The strap ensemble is 20 files: its 5 feature networks and the same 15 waveform networks. The feature and waveform networks are small; the ensemble as a whole is not.
 
 An ensemble is the equal-weight mean of its members' posteriors. No weight is fitted: a fitted fusion was tested and lost to the plain mean (Section 4.4).
 
@@ -366,6 +368,7 @@ Funding statements, as each cohort asks: The Sleep Heart Health Study (SHHS) was
 17. Danker-Hopfe H, Anderer P, Zeitlhofer J, et al. Interrater reliability for sleep scoring according to the Rechtschaffen & Kales and the new AASM standard. J Sleep Res 2009;18(1):74-84. doi:10.1111/j.1365-2869.2008.00700.x
 18. Rosenberg RS, Van Hout S. The American Academy of Sleep Medicine inter-scorer reliability program: sleep stage scoring. J Clin Sleep Med 2013;9(1):81-87. doi:10.5664/jcsm.2350
 19. Li J, et al. An electrocardiogram foundation model built on over 10 million recordings with external evaluation across multiple domains. arXiv:2410.04133 (first posted 2024).
+20. Vaquerizo-Villar F, et al. An explainable deep learning approach for sleep staging in sleep apnea patients across all age subgroups from pulse oximetry signals. Eng Appl Artif Intell. 2025;162:112562. doi:10.1016/j.engappai.2025.112562
 
 ## Appendix A. Run ledger, including the failed variants
 

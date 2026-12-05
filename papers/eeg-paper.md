@@ -82,7 +82,7 @@ The block was written against synthetic signals with known answers (29 of 29 che
 
 ### 3.2 The network ensemble
 
-The first member is a whole-night sequence network on the 35 inputs, of the same family as in my heart-signal paper. It has a 1x1 convolution, six dilated residual convolution blocks covering about two hours of night, a bidirectional recurrent layer and a linear read-out. The second member reads the signal's spectral tracks second by second through a U-shaped convolutional network. The ensemble is the equal-weight mean of their posteriors, 40 weight files in all (folds and seeds). The feature network is the mean of five seeds and the raw-signal network of three, each on five subject-grouped folds (25 and 15 files). One fitted feature network has 201,924 parameters on 38 input columns (the 35 inputs, the position in the night, the share of missing signal and a presence flag). One fitted raw-signal network has 13.1 million (13,125,076 trainable).
+The first member is a whole-night sequence network on the 35 inputs, of the same family as in my heart-signal paper. It has a 1x1 convolution, six dilated residual convolution blocks covering about two hours of night, a bidirectional recurrent layer and a linear read-out. The second member reads the signal's spectral tracks second by second through a U-shaped convolutional network after a published design [31]. The ensemble is the equal-weight mean of their posteriors, 40 weight files in all (folds and seeds). The feature network is the mean of five seeds and the raw-signal network of three, each on five subject-grouped folds (25 and 15 files). One fitted feature network has 201,924 parameters on 38 input columns (the 35 inputs, the position in the night, the share of missing signal and a presence flag). One fitted raw-signal network has 13.1 million (13,125,076 trainable).
 
 The first fit of the feature network kept no weights and existed only as its stored outputs. I refitted it with saved files and showed that the files reproduce stored outputs exactly; every night is now scored alone from saved weights.
 
@@ -367,6 +367,7 @@ Funding statements, as each cohort asks: The Cleveland Family Study (CFS) was su
 28. Arnal PJ, Thorey V, Debellemaniere E, et al. A dry-EEG headband compared to polysomnography for electroencephalographic signal acquisition and sleep staging. Sleep 2020;43(11):zsaa097. doi:10.1093/sleep/zsaa097
 29. Miller DJ, Sargent C, Roach GD. A validation of six wearable devices for estimating sleep, heart rate and heart rate variability in healthy adults. Sensors (Basel) 2022;22(16):6317. doi:10.3390/s22166317
 30. Shuai Z, Xu Z, Yang D, Wang W, Yang Y. OSF: on pre-training and scaling of sleep foundation models. International Conference on Machine Learning (ICML), 2026. arXiv:2603.00190 (weights and code under the MIT licence)
+31. Vaquerizo-Villar F, et al. An explainable deep learning approach for sleep staging in sleep apnea patients across all age subgroups from pulse oximetry signals. Eng Appl Artif Intell. 2025;162:112562. doi:10.1016/j.engappai.2025.112562
 
 ## Appendix A. Run ledger, including the failed variants
 
