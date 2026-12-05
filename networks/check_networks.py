@@ -63,7 +63,10 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--weights", default=None); a = ap.parse_args()
     torch.manual_seed(0); bad = 0 if small_net() else 1
     if a.weights:
-        man = json.load(open(os.path.join(a.weights, "MANIFEST.json")))["files"]; by = {}
+        whole = json.load(open(os.path.join(a.weights, "MANIFEST.json"))); man = whole["files"]; by = {}
+        for c in whole.get("configs", []):   # the description file of each folder
+            if sha(os.path.join(a.weights, c["file"])) != c["sha256"]: print("FAIL", c["file"], "checksum"); bad += 1
+        print("%-16s %-46s files %2d" % ("all", "config.json, checksum", len(whole.get("configs", []))))
         for m in man:
             path = os.path.join(a.weights, m["file"]); rng = np.random.default_rng(0)
             cfg = json.load(open(os.path.join(os.path.dirname(path), "config.json")))
