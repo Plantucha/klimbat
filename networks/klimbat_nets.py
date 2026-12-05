@@ -242,6 +242,20 @@ def posterior_batch(net, nights):
     return [P[b, :len(x)] for b, x in enumerate(nights)]
 
 
+def posterior_padded(net, x, padded_epochs):
+    """softmax of a feature network on one night, scored as it was inside a batch whose longest night had
+    padded_epochs epochs. A night's output depends on that length only, not on which nights shared the batch.
+    scoring-batches.json lists the length of every batch of the papers' scoring; see batch_of."""
+    x = np.asarray(x, np.float32); X = np.zeros((1, max(int(padded_epochs), len(x)), x.shape[1]), np.float32); X[0, :len(x)] = x
+    with torch.no_grad(): return torch.softmax(net(torch.from_numpy(X)), -1)[0, :len(x)].numpy()
+
+
+def batch_of(k, line):
+    """Padded length of the batch of clinic night k (0-based, records sorted by name); line is one entry of
+    scoring-batches.json, e.g. json.load(open("scoring-batches.json"))["lines"]["heart feature networks"]."""
+    return line["padded_epochs_per_batch"][(k + line["nights_ahead_in_the_first_batch"]) // 32]
+
+
 def stages(p):
     """Posterior (epochs x 4) -> one letter per epoch: W wake, L light, D deep, R REM."""
     return "".join("WLDR"[k] for k in np.asarray(p).argmax(1))

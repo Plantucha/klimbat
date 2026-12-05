@@ -92,16 +92,23 @@ the fit people; `fall` networks saw all of them. For a new night, average all fi
 
 ## What to know before you compare numbers
 
-- **Batches change the result.** The heart, strap and oximeter figures come from nights scored in batches of
-  32, in the order of their file names, each batch padded with zero rows to its longest night. The padding
-  changes the output of the feature networks for the other nights of the batch, because the
-  normalisation layers and the recurrent layer read the padded rows too. Measured on 994 clinic nights, with
-  no label read: scored alone, a night gets another stage on 2.8 % of its epochs from one heart feature
-  network and on 1.9 % from one oximeter feature network. With the batches rebuilt, this code gives the
-  stored posteriors (largest difference 0.0002). `posterior_batch` scores nights together; `posterior`
-  scores one night alone. The kappa of nights scored alone is not measured for these lines. The EEG figure
-  comes from nights scored alone; for the EEG ensemble the two ways differ by 0.0008 in kappa (EEG paper,
-  Section 4). The raw-seconds and waveform networks always scored a night alone.
+- **Batches change the result.** The feature networks of the heart, strap and oximeter lines scored the
+  unseen nights in batches of 32, each batch padded with rows of zeros (on every column, the presence flags
+  included) to its longest night. The padding changes the output for the other nights of the batch, because
+  the normalisation layers and the recurrent layer read the padded rows too. A night's output depends only on
+  the padded length of its batch, not on which nights share it.
+  - *To get the papers' posteriors:* `scoring-batches.json` gives the padded length of every batch that held
+    nights of the public clinic set, and the rule that places a night in its batch. Score a night with
+    `posterior_padded(net, x, batch_of(k, line))`. Checked on all 994 clinic nights (919,246 epochs, no label
+    read): largest posterior difference 0.0002; another stage on 31 epochs for one heart feature network and
+    on 54 for one oximeter feature network. The strap table is built from the scoring tool's list of nights
+    and is not compared with stored posteriors. The table covers the public clinic set only.
+  - *Scored alone* (`posterior`), a night gets another stage on 2.8 % of its epochs from one heart feature
+    network and on 1.9 % from one oximeter feature network. The kappa of nights scored alone is not measured
+    for these lines.
+  - `posterior_batch` scores a list of nights together, padded to the longest of them.
+  - The EEG figure comes from nights scored alone; for the EEG ensemble the two ways differ by 0.0008 in
+    kappa (EEG paper, Section 4). The raw-seconds and waveform networks always scored a night alone.
 - The fit stored a stage transition table for each feature network (`per_file` in `config.json`). The fit
   used it only to choose which pass to keep. The published figures take the largest posterior, and this
   code does not use the table.
