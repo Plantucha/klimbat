@@ -71,13 +71,13 @@ There are two kinds of model, and one word for a set of them.
 
 | Model | Signal | Device | Size | Kappa |
 |---|---|---|---|---|
-| **EEG network line** | one or two EEG channels | headband · laboratory EEG | two networks: about 200,000 and 13 million parameters | **0.71** |
+| **EEG network line** | one or two EEG channels | headband · laboratory EEG | 40 files: 25 feature networks of 201,924 parameters and 15 raw-signal networks of 13.1 million | **0.71** |
 | **EEG formula** | one or two EEG channels | headband · laboratory EEG | 6,716 coefficients, two passes | **0.68** |
-| **Smallest EEG network** | one or two EEG channels | headband · laboratory EEG | 4,652 parameters, a 65-kilobyte file | **0.70** (one blind score) |
-| **Heart line** | heartbeat times · breathing movement · ECG waveform | ECG and a breathing belt | small networks | **0.54** |
-| **Strap line** | heartbeat times · ECG waveform | chest strap | small networks | **0.52** |
+| **Smallest EEG network** | one or two EEG channels | headband · laboratory EEG | three networks of 4,652 parameters, averaged; one 65-kilobyte file | **0.70** (one blind score) |
+| **Heart line** | heartbeat times · breathing movement · ECG waveform | ECG and a breathing belt | 35 files: 5 feature networks of 222,596 parameters, 15 waveform networks of 250,916 and 15 raw-seconds networks of 6.7 million | **0.54** |
+| **Strap line** | heartbeat times · ECG waveform | chest strap | 20 files: 5 feature networks of 216,388 parameters and the 15 waveform networks | **0.52** |
 | **Heart formula** | the heart measurements | ECG and a breathing belt | 14,668 coefficients, two passes | **0.43** |
-| **Oximeter line** | blood oxygen · pulse rate, once a second | finger or ring oximeter | two networks | **0.51** |
+| **Oximeter line** | blood oxygen · pulse rate, once a second | finger or ring oximeter | 20 files: 5 feature networks of 216,068 parameters and 15 raw-seconds networks of 4.5 million | **0.51** |
 | **Oximeter formula** | blood oxygen · pulse rate, once a second | finger or ring oximeter | 2,300 coefficients, two passes | **0.40** |
 | **Body line** | heart and oximeter together | both devices | no extra model: a plain average | **0.56** |
 
@@ -92,7 +92,7 @@ accurate one here, and it is not the small one. It is the **reference** for the 
 from its measurements. The second pass corrects that score by looking at the neighbouring minutes. No
 neural network.
 
-**Smallest EEG network.** 4,652 parameters, a 65-kilobyte file, on the same 35 measurements. It has
+**Smallest EEG network.** Three networks of 4,652 parameters each, averaged (13,956 in all), in one 65-kilobyte file, on the same 35 measurements. It has
 **one blind score: 0.70** on the same 994 clinic nights. On a different cohort (730 nights from one
 research study) it scored 0.78. That cohort is **not blind** for it, because the pretrained model
 behind its teacher had seen part of it. The clinic nights had been used to score the other EEG models
@@ -134,11 +134,15 @@ that heart member alone.
 | What | Size |
 |---|---|
 | The formulas | 2,300 to 14,668 numbers |
-| The small networks | 4,652 to about 220,000 parameters |
-| The one model that is not small | the raw-signal EEG network, 13 million parameters, kept as a reference |
+| The small networks | 4,652 to about 250,000 parameters each |
+| The networks that are not small | the raw-signal networks: 13.1 million parameters for EEG, 6.7 million in the heart line, 4.5 million in the oximeter line |
 
 Each small model runs in a browser from **one HTML file**, or on an embedded board. Nothing needs a
 server.
+
+A **line** is heavier than one model. It averages networks fitted on five folds and several seeds, and
+the EEG, heart and oximeter lines each include raw-signal networks. The formulas, the smallest EEG
+network and the strap line have none.
 
 The price of small is accuracy. Large published stagers that read the full pulse wave or many
 laboratory channels score higher. Each paper says by how much.
