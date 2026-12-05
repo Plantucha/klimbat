@@ -6,32 +6,32 @@ abstract: >-
   stage of every 30 seconds. Every released model was fitted on openly
   licensed recordings only and scored on 994 clinic nights that no model had seen. The
   repository holds the formulas, the feature and network code, the fit scripts,
-  the run record and four papers; the network weights are attached to the
+  the corpus loader, the run record and four papers; the network weights are attached to the
   release. Code under Apache-2.0; weights, coefficient tables, papers and
   figures under CC BY 4.0. Not a medical device.
 type: software
-doi: 10.5281/zenodo.24862630
+doi: 10.5281/zenodo.24862629
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.24862630
-    description: "Code, formulas and network weights, version 0.1.0"
+    value: 10.5281/zenodo.24862629
+    description: "Code, formulas and network weights, all versions"
   - type: doi
-    value: 10.5281/zenodo.24862551
+    value: 10.5281/zenodo.24862550
     description: "Paper: Klimbat EEG"
   - type: doi
-    value: 10.5281/zenodo.24862580
+    value: 10.5281/zenodo.24862579
     description: "Paper: Klimbat Heart"
   - type: doi
-    value: 10.5281/zenodo.24862590
+    value: 10.5281/zenodo.24862589
     description: "Paper: Klimbat Oximeter"
   - type: doi
-    value: 10.5281/zenodo.24862626
+    value: 10.5281/zenodo.24862625
     description: "Paper: Klimbat Body"
 authors:
   - family-names: Planicka
     given-names: Michal
     orcid: https://orcid.org/0009-0008-3501-3596
-version: 0.1.0
+version: 0.2.0
 date-released: "2026-12-05"
 license: Apache-2.0
 repository-code: "https://github.com/Plantucha/klimbat"

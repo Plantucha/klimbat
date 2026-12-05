@@ -1,6 +1,6 @@
 # Model card: heart
 
-Paper: [Klimbat Heart](../papers/ecg-paper.md), [doi:10.5281/zenodo.24862580](https://doi.org/10.5281/zenodo.24862580).
+Paper: [Klimbat Heart](../papers/ecg-paper.md), [doi:10.5281/zenodo.24862579](https://doi.org/10.5281/zenodo.24862579).
 
 | | |
 |---|---|

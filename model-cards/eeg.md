@@ -1,6 +1,6 @@
 # Model card: EEG
 
-Paper: [Klimbat EEG](../papers/eeg-paper.md), [doi:10.5281/zenodo.24862551](https://doi.org/10.5281/zenodo.24862551).
+Paper: [Klimbat EEG](../papers/eeg-paper.md), [doi:10.5281/zenodo.24862550](https://doi.org/10.5281/zenodo.24862550).
 
 | | |
 |---|---|

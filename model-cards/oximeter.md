@@ -1,6 +1,6 @@
 # Model card: oximeter
 
-Paper: [Klimbat Oximeter](../papers/oximetry-paper.md), [doi:10.5281/zenodo.24862590](https://doi.org/10.5281/zenodo.24862590).
+Paper: [Klimbat Oximeter](../papers/oximetry-paper.md), [doi:10.5281/zenodo.24862589](https://doi.org/10.5281/zenodo.24862589).
 
 | | |
 |---|---|

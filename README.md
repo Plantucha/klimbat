@@ -184,10 +184,10 @@ Each paper has a limitations section and a full list of runs, failed runs includ
 
 | # | Paper | Subject | DOI |
 |---|---|---|---|
-| 1 | [**EEG**](papers/eeg-paper.md) | A small network and a formula for one or two EEG channels. | [10.5281/zenodo.24862551](https://doi.org/10.5281/zenodo.24862551) |
-| 2 | [**Heart**](papers/ecg-paper.md) | Staging from an ECG lead and a breathing belt, and from a chest strap. | [10.5281/zenodo.24862580](https://doi.org/10.5281/zenodo.24862580) |
-| 3 | [**Oximeter**](papers/oximetry-paper.md) | Staging from blood oxygen and pulse rate at one sample a second. | [10.5281/zenodo.24862590](https://doi.org/10.5281/zenodo.24862590) |
-| 4 | [**Body**](papers/body-paper.md) | What a device gains when it has both heart and oximeter. | [10.5281/zenodo.24862626](https://doi.org/10.5281/zenodo.24862626) |
+| 1 | [**EEG**](papers/eeg-paper.md) | A small network and a formula for one or two EEG channels. | [10.5281/zenodo.24862550](https://doi.org/10.5281/zenodo.24862550) |
+| 2 | [**Heart**](papers/ecg-paper.md) | Staging from an ECG lead and a breathing belt, and from a chest strap. | [10.5281/zenodo.24862579](https://doi.org/10.5281/zenodo.24862579) |
+| 3 | [**Oximeter**](papers/oximetry-paper.md) | Staging from blood oxygen and pulse rate at one sample a second. | [10.5281/zenodo.24862589](https://doi.org/10.5281/zenodo.24862589) |
+| 4 | [**Body**](papers/body-paper.md) | What a device gains when it has both heart and oximeter. | [10.5281/zenodo.24862625](https://doi.org/10.5281/zenodo.24862625) |
 
 Each paper opens with a summary in plain words and a short list of terms.
 
@@ -216,7 +216,7 @@ Every check runs on synthetic signals. No recording is needed and none is includ
 
 The large weight files are release files, not part of the repository: 101 files, about 1.5 gigabytes.
 They are attached to the [release page](https://github.com/Plantucha/klimbat/releases) as four archives, one for each kind of signal. Unpack the four into one folder beside `MANIFEST.json`.
-The code, the formulas and the same weight files are also archived with a DOI: [10.5281/zenodo.24862630](https://doi.org/10.5281/zenodo.24862630).
+The code, the formulas and the same weight files are also archived with a DOI: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). Each DOI on this page names all versions of its record and opens the newest one.
 `MANIFEST.json` lists each with its checksum.
 
 The loader that reads each published corpus into the form the fit scripts expect is in [`loader/`](loader/).

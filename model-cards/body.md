@@ -1,6 +1,6 @@
 # Model card: body (heart and oximeter together)
 
-Paper: [Klimbat Body](../papers/body-paper.md), [doi:10.5281/zenodo.24862626](https://doi.org/10.5281/zenodo.24862626).
+Paper: [Klimbat Body](../papers/body-paper.md), [doi:10.5281/zenodo.24862625](https://doi.org/10.5281/zenodo.24862625).
 
 | | |
 |---|---|
