@@ -24,6 +24,8 @@
 
 A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)
 
+**The papers as pages: [plantucha.github.io/klimbat](https://plantucha.github.io/klimbat/)**
+
 </div>
 
 Tepna reads sleep recordings from consumer devices: a ring oximeter, a chest strap, an EEG headband.
