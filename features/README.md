@@ -8,7 +8,7 @@ references to private notes from the comments.
 
 | Folder | In | Out | Entry point |
 |---|---|---|---|
-| `eeg/` | one EEG derivation, any sampling rate from 128 Hz up | 35 columns per epoch | `stage-lab-eegblock.mjs` |
+| `eeg/` | one EEG derivation (the fit nights were sampled at 128 to 512 Hz) | 35 columns per epoch | `stage-lab-eegblock.mjs` |
 | `heart/` | a beat series (time, interval, usable flag, R amplitude) and, when there is one, a chest effort series | 357 columns per epoch | `ecgLineInputs()` in `stage-lab-ecgblocks.mjs` |
 | `oximeter/` | blood oxygen and pulse rate, one value a second | 256 columns per epoch | `oxyLineInputs()` in `stage-lab-oxyblocks.mjs` |
 
