@@ -25,6 +25,7 @@ posteriors the papers' figures were scored from:
 | oximeter feature network (seed 2) | at the padded length of its batch | 0.0002 | 54 |
 | heart raw-seconds networks (seed 0, mean of its five files) | one night at a time | 0.0004 | 46 |
 | oximeter raw-seconds networks (seed 2, mean of its five files) | one night at a time | 0.0004 | 101 |
+| EEG raw-signal networks (seed 0, mean of its five files) | one night at a time | 0.0004 | 37 |
 
 The stored posteriors are in half precision and came from a graphics card; this test ran on a processor.
 The waveform networks and the strap feature networks have the class comparison only, not this test.
