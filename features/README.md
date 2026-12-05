@@ -1,0 +1,46 @@
+# The feature code
+
+This code turns one night of signal into the table of inputs that the formulas and the feature networks read:
+one row for every 30 seconds, one column for every measurement.
+
+It is the code the fits used. I copied it from the lab tools and changed no statement. I removed a few
+references to private notes from the comments.
+
+| Folder | In | Out | Entry point |
+|---|---|---|---|
+| `eeg/` | one EEG derivation, any sampling rate from 128 Hz up | 35 columns per epoch | `stage-lab-eegblock.mjs` |
+| `heart/` | a beat series (time, interval, usable flag, R amplitude) and, when there is one, a chest effort series | 357 columns per epoch | `ecgLineInputs()` in `stage-lab-ecgblocks.mjs` |
+| `oximeter/` | blood oxygen and pulse rate, one value a second | 256 columns per epoch | `oxyLineInputs()` in `stage-lab-oxyblocks.mjs` |
+
+The code is plain JavaScript modules with no dependency. The same files run in Node and in a browser.
+
+A value that was not measured is `NaN`, never zero. A night without one of its signals still gives a full
+table; the columns of the absent signal are `NaN`.
+
+## Check it
+
+```bash
+node features/check_features.mjs
+```
+
+Each folder has a seeded generator (`gen-vectors.mjs`) that makes a synthetic night: no recording is
+involved. The check makes that night again, runs the feature code on it and compares every cell with the
+inputs stored in `formulas/<line>/vectors/`. Every line must print `ok`.
+
+Together with `python formulas/check_vectors.py` this covers the whole path on synthetic data:
+signal → inputs → stages.
+
+## What is not here
+
+- **Beat detection.** The heart code starts from a beat series. It does not find the beats in an ECG.
+- **File readers.** The code takes arrays. Reading an EDF file or a device export is left to the caller.
+- **The raw-signal networks' own preparation.** It is part of the network code, not of this folder.
+
+## Comments that name a run
+
+Some comments say "run record 72.2b" or similar. The number is the paragraph of the run record where the
+choice was made and tested.
+
+## Licence
+
+Apache-2.0. **Not a medical device.** See [`DISCLAIMER.md`](../DISCLAIMER.md).
