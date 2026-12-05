@@ -230,11 +230,11 @@ def posterior(net, x):
 
 
 def posterior_batch(net, nights):
-    """softmax of a feature or waveform network on several nights scored TOGETHER (a list of epochs x columns arrays).
+    """softmax of a feature network on several nights scored TOGETHER (a list of epochs x columns arrays).
 
     The nights are padded with zero rows to the longest one. The padding changes the output for the other nights,
-    because the normalisation layers and the recurrent layer read the padded rows too. The heart, strap and oximeter
-    figures of the papers come from this way of scoring, in batches of 32 nights in the order of their file names;
+    because the normalisation layers and the recurrent layer read the padded rows too. The feature networks of the
+    heart, strap and oximeter lines were scored this way for the papers, in batches of 32 nights in file-name order;
     see README.md in this folder. Returns a list of epochs x 4 arrays."""
     T = max(len(x) for x in nights); X = np.zeros((len(nights), T) + np.asarray(nights[0]).shape[1:], np.float32)
     for b, x in enumerate(nights): X[b, :len(x)] = x
