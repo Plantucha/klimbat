@@ -38,8 +38,10 @@ that sum to 1. No recording is involved. It needs `numpy` and `torch`; the wavef
 Every network gives four numbers per 30 s epoch, in the order wake, light, deep, REM. The softmax of them is
 the posterior.
 
-The raw-seconds network is the published U-Net design for sleep staging from per-second series; the papers
-give the reference. The fits here are my own, on open recordings only.
+The raw-seconds network follows a published design: Vaquerizo-Villar F et al., *Engineering Applications of
+Artificial Intelligence* 2025;162:112562. I wrote it again from the text of that paper;
+[`RUN-RECORD.md`](../RUN-RECORD.md), paragraphs 54.1 and 54.2, says what the paper states and what I had to
+choose. The fits here are my own, on open recordings only.
 
 ## Input of each type
 
