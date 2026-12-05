@@ -1,6 +1,6 @@
 # Klimbat Body: two body signals, no fitted fusion. Sleep staging from a heart signal and a pulse oximeter, on open data, with the failures reported
 
-Michal Planicka, Tepna project
+Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat is the name of this set of small sleep stagers. The word is Czech for "to nod off".*
 

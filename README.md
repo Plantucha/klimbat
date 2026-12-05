@@ -274,5 +274,6 @@ pretrained model, which its authors trained on restricted cohorts.
 **Not a medical device.** These models and formulas do not diagnose or treat any condition and are not
 FDA or CE cleared. They are for research and personal use only. See [`DISCLAIMER.md`](DISCLAIMER.md).
 
-© 2026 Michal Planicka, Tepna project. Concept, architecture, algorithms. Code: Apache-2.0. Weights,
-coefficient tables, papers and figures: CC BY 4.0. Made in Asheville, NC.
+© 2026 Michal Planicka ([ORCID 0009-0008-3501-3596](https://orcid.org/0009-0008-3501-3596)). Klimbat, a byproduct
+project of Tepna. Concept, architecture, algorithms. Code: Apache-2.0. Weights, coefficient tables, papers and
+figures: CC BY 4.0. ◈ Made in Asheville, NC.

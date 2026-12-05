@@ -1,6 +1,6 @@
 # Klimbat EEG: sleep staging from one EEG channel, fitted on open data only: a small network, a stager that is a coefficient table, and what an unseen clinic calls deep sleep
 
-Michal Planicka, Tepna project
+Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat is the name of this set of small sleep stagers. The word is Czech for "to nod off".*
 

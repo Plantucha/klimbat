@@ -1,6 +1,6 @@
 # Klimbat Heart: sleep staging from one ECG lead, fitted on open data only: a network, a chest-strap version and a closed-form stager
 
-Michal Planicka, Tepna project
+Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat is the name of this set of small sleep stagers. The word is Czech for "to nod off".*
 
