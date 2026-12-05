@@ -155,7 +155,7 @@ INDEX = """<!DOCTYPE html>
 <div class="banner">Klimbat &middot; a byproduct project of Tepna</div>
 <h1 class="title">Klimbat: small sleep stagers from open data</h1>
 <p class="byline">Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project</p>
-<p class="meta"><em>The word is Czech for "to nod off".</em></p>
+<p class="meta"><em>Klimbat is the Czech word for "to nod off".</em></p>
 <div class="abstract">
 <p>Klimbat reads one night of EEG, heart or oximeter signal and names the sleep stage of every 30 seconds. Every released model was fitted on openly licensed recordings only and scored on 994 clinic nights that no model had seen. The models, the code and the full record of how they were made, the failed ideas included, are in the <a href="https://github.com/Plantucha/klimbat">repository</a>.</p>
 </div>
