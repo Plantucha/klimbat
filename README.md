@@ -197,7 +197,7 @@ Everything needed to check the work, and to run a released model on your own sig
 
 | Folder | What it holds | Check it |
 |---|---|---|
-| [`papers/`](papers/) | The four papers and their figures. Each has a run ledger with the failed runs in it. | |
+| [`papers/`](papers/) | The four papers and their figures. Each has a run ledger with the failed runs in it. The Markdown files are the source; [`papers/html/`](papers/html/) holds the same papers as pages in the preprint layout, made by `papers/build_html.py`. | `python check_repo.py` |
 | [`formulas/`](formulas/) | The three formulas as plain files of numbers, with a reference evaluator in Python. | `python formulas/check_vectors.py` |
 | [`features/`](features/) | The code that turns a night of signal into the inputs of the models. Plain JavaScript, no dependency. | `node features/check_features.mjs` |
 | [`networks/`](networks/) | The definitions of the networks, a loader for the weight files, and the smallest EEG network itself. | `python networks/check_networks.py` |

@@ -1,0 +1,45 @@
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
+# Runs the checks of this repository on every push and pull request. No recording and no large weight file is
+# needed: the network check runs the smallest network against its stored answer, the others use made-up signals.
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install numpy and PyTorch (processor build)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Repository (links, licence lines, private paths, paper pages)
+        run: python check_repo.py
+      - name: JavaScript syntax
+        run: |
+          for f in $(git ls-files '*.mjs' | grep -v 'strap-effort.excerpt.mjs'); do node --check "$f"; done
+      - name: Feature code against known answers
+        run: |
+          node features/check_features.mjs
+          node features/seconds/check_seconds.mjs
+      - name: Formulas against known answers
+        run: python formulas/check_vectors.py
+      - name: Network code (smallest network against its stored answer)
+        run: python networks/check_networks.py
+      - name: Self-tests of the formula fit scripts
+        run: |
+          cd fit
+          python p75b.py --selftest
+          python p75d.py --selftest
