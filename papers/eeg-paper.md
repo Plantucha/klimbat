@@ -155,7 +155,7 @@ The EEG ensemble finds wake, light and REM at 0.86 each. Deep sleep is its one w
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven released models.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
 
 ### 4.2 What the table keeps
 
@@ -316,7 +316,7 @@ A small head on a frozen open-licensed sleep encoder scores 0.787 on eight open 
 
 ## 7 Reproducibility
 
-Every run has a pre-statement, script hashes, a dry run under its own tag and a run ledger (Appendix A). Open corpora and licences are in Table 1 and in a supplementary licence table. The closed-form stager can be released whole as a coefficient table with a reference implementation and synthetic test vectors. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. Only weights fitted on open nights are released, and no private or restricted recording was loaded to fit them. One qualification: the released small network was fitted in part to the outputs of a teacher whose frozen encoder is an openly licensed pretrained model. Its authors trained that encoder on restricted cohorts (Section 3.4). No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
+Every run has a pre-statement, script hashes, a dry run under its own tag and a run ledger (Appendix A). Open corpora and licences are in Table 1 and in a supplementary licence table. The closed-form stager can be released whole as a coefficient table with a reference implementation and synthetic test vectors. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. The code that reads each corpus into the common form is not part of the release. Only weights fitted on open nights are released, and no private or restricted recording was loaded to fit them. One qualification: the released small network was fitted in part to the outputs of a teacher whose frozen encoder is an openly licensed pretrained model. Its authors trained that encoder on restricted cohorts (Section 3.4). No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
 
 ## Acknowledgements
 

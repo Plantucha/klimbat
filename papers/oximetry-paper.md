@@ -173,7 +173,7 @@ The oximetry ensemble is the most even of the body-signal models across classes.
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven released models.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
 
 ### 4.2 Restricted cohorts
 
@@ -265,7 +265,7 @@ Fourth, cost and setting. The ensemble needs five passes of the feature network 
 
 ## 7. Reproducibility
 
-Every fit corpus is open and listed with its licence and identifier in Table 1. The closed-form stager can be released whole as a coefficient table with a reference implementation; a seeded synthetic test vector reproduces the fit's stored posteriors within 4e-7 (run 93.1). The network weights are fitted on open data only and can be released under the fit corpora's attribution terms. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication. The run ledger, including every variant that failed, is Appendix A.
+Every fit corpus is open and listed with its licence and identifier in Table 1. The closed-form stager can be released whole as a coefficient table with a reference implementation; a seeded synthetic test vector reproduces the fit's stored posteriors within 4e-7 (run 93.1). The network weights are fitted on open data only and can be released under the fit corpora's attribution terms. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. The code that reads each corpus into the common form is not part of the release. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication. The run ledger, including every variant that failed, is Appendix A.
 
 ## Acknowledgements
 

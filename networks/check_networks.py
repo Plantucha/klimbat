@@ -77,6 +77,9 @@ def main():
             if not ok: print("FAIL", m["file"], "checksum", ok_sum, "run", ok_run, "parameters", nparam, m["parameters"])
         for (line, member), (n, nb) in by.items():
             print("%-16s %-46s files %2d  %s" % (line, member, n, "ok" if not nb else "%d FAILED" % nb))
+    n_files = len(man) if a.weights else 0
+    if a.weights and not n_files: print("FAIL the manifest lists no weight file"); bad += 1
+    print("networks examined: the smallest EEG network" + (" and the %d weight files of the manifest" % n_files if a.weights else " only (give --weights to examine the release files)"))
     print("all checks passed" if not bad else "%d check(s) FAILED" % bad)
     return 1 if bad else 0
 

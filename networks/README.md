@@ -73,7 +73,9 @@ names and the blocks.
 **Waveform network.** `prepare_wave(x, fs, n_epochs)` resamples one ECG lead to 128 Hz, applies a 0.5 Hz
 high-pass filter, divides by the night's 99th percentile of the absolute value and cuts to the range −4 to 4.
 
-**Raw-seconds network.** The series come from
+**Raw-seconds network.** It has no flag for a series that is absent: an absent series enters as zeros, which
+after the scaling per night is that night's own mean. A night without the breathing belt belongs to the strap
+line. The series come from
 [`features/seconds/per-second-series.mjs`](../features/seconds/per-second-series.mjs). Each series is scaled
 per night, then `raw_posterior(net, series)` gives one posterior per epoch.
 
@@ -98,7 +100,10 @@ largest mean posterior.
 | Heart | (M + W) / 2. M = (F + R) / 2 with F = mean of the 5 feature networks and R = mean of the 15 raw-seconds networks. W = mean of the 15 waveform networks. |
 | Strap | (F + W) / 2. F = mean of the 5 strap feature networks, which read no breathing belt. W = the same 15 waveform networks. |
 | Oximeter | (F + R) / 2. F = mean of the 5 feature networks. R = mean of the 15 raw-seconds networks. |
-| Body | the mean of a heart member and the oximeter line. It has no file of its own. |
+| Body | (M + O) / 2. M as in the heart row, O = the oximeter line. It has no file of its own. |
+
+The mean is taken member by member, not file by file. In the heart line each of the 15 waveform files weighs
+1/30, each of the 5 feature files 1/20 and each of the 15 raw-seconds files 1/60.
 
 A file name gives the seed and the fold: `s2-f3` is seed 2, fold 3. A fold network did not see one fifth of
 the fit people; `fall` networks saw all of them. For a new night, average all files of a member.

@@ -134,6 +134,12 @@ experiment on restricted cohorts. No released model was fitted with it: every co
 `unet66.py`, `unet67.py`, `unet70.py`, `unet72.py` take `--selftest`; `wave95.py` takes `selftest`;
 `p75n.py`, `p75b.py`, `p75d.py` take `--selftest`. They need no recording.
 
+## Words in the scripts
+
+The scripts are as they ran, comments included. `LOCAL ONLY` meant that a script stayed on my machine at the
+time. `litstack52` is an earlier script of mine with the same rank transform. `family F1` to `F7` are the run
+records' labels for the variants of the formula.
+
 ## What is not here
 
 - The loader that turns a corpus into the cache, and the shell scripts that queued the jobs on my machine.

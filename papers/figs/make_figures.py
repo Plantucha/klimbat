@@ -98,5 +98,5 @@ for i, (lab, x, y) in enumerate(pts):
     ax.plot(x, y, 'o', color=B if i == 0 else A, ms=5)
 ax.annotate('same clinic,\nheld out', (0.194, 0.039), xytext=(0.12, 0.012), fontsize=7, arrowprops=dict(arrowstyle='-', color=G, lw=0.6))
 ax.annotate('in the fit', (0.194, 0.077), xytext=(0.205, 0.09), fontsize=7)
-ax.set_xlabel('share of the night scored deep by the clinic'); ax.set_ylabel('share called deep by the formula'); ax.set_xlim(0, 0.26); ax.set_ylim(0, 0.26)
+ax.set_xlabel('share of the night scored deep by the scorers (one point per corpus view)'); ax.set_ylabel('share called deep by the formula'); ax.set_xlim(0, 0.26); ax.set_ylim(0, 0.26)
 save(fig, 'eeg-fig-deepshare.png')

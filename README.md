@@ -19,7 +19,7 @@
 [![Blind test](https://img.shields.io/badge/blind_test-994_unseen_clinic_nights-1f8a5b)](#how-to-read-the-numbers)
 [![Failures published](https://img.shields.io/badge/failed_ideas-published_too-8a5cf6)](#what-did-not-work)
 ![Papers](https://img.shields.io/badge/papers-4-555)
-![Runs in](https://img.shields.io/badge/runs_in-one_HTML_page-555)
+![Made for](https://img.shields.io/badge/made_for-one_HTML_page-555)
 [![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=anthropic&logoColor=white)](https://claude.com/claude-code)
 
 A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)
@@ -93,7 +93,7 @@ accurate one here, and it is not the small one. It is the **reference** for the 
 from its measurements. The second pass corrects that score by looking at the neighbouring minutes. No
 neural network.
 
-**Smallest EEG network.** Three networks of 4,652 parameters each, averaged (13,956 in all), in one 65-kilobyte file, on the same 35 measurements. It has
+**Smallest EEG network.** Three networks of 4,652 parameters each, averaged (13,956 in all; the file also stores the mean and spread of the inputs, 76 numbers), in one 65-kilobyte file, on the same 35 measurements. It has
 **one blind score: 0.70** on the same 994 clinic nights. On a different cohort (730 nights from one
 research study) it scored 0.78. That cohort is **not blind** for it, because the pretrained model
 behind its teacher had seen part of it. The clinic nights had been used to score the other EEG models
@@ -138,8 +138,8 @@ that heart member alone.
 | The small networks | 4,652 to about 250,000 parameters each |
 | The networks that are not small | the raw-signal networks: 13.1 million parameters for EEG, 6.7 million in the heart line, 4.5 million in the oximeter line |
 
-Each small model runs in a browser from **one HTML file**, or on an embedded board. Nothing needs a
-server.
+Each small model is small enough to run in a browser from **one HTML file**, or on an embedded board, with no
+server. This repository holds the models and their reference code; it does not hold such a page.
 
 A **line** is heavier than one model. It averages networks fitted on five folds and several seeds, and
 the EEG, heart and oximeter lines each include raw-signal networks. The formulas, the smallest EEG

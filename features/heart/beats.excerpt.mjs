@@ -8,6 +8,8 @@
 //   clock.js              version of commit 4e111557e3683ef6cd054c9939e9ae661a4abd07
 //   kernel-constants.js   version of commit 02d335d5bcd3df88624b37a4127a81b81682fa2a
 //   ecgdex-dsp.js         version of commit 413963da24d36899d4a916b4dfb16b7e7096f08a
+// That last commit holds all three files in these versions. The call below passes no list of gaps, so
+// nnSpansGap marks an interval that spans a beat the detector rejected.
 // ECGDSP.analyze band-passes the lead (5-15 Hz), finds R peaks with a Pan-Tompkins detector, refines each peak
 // to a fraction of a sample, and gives every beat a signal quality index.
 //

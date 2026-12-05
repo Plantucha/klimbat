@@ -93,7 +93,7 @@ Two sessions shared the work. The fitting session built every model and never lo
 
 For every 30 s epoch I compute 361 inputs in three signal blocks.
 
-The beats come from one ECG lead. The lead is centred on its median and divided by its median absolute deviation, so that its physical unit does not matter. A Pan–Tompkins detector [21] on the lead band-passed at 5 to 15 Hz finds the R peaks; each peak is refined to a fraction of a sample, and each beat gets a signal quality index. A beat is usable when its index is at least 0.3 and its interval does not span a gap in the recording. The R amplitude is read on the band-passed trace. The detector is the ECG engine of the Tepna suite, which is public; the release names its version and holds the exact call (`features/heart/beats.excerpt.mjs`). The strap line uses the same beats.
+The beats come from one ECG lead. The lead is centred on its median and divided by its median absolute deviation, so that its physical unit does not matter; a sample that is not finite is set to zero. A Pan–Tompkins detector [21] on the lead band-passed at 5 to 15 Hz finds the R peaks; each peak is refined to a fraction of a sample, and each beat gets a signal quality index. A beat is usable when its index is at least 0.3 and its interval does not span a beat that the detector rejected. The R amplitude is read on the band-passed trace. The detector is the ECG engine of the Tepna suite, which is public; the release names its version (one commit of the public repository holds it) and holds the exact call (`features/heart/beats.excerpt.mjs`). The strap line uses the same beats.
 
 The ECG block has 155 columns:
 
@@ -120,7 +120,7 @@ The waveform net reads the ECG itself. The stored signal is resampled to 128 Hz,
 
 The heart ensemble is therefore 35 weight files: 5 feature networks of 222,596 parameters, 15 raw-seconds networks of 6,653,188 and 15 waveform networks of 250,916. The strap ensemble is 20 files: its 5 feature networks and the same 15 waveform networks. The feature and waveform networks are small; the ensemble as a whole is not.
 
-An ensemble is the equal-weight mean of its members' posteriors. No weight is fitted: a fitted fusion was tested and lost to the plain mean (Section 4.4).
+An ensemble is the equal-weight mean of its members' posteriors. A member is itself the mean of its files, so a file of a member with few files weighs more than a file of a member with many. No weight is fitted: a fitted fusion was tested and lost to the plain mean (Section 4.4).
 
 ### 3.4 Closed-form stager
 
@@ -191,7 +191,7 @@ These figures come from one descriptive evaluation by the scoring session, made 
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven released models.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
 
 ### 4.2 Restricted cohorts
 
@@ -332,7 +332,7 @@ One clinic challenge set carries the estimate, and its population is referred pa
 
 ## 7 Reproducibility
 
-Every run has a pre-statement, script hashes, a dry run under its own tag and an entry in the run ledger (Appendix A), failed variants included. The open corpora and their licences are in Table 1 and in a supplementary licence table. Per-night values of restricted cohorts are not published, as their data-use agreements require; pooled figures are printed. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
+Every run has a pre-statement, script hashes, a dry run under its own tag and an entry in the run ledger (Appendix A), failed variants included. The open corpora and their licences are in Table 1 and in a supplementary licence table. Per-night values of restricted cohorts are not published, as their data-use agreements require; pooled figures are printed. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. The code that reads each corpus into the common form is not part of the release. The beat detector is not copied into it either; it is public and is named by version (Section 3.2). Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
 
 ## Acknowledgements
 

@@ -181,6 +181,9 @@ def scale_robust(x):
 
 def raw_posterior(net, series):
     """series: ns x seconds, already scaled per night, NaN = not measured. Returns epochs x 4 posteriors."""
+    fin = np.asarray(series, np.float64); fin = np.abs(fin[np.isfinite(fin)])
+    if fin.size and float(np.median(fin)) > 10:   # a scaled series has a median magnitude below 1
+        raise ValueError("the series look unscaled (median magnitude %.1f): scale each night first, scale_plain or scale_robust" % float(np.median(fin)))
     sig = np.asarray(series).astype(np.float16).astype(np.float32)   # the fits kept the scaled series in half precision
     n = sig.shape[1]; L = int(math.ceil(n / 400.0) * 400)
     x = np.zeros((1, 1, net.ns, L), np.float32); x[0, 0, :, :n] = np.nan_to_num(sig, nan=0.0)
@@ -246,13 +249,16 @@ def posterior_padded(net, x, padded_epochs):
     """softmax of a feature network on one night, scored as it was inside a batch whose longest night had
     padded_epochs epochs. A night's output depends on that length only, not on which nights shared the batch.
     scoring-batches.json lists the length of every batch of the papers' scoring; see batch_of."""
-    x = np.asarray(x, np.float32); X = np.zeros((1, max(int(padded_epochs), len(x)), x.shape[1]), np.float32); X[0, :len(x)] = x
+    x = np.asarray(x, np.float32)
+    if int(padded_epochs) < len(x): raise ValueError("padded_epochs %d is below the night's own %d epochs: not its batch" % (int(padded_epochs), len(x)))
+    X = np.zeros((1, int(padded_epochs), x.shape[1]), np.float32); X[0, :len(x)] = x
     with torch.no_grad(): return torch.softmax(net(torch.from_numpy(X)), -1)[0, :len(x)].numpy()
 
 
 def batch_of(k, line):
     """Padded length of the batch of clinic night k (0-based, records sorted by name); line is one entry of
-    scoring-batches.json, e.g. json.load(open("scoring-batches.json"))["lines"]["heart feature networks"]."""
+    scoring-batches.json, e.g. json.load(open("scoring-batches.json"))["lines"]["heart feature networks"].
+    The strap entry holds one such entry per file: pass ["lines"]["strap feature networks"]["s1-f0"] for the file s1-f0."""
     return line["padded_epochs_per_batch"][(k + line["nights_ahead_in_the_first_batch"]) // 32]
 
 

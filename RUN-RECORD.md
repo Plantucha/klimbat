@@ -28,7 +28,8 @@ the numbers of that notebook, so the gaps in the numbering are real.
 - The question, the nights, the code and the pass rule were written before the run. A change after that was
   written as a dated amendment, before the next number was read.
 - The corpora that no fit saw were loaded without their labels. A separate scoring step, which did no
-  fitting, read each result once.
+  fitting, read each result once. The clinic set was scored for more than one result; the papers list
+  every read.
 - A run that failed its rule was recorded and not repeated with another setting until it passed.
 
 ## Choices the code points to

@@ -3,7 +3,7 @@
  "batch_size": 32,
  "padding": "rows of zeros on every input column, the presence flags included, up to the longest night of the batch",
  "order_of_nights": "the test corpora one after another with the public clinic set last; inside a corpus the records in the order of their names (plain byte order)",
- "how_to_use": "Sort the 994 clinic records by name and number them k = 0..993. The batch of night k is (k + nights_ahead_in_the_first_batch) // 32; score it with klimbat_nets.posterior_padded(net, x, padded_epochs_per_batch[batch]).",
+ "how_to_use": "Sort the 994 clinic records by name and number them k = 0..993. The batch of night k is (k + nights_ahead_in_the_first_batch) // 32; score it with klimbat_nets.posterior_padded(net, x, padded_epochs_per_batch[batch]). The strap entry holds one such entry per file (s1-f0 to s1-f4), each with its own two fields.",
  "lines": {
   "heart feature networks": {
    "members": "s1-fall to s5-fall",

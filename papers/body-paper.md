@@ -66,7 +66,7 @@ The paper also reports, at the same level of detail, the combinations that faile
 
 ### 3.1 The members
 
-*Heart ensemble.* A whole-night sequence network on 361 per-epoch inputs from one ECG lead and a breathing belt, averaged with a second network on 1 Hz heart-period tracks (kappa 0.530 blind with thirteen corpora). It was not evaluated alone after the refit. A later ensemble adds a small network on the ECG waveform (0.5429; 0.5375 as released). *Oximetry ensemble.* The same kind of sequence network on 256 per-epoch features of 1 Hz oxygen saturation and pulse rate, averaged with a network on the raw 1 Hz series (0.510). *Closed-form stagers.* For each signal a two-pass multinomial formula, a coefficient table with no network (heart 0.4325, and 0.4303 as released; oximetry 0.402). Details are in the companion papers.
+*Heart ensemble.* A whole-night sequence network on 361 per-epoch inputs from one ECG lead and a breathing belt, averaged with a second network on the 1 Hz series of heart rate, beat amplitude and breathing effort (kappa 0.530 blind with thirteen corpora). It was not evaluated alone after the refit. A later ensemble adds a small network on the ECG waveform (0.5429; 0.5375 as released). *Oximetry ensemble.* The same kind of sequence network on 256 per-epoch features of 1 Hz oxygen saturation and pulse rate, averaged with a network on the raw 1 Hz series (0.510). *Closed-form stagers.* For each signal a two-pass multinomial formula, a coefficient table with no network (heart 0.4325, and 0.4303 as released; oximetry 0.402). Details are in the companion papers.
 
 ### 3.2 The body ensemble
 
@@ -134,7 +134,7 @@ The two members fail differently, which is why their mean helps. The heart ensem
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven released models.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
 
 ### 4.2 A fitted fusion lost to the plain mean
 
@@ -206,7 +206,7 @@ More data: adding 285 recordings of one more open apnoea-clinic corpus to the fi
 
 ## 7 Reproducibility
 
-As in the companion papers, every run has a rule written before it, hashes of its scripts, a dry run and a row in the run ledger (Appendix A), the failed runs included. The fit corpora are open and listed with their licences. Per-night values of restricted cohorts are not published. The formula body ensemble can be released whole as two coefficient tables and one line of arithmetic. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
+As in the companion papers, every run has a rule written before it, hashes of its scripts, a dry run and a row in the run ledger (Appendix A), the failed runs included. The fit corpora are open and listed with their licences. Per-night values of restricted cohorts are not published. The formula body ensemble can be released whole as two coefficient tables and one line of arithmetic. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. The code that reads each corpus into the common form is not part of the release. The beat detector is not copied into it either; it is public and is named by version in the heart paper. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
 
 ## Acknowledgements
 

@@ -47,7 +47,7 @@ export const SECOND_BLOCKS = {
        twin of sec1hz): per epoch 30 per-second values of three series, NaN where a second was not measured.
          sec.ihr.s00…s29   heart rate in 1/min from the beat times: 60/RR held from the second of one beat to the second
                            of the next, RR outside 0.3–2 s absent (pulseFromBeatTimes without its 4 s mean);
-         sec.ramp.s00…s29  the beat amplitude (the loader's `amp`: the lead at the beat minus the local median) of the
+         sec.ramp.s00…s29  the beat amplitude (the loader's `amp`: the R amplitude on the band-passed trace) of the
                            latest beat in that second or the second before it — the ECG-derived breathing series, there
                            on every night that has a lead;
          sec.resp.s00…s29  the thorax effort belt, mean of each second (any sample rate >= 1 Hz); absent on a night
