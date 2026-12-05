@@ -93,6 +93,8 @@ Two sessions shared the work. The fitting session built every model and never lo
 
 For every 30 s epoch I compute 361 inputs in three signal blocks.
 
+The beats come from one ECG lead. The lead is centred on its median and divided by its median absolute deviation, so that its physical unit does not matter. A Pan–Tompkins detector [21] on the lead band-passed at 5 to 15 Hz finds the R peaks; each peak is refined to a fraction of a sample, and each beat gets a signal quality index. A beat is usable when its index is at least 0.3 and its interval does not span a gap in the recording. The R amplitude is read on the band-passed trace. The detector is the ECG engine of the Tepna suite, which is public; the release names its version and holds the exact call (`features/heart/beats.excerpt.mjs`). The strap line uses the same beats.
+
 The ECG block has 155 columns:
 
 - the mean beat interval, its standard deviation, the root mean square of successive differences and the share of successive differences above 50 ms;
@@ -371,6 +373,7 @@ Funding statements, as each cohort asks: The Sleep Heart Health Study (SHHS) was
 18. Rosenberg RS, Van Hout S. The American Academy of Sleep Medicine inter-scorer reliability program: sleep stage scoring. J Clin Sleep Med 2013;9(1):81-87. doi:10.5664/jcsm.2350
 19. Li J, et al. An electrocardiogram foundation model built on over 10 million recordings with external evaluation across multiple domains. arXiv:2410.04133 (first posted 2024).
 20. Vaquerizo-Villar F, et al. An explainable deep learning approach for sleep staging in sleep apnea patients across all age subgroups from pulse oximetry signals. Eng Appl Artif Intell. 2025;162:112562. doi:10.1016/j.engappai.2025.112562
+21. Pan J, Tompkins WJ. A real-time QRS detection algorithm. IEEE Trans Biomed Eng. 1985;32(3):230-236. doi:10.1109/TBME.1985.325532
 
 ## Appendix A. Run ledger, including the failed variants
 

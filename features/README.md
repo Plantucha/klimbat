@@ -39,7 +39,10 @@ signal → inputs → stages.
 
 ## What is not here
 
-- **Beat detection.** The heart code starts from a beat series. It does not find the beats in an ECG.
+- **The beat detector.** The heart code starts from a beat series. The beats of the papers came from the ECG
+  engine of the Tepna suite, which is public and under Apache-2.0 but is not copied here.
+  [`heart/beats.excerpt.mjs`](heart/beats.excerpt.mjs) holds the exact call, the scaling of the lead before it,
+  the rule for a usable beat, and the version of each file of the detector.
 - **File readers.** The code takes arrays. Reading an EDF file or a device export is left to the caller.
 - **The scaling of the per-second series.** It is part of the network code: see [`networks/`](../networks/).
 

@@ -210,7 +210,8 @@ The large weight files are release files, not part of the repository: 101 files,
 
 Two things are not here, and a reader should know it. The loader that reads each corpus into the form the
 fit scripts expect is not included, so the fits are documented but cannot yet be run again from this
-repository alone. And the heart code starts from a series of beats: it does not find the beats in an ECG.
+repository alone. And the heart code starts from a series of beats. The detector that found them is public but is not copied
+here; `features/heart/beats.excerpt.mjs` says which one, in which version, and how it was called.
 
 ---
 
