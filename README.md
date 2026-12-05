@@ -20,6 +20,7 @@
 [![Failures published](https://img.shields.io/badge/failed_ideas-published_too-8a5cf6)](#what-did-not-work)
 ![Papers](https://img.shields.io/badge/papers-4-555)
 ![Runs in](https://img.shields.io/badge/runs_in-one_HTML_page-555)
+[![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=anthropic&logoColor=white)](https://claude.com/claude-code)
 
 A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)
 
