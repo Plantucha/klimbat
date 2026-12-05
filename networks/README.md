@@ -11,6 +11,12 @@ This folder holds the definitions of the networks and a loader for their weight 
 The class bodies are the ones the fits used. For every network type I gave the same weights and the same
 input to the fit code and to this code: the outputs are equal.
 
+I also ran this code on real nights. For three of the EEG feature networks, every night that the fit had
+scored was scored again with this code, one night at a time: about 1,220 nights and 1.1 million epochs for
+each network. The largest difference to the stored posterior is 0.000002, which is the precision the
+posteriors were stored at, and the stage is the same on every epoch. The other network types have the
+class comparison only, not yet this test on real nights.
+
 The large weight files are not in the repository. They are release files; `MANIFEST.json` lists them with
 their checksums.
 
