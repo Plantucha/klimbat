@@ -191,7 +191,7 @@ These figures come from one descriptive evaluation by the scoring session, made 
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven models of the descriptive evaluation.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven released models.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
 
 ### 4.2 Restricted cohorts
 
@@ -240,7 +240,7 @@ For a strap with no belt, breathing estimated from the R-wave height adds 0.0035
 
 ![levers](figs/ecg-fig-levers.png)
 
-**Figure 2. Every tested change to the heart ensemble, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on the fit corpora. An open marker has no interval in this figure.
+**Figure 2. Every tested change to the heart ensemble, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on the fit corpora. An open marker has no interval in this figure. Every row is from the experiments with thirteen corpora, before the refit on twelve.
 
 ### 4.5 How much night the net uses
 

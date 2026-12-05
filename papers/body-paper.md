@@ -134,7 +134,7 @@ The two members fail differently, which is why their mean helps. The heart ensem
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven models of the descriptive evaluation.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for the seven released models.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
 
 ### 4.2 A fitted fusion lost to the plain mean
 
@@ -166,7 +166,7 @@ More data: adding 285 recordings of one more open apnoea-clinic corpus to the fi
 
 ![combinations](figs/body-fig-combinations.png)
 
-**Figure 2. Every tested combination, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on open nights. The two ring rows are the same construction on 66 held-out open nights and on 2,029 blind nights; the blind row is drawn without its interval.
+**Figure 2. Every tested combination, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on open nights. The two ring rows are the same construction on 66 held-out open nights and on 2,029 blind nights; the blind row is drawn without its interval. Every row is from the experiments with thirteen heart corpora, before the refit on twelve.
 
 ## 5 Discussion
 
