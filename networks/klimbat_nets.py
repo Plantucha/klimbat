@@ -229,6 +229,19 @@ def posterior(net, x):
         return torch.softmax(net(torch.from_numpy(np.asarray(x, np.float32))[None]), -1)[0].numpy()
 
 
+def posterior_batch(net, nights):
+    """softmax of a feature or waveform network on several nights scored TOGETHER (a list of epochs x columns arrays).
+
+    The nights are padded with zero rows to the longest one. The padding changes the output for the other nights,
+    because the normalisation layers and the recurrent layer read the padded rows too. The heart, strap and oximeter
+    figures of the papers come from this way of scoring, in batches of 32 nights in the order of their file names;
+    see README.md in this folder. Returns a list of epochs x 4 arrays."""
+    T = max(len(x) for x in nights); X = np.zeros((len(nights), T) + np.asarray(nights[0]).shape[1:], np.float32)
+    for b, x in enumerate(nights): X[b, :len(x)] = x
+    with torch.no_grad(): P = torch.softmax(net(torch.from_numpy(X)), -1).numpy()
+    return [P[b, :len(x)] for b, x in enumerate(nights)]
+
+
 def stages(p):
     """Posterior (epochs x 4) -> one letter per epoch: W wake, L light, D deep, R REM."""
     return "".join("WLDR"[k] for k in np.asarray(p).argmax(1))
