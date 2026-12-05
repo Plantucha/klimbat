@@ -1,0 +1,12 @@
+{
+ "classes": [
+  "wake",
+  "light",
+  "deep",
+  "rem"
+ ],
+ "nets": 3,
+ "parameters_per_net": 4652,
+ "variant": "g",
+ "note": "the stager is the mean of the three nets' posteriors; inputs are standardised with input_mean and input_spread"
+}

@@ -1,0 +1,97 @@
+# The networks
+
+This folder holds the definitions of the networks and a loader for their weight files.
+
+| File | What it is |
+|---|---|
+| `klimbat_nets.py` | the four network types, their input preparation and a reader for the weight files |
+| `check_networks.py` | loads every released weight file into its network and runs it once |
+| `small-net/` | the smallest EEG network (65 kilobytes), its settings and a synthetic known answer |
+
+The class bodies are the ones the fits used. For every network type I gave the same weights and the same
+input to the fit code and to this code: the outputs are equal.
+
+The large weight files are not in the repository. They are release files; `MANIFEST.json` lists them with
+their checksums.
+
+## Check it
+
+```bash
+python networks/check_networks.py                      # the smallest EEG network only
+python networks/check_networks.py --weights <folder>   # and every file of MANIFEST.json
+```
+
+The first form needs no download. The second form checks, for each of the 101 files: the checksum, that the
+weights fit the network exactly, the parameter count, and that a seeded random night gives finite posteriors
+that sum to 1. No recording is involved. It needs `numpy` and `torch`; the waveform preparation also needs
+`scipy`.
+
+## The four network types
+
+| Type | Reads | Used by | Parameters per file |
+|---|---|---|---|
+| Feature network (`SeqNet`) | the per-epoch input table of [`features/`](../features/) | every line | 201,924 to 222,596 |
+| Waveform network (`WaveNet`) | one ECG lead at 128 samples a second | heart, strap | 250,916 |
+| Raw-seconds network (`UNet`) | 2 to 6 series at one value a second, the whole night at once | EEG, heart, oximeter | 4.5 to 13.1 million |
+| Smallest EEG network (`GRUNet`) | 38 inputs per epoch | EEG | 4,652 (three are averaged) |
+
+Every network gives four numbers per 30 s epoch, in the order wake, light, deep, REM. The softmax of them is
+the posterior.
+
+The raw-seconds network is the published U-Net design for sleep staging from per-second series; the papers
+give the reference. The fits here are my own, on open recordings only.
+
+## Input of each type
+
+**Feature network.** `prepare_inputs(table, block_columns)` takes the table from the feature code. It sets
+values that were not measured to 0, cuts every value to the range −8 to 8, and adds two kinds of column:
+`miss`, the share of the epoch's values that were not measured, and one flag per block of inputs that says
+whether the block was measured in this night at all. `config.json` beside the weight files gives the input
+names and the blocks.
+
+**Waveform network.** `prepare_wave(x, fs, n_epochs)` resamples one ECG lead to 128 Hz, applies a 0.5 Hz
+high-pass filter, divides by the night's 99th percentile of the absolute value and cuts to the range −4 to 4.
+
+**Raw-seconds network.** The series come from
+[`features/seconds/per-second-series.mjs`](../features/seconds/per-second-series.mjs). Each series is scaled
+per night, then `raw_posterior(net, series)` gives one posterior per epoch.
+
+| Line | Series, in this order | Scaling per night |
+|---|---|---|
+| EEG | log power in six bands: delta, theta, alpha, sigma, beta, gamma | `scale_robust` |
+| Heart | heart rate, beat amplitude, chest effort belt | `scale_robust` |
+| Oximeter | blood oxygen, pulse rate | `scale_plain` |
+
+**Smallest EEG network.** `small_net_posterior` takes the 35 EEG columns, the position in the night, `miss`
+and the presence flag. It standardises them with the stored mean and spread and averages the posteriors of
+the three networks.
+
+## How a line is formed
+
+A line is a plain mean of posteriors. Nothing is fitted on top. The stage of an epoch is the class with the
+largest mean posterior.
+
+| Line | Formed as |
+|---|---|
+| EEG | (F + R) / 2. F = mean of the 25 feature networks. R = mean of the 15 raw-signal networks. |
+| Heart | (M + W) / 2. M = (F + R) / 2 with F = mean of the 5 feature networks and R = mean of the 15 raw-seconds networks. W = mean of the 15 waveform networks. |
+| Strap | (F + W) / 2. F = mean of the 5 strap feature networks, which read no breathing belt. W = the same 15 waveform networks. |
+| Oximeter | (F + R) / 2. F = mean of the 5 feature networks. R = mean of the 15 raw-seconds networks. |
+| Body | the mean of a heart member and the oximeter line. It has no file of its own. |
+
+A file name gives the seed and the fold: `s2-f3` is seed 2, fold 3. A fold network did not see one fifth of
+the fit people; `fall` networks saw all of them. For a new night, average all files of a member.
+
+## What to know before you compare numbers
+
+- The fits scored the unseen nights in batches of 32 nights, padded to the longest night of the batch. The
+  output of the feature and waveform networks for a night depends a little on that padded length. A night
+  scored alone gives slightly different posteriors.
+- The fit stored a stage transition table for each feature network (`per_file` in `config.json`). This code
+  does not use it.
+- The weight files hold weights only. The fit's own records (losses, scores on held-out people) are not in
+  them.
+
+## Licence
+
+Code: Apache-2.0. Weights: CC BY 4.0. **Not a medical device.** See [`DISCLAIMER.md`](../DISCLAIMER.md).

@@ -11,6 +11,7 @@ references to private notes from the comments.
 | `eeg/` | one EEG derivation (the fit nights were sampled at 128 to 512 Hz) | 35 columns per epoch | `stage-lab-eegblock.mjs` |
 | `heart/` | a beat series (time, interval, usable flag, R amplitude) and, when there is one, a chest effort series | 357 columns per epoch | `ecgLineInputs()` in `stage-lab-ecgblocks.mjs` |
 | `oximeter/` | blood oxygen and pulse rate, one value a second | 256 columns per epoch | `oxyLineInputs()` in `stage-lab-oxyblocks.mjs` |
+| `seconds/` | the same signals | the per-second series that the raw-seconds networks read | `SECOND_BLOCKS` in `per-second-series.mjs` |
 
 The code is plain JavaScript modules with no dependency. The same files run in Node and in a browser.
 
@@ -27,6 +28,12 @@ Each folder has a seeded generator (`gen-vectors.mjs`) that makes a synthetic ni
 involved. The check makes that night again, runs the feature code on it and compares every cell with the
 inputs stored in `formulas/<line>/vectors/`. Every line must print `ok`.
 
+```bash
+node features/seconds/check_seconds.mjs
+```
+
+This one checks the per-second series against known answers: a sine of known power, a steady beat, a gap.
+
 Together with `python formulas/check_vectors.py` this covers the whole path on synthetic data:
 signal → inputs → stages.
 
@@ -34,7 +41,7 @@ signal → inputs → stages.
 
 - **Beat detection.** The heart code starts from a beat series. It does not find the beats in an ECG.
 - **File readers.** The code takes arrays. Reading an EDF file or a device export is left to the caller.
-- **The raw-signal networks' own preparation.** It is part of the network code, not of this folder.
+- **The scaling of the per-second series.** It is part of the network code: see [`networks/`](../networks/).
 
 ## Comments that name a run
 
