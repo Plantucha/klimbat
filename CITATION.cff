@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use these models or this code, please cite Klimbat with the metadata below, and cite the corpora that ATTRIBUTION.md lists."
+title: "Klimbat: small sleep stagers from open data"
+abstract: >-
+  Klimbat reads one night of EEG, heart or oximeter signal and names the sleep
+  stage of every 30 seconds. Every model was fitted on openly licensed
+  recordings only and scored on 994 clinic nights that no model had seen. The
+  repository holds the formulas, the feature and network code, the fit scripts,
+  the run record and four papers; the network weights are attached to the
+  release. Not a medical device.
+type: software
+authors:
+  - family-names: Planicka
+    given-names: Michal
+    orcid: https://orcid.org/0009-0008-3501-3596
+version: 0.1.0
+date-released: "2026-12-04"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+repository-code: "https://github.com/Plantucha/klimbat"
+url: "https://plantucha.github.io/klimbat/"
+keywords:
+  - sleep staging
+  - electroencephalography
+  - electrocardiography
+  - heart rate variability
+  - pulse oximetry
+  - open data
+  - small models
