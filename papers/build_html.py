@@ -165,7 +165,7 @@ INDEX = """<!DOCTYPE html>
 %(table)s
 <p>Kappa is Cohen's kappa against the human scorers, four classes (wake, light, deep, REM), on the 994 unseen clinic nights. The <a href="https://github.com/Plantucha/klimbat#readme">README</a> says how to read the numbers.</p>
 <h2 class="sec" id="files">Code and weights</h2>
-<ul><li><a href="https://github.com/Plantucha/klimbat">The repository</a>: formulas, feature code, network code, fit scripts, the run record and the checks.</li><li><a href="https://github.com/Plantucha/klimbat/releases">The weight files</a>: 101 files in four archives.</li><li>Code under Apache-2.0. Weights, coefficient tables, papers and figures under CC BY 4.0.</li></ul>
+<ul><li><a href="https://github.com/Plantucha/klimbat">The repository</a>: formulas, feature code, network code, fit scripts, the run record and the checks.</li><li><a href="https://github.com/Plantucha/klimbat/releases">The weight files</a>: 101 files in four archives.</li><li>Archived with a DOI: <a href="https://doi.org/10.5281/zenodo.24862630">10.5281/zenodo.24862630</a> (code, formulas and weights).</li><li>Code under Apache-2.0. Weights, coefficient tables, papers and figures under CC BY 4.0.</li></ul>
 <p class="footer">Klimbat, a byproduct project of <a href="https://github.com/Plantucha/Tepna">Tepna</a>. Not a medical device: these models and formulas do not diagnose or treat any condition. Research and personal use only. &copy; 2026 Michal Planicka.</p>
 </div>
 </body></html>
@@ -186,8 +186,11 @@ def index_page():
     if "](" in table or "**" in table: sys.exit("index: Markdown marks were left in the table")
     items = []
     for name in PAPERS:
-        t = [s for s in open(os.path.join(HERE, name + ".md"), encoding="utf-8").read().split("\n") if s.startswith("# ")][0][2:].strip()
-        items.append('<li><a href="papers/html/%s.html">%s</a></li>' % (name, inline(t)))
+        md = open(os.path.join(HERE, name + ".md"), encoding="utf-8").read()
+        t = [s for s in md.split("\n") if s.startswith("# ")][0][2:].strip()
+        m = re.search(r"^DOI of this paper: \[(10\.[^\]]+)\]", md, flags=re.M)
+        if not m: sys.exit("index: %s has no DOI line" % name)
+        items.append('<li><a href="papers/html/%s.html">%s</a> <a href="https://doi.org/%s">doi:%s</a></li>' % (name, inline(t), m.group(1), m.group(1)))
     return INDEX % {"papers": "".join(items), "table": table}
 
 

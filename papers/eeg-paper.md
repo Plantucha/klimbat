@@ -4,6 +4,8 @@ Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat is the name of this set of small sleep stagers. The word is Czech for "to nod off".*
 
+DOI of this paper: [10.5281/zenodo.24862551](https://doi.org/10.5281/zenodo.24862551). Code, formulas and network weights: [10.5281/zenodo.24862630](https://doi.org/10.5281/zenodo.24862630).
+
 ## Summary in plain words
 
 An EEG headband records brain waves at home. I asked three things about reading sleep stages from one EEG channel, using only recordings that anyone may download and reuse. How good is it on a clinic the model has never seen? How much is lost when the model must be a small table of numbers? And why does deep sleep go wrong first on a new clinic?

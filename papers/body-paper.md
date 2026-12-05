@@ -4,6 +4,8 @@ Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat is the name of this set of small sleep stagers. The word is Czech for "to nod off".*
 
+DOI of this paper: [10.5281/zenodo.24862626](https://doi.org/10.5281/zenodo.24862626). Code, formulas and network weights: [10.5281/zenodo.24862630](https://doi.org/10.5281/zenodo.24862630).
+
 ## Summary in plain words
 
 A sleep tracker without brain electrodes has to guess the sleep stage from the body. I built two such stagers from openly licensed recordings only: one reads the heart (an ECG lead with a breathing belt), the other a finger oximeter (oxygen saturation and pulse rate). This paper asks what happens when a device has both.
