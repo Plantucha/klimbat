@@ -30,7 +30,8 @@ posteriors the papers' figures were scored from:
 The stored posteriors are in half precision and came from a graphics card; this test ran on a processor.
 The waveform networks and the strap feature networks have the class comparison only, not this test.
 
-The large weight files are not in the repository. They are release files; `MANIFEST.json` lists them with
+The large weight files are not in the repository. They are release files, attached to the
+[release page](https://github.com/Plantucha/klimbat/releases) as four archives; unpack the four into one folder beside `MANIFEST.json`. The file `MANIFEST.json` lists them with
 their checksums.
 
 ## Check it

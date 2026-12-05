@@ -207,6 +207,7 @@ Everything needed to check the work, and to run a released model on your own sig
 Every check runs on synthetic signals. No recording is needed and none is included.
 
 The large weight files are release files, not part of the repository: 101 files, about 1.5 gigabytes.
+They are attached to the [release page](https://github.com/Plantucha/klimbat/releases) as four archives, one for each kind of signal. Unpack the four into one folder beside `MANIFEST.json`.
 `MANIFEST.json` lists each with its checksum.
 
 Two things are not here, and a reader should know it. The loader that reads each corpus into the form the
