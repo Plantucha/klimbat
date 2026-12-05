@@ -122,7 +122,7 @@ Let ke be the number of epochs the EEG network calls deep in a night, and kh the
 
 ### 3.7 Protocol and statistics
 
-As in my companion papers: every run has a pre-statement with rule, expectation and script hashes, recorded before the run. Each question has one evaluation. The fitting session never loads a label of a blind cohort. A separate scoring session, which fits nothing, scores. Agreement is Cohen's kappa [26] on the argmax, four classes, pooled over epochs; differences by paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval.
+As in my companion papers: every run has a pre-statement with rule, expectation and script hashes, recorded before the run. Each question has one evaluation. The fitting session never loads a label of a blind cohort. Blind here means that no fit loaded a label of the cohort. It does not mean that the cohort was scored once: the clinic set was scored for more than one result, and Appendix A lists every read. A separate scoring session, which fits nothing, scores. Agreement is Cohen's kappa [26] on the argmax, four classes, pooled over epochs; differences by paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval.
 
 ## 4 Results
 

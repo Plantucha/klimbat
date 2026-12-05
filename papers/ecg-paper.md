@@ -87,7 +87,7 @@ All model fitting used the open corpora of Table 1 and nothing else. Model choic
 
 Every change to an ensemble was a pre-stated test. Before a run I wrote down the rule that would adopt or drop the change (a minimum difference in kappa and a condition on its interval), my expectation, and the hashes of the scripts. The text was recorded with a time stamp before the run started. Each question was evaluated once. Where an expectation proved wrong I say so in the results.
 
-Two sessions shared the work. The fitting session built every model and never loaded a label of a test cohort. A separate scoring session, which fitted nothing, checked the hashes against the pre-statement, scored the stored posteriors once, and reported aggregates only.
+Two sessions shared the work. The fitting session built every model and never loaded a label of a test cohort. Blind here means that no fit loaded a label of the cohort. It does not mean that the cohort was scored once: the clinic set was scored for more than one result, and Appendix A lists every read. A separate scoring session, which fitted nothing, checked the hashes against the pre-statement, scored the stored posteriors once, and reported aggregates only.
 
 ### 3.2 Feature net
 

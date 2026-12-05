@@ -82,7 +82,7 @@ For each epoch, the body ensemble's posterior is the arithmetic mean of the hear
 
 ### 3.4 Protocol and statistics
 
-Every alternative had a written rule (a minimum kappa difference with its interval clear of zero), an expectation and script hashes, committed before its run. Each question had one evaluation. The session that fitted the models loaded no label of a blind recording, and a separate scoring session, which fitted nothing, made each blind evaluation. Cohen's kappa [T2] on the argmax, four classes (wake, light, deep, REM), pooled over epochs; paired bootstrap over subjects, 1,000 resamples, 95 % percentile intervals. Fit-side figures are out of fold with folds grouped by subject, and are selection figures, not estimates.
+Every alternative had a written rule (a minimum kappa difference with its interval clear of zero), an expectation and script hashes, committed before its run. Each question had one evaluation. The session that fitted the models loaded no label of a blind recording, and a separate scoring session, which fitted nothing, made each blind evaluation. Blind here means that no fit loaded a label of the cohort. It does not mean that the cohort was scored once: the clinic set was scored for more than one result, and Appendix A lists every read. Cohen's kappa [T2] on the argmax, four classes (wake, light, deep, REM), pooled over epochs; paired bootstrap over subjects, 1,000 resamples, 95 % percentile intervals. Fit-side figures are out of fold with folds grouped by subject, and are selection figures, not estimates.
 
 ## 4 Results
 
