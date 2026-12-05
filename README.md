@@ -204,19 +204,28 @@ Everything needed to check the work, and to run a released model on your own sig
 | [`features/`](features/) | The code that turns a night of signal into the inputs of the models. Plain JavaScript, no dependency. | `node features/check_features.mjs` |
 | [`networks/`](networks/) | The definitions of the networks, a loader for the weight files, and the smallest EEG network itself. | `python networks/check_networks.py` |
 | [`fit/`](fit/) | The scripts that made every model, and the command of each. | |
+| [`loader/`](loader/) | From the files a corpus publishes to the input tables of the fits: one conversion script per corpus, the table builder, a page on every corpus, and checksums of what I got. | `sha256sum -c loader/expected/…` |
+| [`examples/`](examples/) | One public recording, one command, one prediction, checked against stored checksums. | `python examples/one_night.py` |
+| [`tests/`](tests/) | What the chain does when a sensor is absent, drops out or sends a filler value. | `python tests/missing_signal.py` |
+| [`model-cards/`](model-cards/) | One page per model family: what it predicts, what it needs, where it fails, what not to conclude. | |
+| [`reproducibility/`](reproducibility/) | What can be made again, at five levels of cost, and what cannot. The corpus manifest, the data licences, a scorer, and one command per paper. | `python reproducibility/reproduce.py --paper eeg` |
+| [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol and script. No result yet. | `python benchmarks/n3-duration/n3_duration.py --selftest` |
 | [`RUN-RECORD.md`](RUN-RECORD.md) | What each numbered choice in the code fixed, and why. | |
 
-Every check runs on synthetic signals. No recording is needed and none is included.
+Every check runs on synthetic signals. No recording is needed and none is included. Only the example in `examples/` downloads one public recording (29 MB).
 
 The large weight files are release files, not part of the repository: 101 files, about 1.5 gigabytes.
 They are attached to the [release page](https://github.com/Plantucha/klimbat/releases) as four archives, one for each kind of signal. Unpack the four into one folder beside `MANIFEST.json`.
 The code, the formulas and the same weight files are also archived with a DOI: [10.5281/zenodo.24862630](https://doi.org/10.5281/zenodo.24862630).
 `MANIFEST.json` lists each with its checksum.
 
-Two things are not here, and a reader should know it. The loader that reads each corpus into the form the
-fit scripts expect is not included, so the fits are documented but cannot yet be run again from this
-repository alone. And the heart code starts from a series of beats. The detector that found them is public but is not copied
-here; `features/heart/beats.excerpt.mjs` says which one, in which version, and how it was called.
+The loader that reads each published corpus into the form the fit scripts expect is in [`loader/`](loader/).
+I ran it again on every night of every open corpus and compared each table with the one the fit had read;
+[`loader/expected/README.md`](loader/expected/README.md) gives the result for each table and every difference.
+
+One thing is not here, and a reader should know it. The heart code starts from a series of beats. The detector
+that found them is public but is not copied here; `features/heart/beats.excerpt.mjs` says which one, in which
+version, and how it was called.
 
 ---
 

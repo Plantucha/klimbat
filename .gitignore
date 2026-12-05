@@ -8,3 +8,7 @@
 *.parquet
 *.pyc
 __pycache__/
+examples/data/
+examples/cache/
+examples/*.stages.txt
+reproducibility/work/

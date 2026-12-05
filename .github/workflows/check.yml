@@ -36,6 +36,10 @@ jobs:
           node features/seconds/check_seconds.mjs
       - name: Formulas against known answers
         run: python formulas/check_vectors.py
+      - name: Absent sensors, drop-outs and filler values (synthetic nights through the loader)
+        run: python tests/missing_signal.py
+      - name: Deep-sleep duration benchmark (its own known answers)
+        run: python benchmarks/n3-duration/n3_duration.py --selftest
       - name: Network code (smallest network against its stored answer)
         run: python networks/check_networks.py
       - name: Self-tests of the formula fit scripts

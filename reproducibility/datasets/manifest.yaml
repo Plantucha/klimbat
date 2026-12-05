@@ -1,0 +1,103 @@
+# manifest.yaml: every corpus of the fits, and how reproduce.py turns it into input tables.
+# Written in the JSON subset of YAML, so it can be read with a JSON parser once these comment lines are removed.
+#
+# corpus fields
+#   name, record, licence   as in ATTRIBUTION.md
+#   folder                  what to put at <data>/<key>: the folder (or file) the conversion script takes
+#   prep                    the conversion script of loader/prep and its arguments; null when build-cache.mjs
+#                           reads the corpus itself. {src} = <data>/<key>, {out} = the prepared folder
+#   heart, oximeter         true when the corpus is in that fit
+#   heart_options           extra options of the heart tables
+#   eeg                     the EEG views of the corpus: pool (the name in the fit), cohort (the reader), deriv
+#   eeg_prep                the EEG conversion: script and arguments; {prep} = the prepared folder, {eeg} = the EEG root
+# tables: tag -> blocks and options, as in loader/README.md
+{
+  "tables": {
+    "h1": {"tag": "ecg2r", "blocks": "ecg-hrv,ecg-delta", "needs_tepna": true, "options": []},
+    "h2": {"tag": "rsp", "blocks": "resp", "needs_tepna": false, "options": []},
+    "h3": {"tag": "e70", "blocks": "sec1hz-e", "needs_tepna": true, "options": []},
+    "o1": {"tag": "oxy1", "blocks": "spo2,pulse", "needs_tepna": false, "options": ["--harmonize"]},
+    "o2": {"tag": "u54", "blocks": "sec1hz", "needs_tepna": false, "options": ["--harmonize"]},
+    "e1": {"tag": "l72", "blocks": "eeg", "needs_tepna": false, "options": []},
+    "e2": {"tag": "g72", "blocks": "sec1hz-g", "needs_tepna": false, "options": []}
+  },
+  "corpora": {
+    "hmc": {
+      "name": "Haaglanden HMC sleep staging database", "record": "physionet.org/content/hmc-sleep-staging", "licence": "CC BY 4.0",
+      "folder": "the folder `recordings` of the corpus",
+      "prep": ["hmc.py", "{src}", "{out}"], "heart": true, "oximeter": false,
+      "eeg": [{"pool": "hmc", "cohort": "hmc", "deriv": "fm"}], "eeg_prep": ["eeg.py", "hmc", "{src}", "{prep}", "{eeg}"]
+    },
+    "dodh": {
+      "name": "DOD-H, the Dreem Open Dataset of healthy adults", "record": "doi:10.5281/zenodo.15900394", "licence": "MIT (data record)",
+      "folder": "the folder with the .h5 files",
+      "prep": ["dodh.py", "{src}", "{out}"], "heart": true, "oximeter": false, "eeg": []
+    },
+    "slpdb": {
+      "name": "MIT-BIH polysomnographic database", "record": "physionet.org/content/slpdb", "licence": "ODC-By 1.0",
+      "folder": "the folder with the WFDB records",
+      "prep": ["slpdb.py", "{src}", "{out}"], "heart": true, "oximeter": false, "eeg": []
+    },
+    "ucddb": {
+      "name": "UCD sleep apnoea database", "record": "physionet.org/content/ucddb", "licence": "ODC-By 1.0",
+      "folder": "the folder with ucddbNNN.rec and ucddbNNN_stage.txt",
+      "prep": null, "heart": true, "oximeter": true,
+      "eeg": [{"pool": "ucddb", "cohort": "ucddb", "deriv": "c"}], "eeg_prep": ["eeg_central.py", "ucddb", "{src}", "{eeg}"]
+    },
+    "capslpdb": {
+      "name": "CAP sleep database", "record": "physionet.org/content/capslpdb", "licence": "ODC-By 1.0",
+      "folder": "the folder with <id>.edf and <id>.txt",
+      "prep": null, "heart": true, "oximeter": true,
+      "eeg": [{"pool": "capslpdb", "cohort": "capslpdb", "deriv": "c"}], "eeg_prep": ["eeg_central.py", "capslpdb", "{src}", "{eeg}"]
+    },
+    "isleeps": {
+      "name": "iSLEEPS, first release", "record": "doi:10.5281/zenodo.14873844", "licence": "CC BY 4.0",
+      "folder": "the folder with SN1 to SN40 (.edf and .xlsx)",
+      "prep": ["isleeps.py", "{src}", "{out}"], "heart": true, "oximeter": true,
+      "eeg": [{"pool": "isleeps", "cohort": "isleeps", "deriv": "c"}], "eeg_prep": ["eeg.py", "isleeps", "{src}", "{prep}", "{eeg}"]
+    },
+    "isleeps2": {
+      "name": "iSLEEPS, second release", "record": "doi:10.6084/m9.figshare.29253068.v2", "licence": "CC BY 4.0",
+      "folder": "a folder that holds only SN41 to SN100 of the second release",
+      "prep": ["isleeps.py", "{src}", "{out}"], "heart": true, "oximeter": false,
+      "eeg": [{"pool": "isleeps2", "cohort": "isleeps2", "deriv": "fm"}, {"pool": "isleeps2.c", "cohort": "isleeps2", "deriv": "c"}],
+      "eeg_prep": ["eeg.py", "isleeps2", "{src}", "{prep}", "{eeg}"]
+    },
+    "covisleep": {
+      "name": "COVISleep", "record": "doi:10.5281/zenodo.10527276", "licence": "CC BY 4.0",
+      "folder": "the folder with raw_edfs.zip and annotations.zip",
+      "prep": ["covisleep.py", "{src}", "{out}"], "heart": true, "heart_options": ["--fit-rate"], "oximeter": true, "eeg": []
+    },
+    "msl": {
+      "name": "Mobile sleep lab", "record": "doi:10.5281/zenodo.14020530", "licence": "CC BY 4.0",
+      "folder": "the folder of the corpus",
+      "prep": ["msl.py", "{src}", "{out}"], "heart": true, "oximeter": false, "eeg": []
+    },
+    "aauwss": {
+      "name": "AAUWSS wearable sleep study", "record": "doi:10.5281/zenodo.16919071", "licence": "CC BY 4.0",
+      "folder": "the file AAUWSS.zip",
+      "prep": ["aauwss.py", "{src}", "{out}"], "heart": true, "oximeter": true, "eeg": []
+    },
+    "anphy": {
+      "name": "ANPHY-Sleep", "record": "osf.io/r26fh", "licence": "CC0 1.0",
+      "folder": "the folder with the 29 zip files",
+      "prep": ["anphy_surrey.py", "anphy", "{src}", "{out}"], "heart": true, "oximeter": false,
+      "eeg": [{"pool": "anphy", "cohort": "anphy", "deriv": "fm"}, {"pool": "anphy.ff", "cohort": "anphy", "deriv": "ff"}],
+      "eeg_prep": ["eeg.py", "anphy", "{src}", "{prep}", "{eeg}"]
+    },
+    "surrey": {
+      "name": "Surrey cEEGrid sleep data set", "record": "doi:10.18112/openneuro.ds005207.v1.0.0", "licence": "CC0",
+      "folder": "the BIDS folder of the data set",
+      "prep": ["anphy_surrey.py", "surrey", "{src}", "{out}"], "heart": true, "oximeter": false,
+      "eeg": [{"pool": "surrey", "cohort": "surrey", "deriv": "fm"}], "eeg_prep": ["eeg.py", "surrey", "{src}", "{prep}", "{eeg}"]
+    },
+    "boas": {
+      "name": "BOAS, the Bitbrain Open Access Sleep dataset", "record": "doi:10.18112/openneuro.ds005555.v1.1.3", "licence": "CC0",
+      "folder": "the BIDS folder of the data set",
+      "prep": null, "heart": false, "oximeter": true,
+      "eeg": [{"pool": "boaspsg", "cohort": "boaspsg", "deriv": "fm"}, {"pool": "boaspsg.ff", "cohort": "boaspsg", "deriv": "ff"},
+              {"pool": "boashb", "cohort": "boashb", "deriv": "fm"}, {"pool": "boashb.ff", "cohort": "boashb", "deriv": "ff"}, {"pool": "boashb.fm2", "cohort": "boashb", "deriv": "fm2"}],
+      "eeg_prep": ["eeg.py", "boas", "{src}", "-", "{eeg}"]
+    }
+  }
+}

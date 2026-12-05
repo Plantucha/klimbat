@@ -1,0 +1,74 @@
+# Model card: heart
+
+Paper: [Klimbat Heart](../papers/ecg-paper.md), [doi:10.5281/zenodo.24862580](https://doi.org/10.5281/zenodo.24862580).
+
+| | |
+|---|---|
+| **Models** | Heart line: 5 feature networks of 222,596 parameters, 15 raw-seconds networks of 6.7 million and 15 waveform networks of 250,916. Strap line: 5 feature networks of 216,388 parameters and the same 15 waveform networks; it reads no breathing belt. Heart formula: 14,668 coefficients, two passes, no neural network. |
+| **Predicts** | The sleep stage of every 30 seconds: wake, light, deep, REM. |
+| **Fitted to** | The stages a trained person gave to the same night in a sleep laboratory. |
+| **Needs** | One ECG lead for the whole night. The heart line and the formula also read a chest breathing belt. The strap line does not. |
+| **Files** | `formulas/heart/`, `networks/` (weights: release archive), input code `features/heart/` and `features/seconds/`. |
+
+## Data
+
+**Fit.** Twelve open corpora, 630 nights: Haaglanden HMC, DOD-H, MIT-BIH polysomnographic database, UCD
+sleep apnoea database, CAP sleep database, iSLEEPS (both releases), COVISleep, Mobile sleep lab, AAUWSS,
+ANPHY-Sleep, Surrey cEEGrid. Licences and records: [`ATTRIBUTION.md`](../ATTRIBUTION.md). How each was
+read: [`loader/CORPORA.md`](../loader/CORPORA.md).
+
+**Test.** 994 nights of 994 people from one clinical sleep laboratory (the labelled half of the
+PhysioNet/Computing in Cardiology Challenge 2018), in no fit. Restricted research cohorts were read for
+the earlier version of the line only; pooled figures. Paper, Sections 2 and 4.
+
+**Result.** On the 994 nights: heart line kappa 0.54, strap line 0.52, formula 0.43.
+
+## Preprocessing that the models assume
+
+1. **Beats.** The feature code starts from a series of heartbeat times. The fits took them from one ECG
+   lead with the ECG engine of the Tepna suite; `features/heart/beats.excerpt.mjs` gives the version and
+   the call. A beat is used when its signal quality index is 0.3 or more and its interval spans no gap.
+   Another detector gives other beats, and so another input.
+2. **Feature networks and formula.** The 261 heart columns of `features/heart/`, and for the heart line
+   the breathing columns. The formula reads them as they are. The network sets NaN to 0, cuts to −8…8
+   and adds the `miss` column and one flag per block.
+3. **Waveform network.** One ECG lead resampled to 128 Hz, high-pass at 0.5 Hz, divided by the night's
+   99th percentile of the absolute value, cut to −4…4 (`prepare_wave`).
+4. **Raw-seconds network.** Heart rate, beat amplitude and chest effort, one value a second, scaled per
+   night.
+5. The feature networks scored the test nights in padded batches; see
+   [`networks/README.md`](../networks/README.md).
+
+## When the sensor is absent or faulty
+
+| Case | What happens |
+|---|---|
+| No ECG lead, or fewer than 10 beats found | The loader refuses the night for the heart tables and writes the reason. |
+| No beats for 30 minutes | Inside the gap every heart column of the epoch itself is NaN, except the coverage columns, which say how much of the window had usable beats. No other column becomes zero. Checked by [`tests/missing_signal.py`](../tests/missing_signal.py) on a synthetic beat series. |
+| No breathing belt | The breathing columns are NaN and the block flag is 0. For the raw-seconds network an absent series enters as zeros and has no flag; a night without the belt belongs to the **strap line**. |
+| An ECG stored at a rate that is not a whole number | Refused, never rounded. Eight nights of one fit corpus are stored at 199.7 or 199.9 Hz; the fit rounded them to 200 Hz, a time error of up to 0.15 %. `loader/CORPORA.md` says how to repeat that. |
+
+As with every model here, the output still names a stage where nothing was measured. Treat an epoch
+with no measured value as not scored.
+
+## Limits
+
+From the paper, Section 6.
+
+- **Deep sleep is the weak class** of the heart line (recall 0.55).
+- **The strap line is not a strap recording.** It is a clinic ECG read without the belt. No home-recorded
+  chest-strap night with scored stages was available.
+- One clinic set carries the estimate: referred patients, one night each.
+- The restricted-cohort table of the paper belongs to the earlier version of the line.
+- The ECG lead differs between the corpora; no analysis per lead was made.
+- The waveform network is small and its settings were a first guess.
+- The formula's gain over its earlier version is small, and it is weaker on one apnoea corpus.
+- Four classes only.
+
+## Do not conclude
+
+- **Not a diagnosis**, and not a reading of the heart: the models were not built to find arrhythmia or
+  any other heart condition.
+- Not the amount of deep sleep of one night to the minute.
+- Not a stage for one single 30 seconds. The output is useful over a night.
+- A score on clinic recordings is not a score on a consumer chest strap at home.

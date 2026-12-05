@@ -1,0 +1,82 @@
+# Reproducibility
+
+What a reader can make again from this repository, at what cost, and what a reader cannot.
+
+```bash
+python reproducibility/reproduce.py --paper eeg        # or: ecg, oximeter, body
+```
+
+With no option this needs no data and no graphics card and takes about a minute. It runs every check that
+belongs to the paper and lists each table and figure of the paper with what it rests on. More options add
+more: your copy of the open corpora, the released weights, the figures.
+
+## Five levels
+
+| Level | What you make again | You need | Time | Command |
+|---|---|---|---|---|
+| 1 | The checks: feature code, formulas, smallest network, behaviour with absent signal. All on synthetic signals | Python with numpy, Node.js | a minute | `reproduce.py --paper P` |
+| 2 | One prediction from one public recording, checked bit for bit | 29 MB download | a minute | `python examples/one_night.py` |
+| 3 | Every released weight file: checksum, shape, parameter count, one run | the release archives (1.5 GB), torch | minutes | `reproduce.py --paper P --weights DIR` |
+| 4 | The input tables of the fits, from the open corpora, compared file by file with my checksums | the corpora of the paper (some are large), for heart tables a checkout of Tepna | hours | `reproduce.py --paper P --data DIR --tepna DIR` |
+| 5 | The fits themselves | level 4, a graphics card | days | commands in [`fit/README.md`](../fit/README.md) |
+
+The figures of the papers are drawn from pooled numbers typed from the tables: `reproduce.py --paper P --figures`.
+
+## What cannot be made again from here
+
+I would rather say this plainly than let a reader find it out.
+
+- **The scores on the 994 clinic nights.** That test set is open (PhysioNet/Computing in Cardiology
+  Challenge 2018), and the weights are released, so a reader can repeat the evaluation in principle. The
+  loader for that set is not in this version. The scorer is: [`evaluation/score.py`](evaluation/score.py).
+- **The scores on restricted cohorts.** They need the same data-use agreements. The papers print pooled
+  figures only, and no per-night value is published.
+- **The out-of-fold tables on the fit corpora** need level 5.
+- **Bit-equal fits.** A fit on a graphics card is not bit-reproducible between machines. A reader who runs
+  level 5 should expect scores close to mine, not equal weights.
+- **Two analyses** (how much night a network uses; the amplitude criterion per clinic) were made with
+  scripts that are not released.
+
+[`experiments/tables.yaml`](experiments/tables.yaml) has one line for every table and figure of every
+paper with its kind. `reproduce.py` prints the lines of the chosen paper.
+
+## Level 4 in detail
+
+Put the corpora you have under one folder, each under its key:
+
+```
+data/hmc         the folder `recordings` of the HMC database
+data/ucddb       the folder with ucddbNNN.rec and ucddbNNN_stage.txt
+data/aauwss      the file AAUWSS.zip
+...
+```
+
+[`datasets/manifest.yaml`](datasets/manifest.yaml) gives the key of each corpus and what belongs there;
+[`loader/CORPORA.md`](../loader/CORPORA.md) says where to get it. A link is as good as a copy. Then:
+
+```bash
+python reproducibility/reproduce.py --paper oximeter --data data --report my-report.md
+python reproducibility/reproduce.py --paper ecg --data data --tepna /path/to/Tepna --limit 3
+```
+
+A corpus that is not there is named and passed over. `--limit 3` builds the tables of the first three
+nights of each corpus only, which is enough to see that your set-up gives my bits (the conversion scripts
+still convert the whole corpus). The work goes to `reproducibility/work/`; nothing is written into a corpus.
+
+The report says, for each corpus and step, how many files have the checksum I got, how many differ and
+how many were not built. `loader/expected/README.md` lists the few nights where my own rebuilt table
+differs from the table the fit read.
+
+## The folders
+
+| Folder | What it holds |
+|---|---|
+| [`datasets/`](datasets/) | `manifest.yaml`: every corpus and its commands. `licenses.md`: the licence of each and what it permits |
+| [`preprocessing/`](preprocessing/) | a pointer: the preprocessing code is [`loader/`](../loader/) |
+| [`experiments/`](experiments/) | `tables.yaml`: every table and figure and what it rests on; a pointer to [`fit/`](../fit/) |
+| [`evaluation/`](evaluation/) | `score.py`: kappa, its interval, per-night kappa, recall and precision |
+| [`figures/`](figures/) | a pointer: the figure code is [`papers/figs/make_figures.py`](../papers/figs/make_figures.py) |
+| [`reports/`](reports/) | the reports of my own runs of `reproduce.py` |
+| `environment.lock` | the versions I ran with |
+
+Code: Apache-2.0. **Not a medical device.**

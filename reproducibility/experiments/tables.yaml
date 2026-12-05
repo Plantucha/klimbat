@@ -1,0 +1,60 @@
+# tables.yaml: every table and figure of the four papers, and what a reader needs to make it again.
+# Written in the JSON subset of YAML (comment lines start with #).
+# kind says what the item rests on; "how" of an item overrides the text of its kind.
+{
+  "kinds": {
+    "corpora":    {"rests_on": "the open fit corpora", "how": "`reproduce.py --data DIR`: converts each corpus and counts its nights; compare with `loader/expected/README.md`"},
+    "clinic":     {"rests_on": "the 994 open clinic nights (PhysioNet/CinC Challenge 2018) and the released weights", "how": "not from this version: the loader of that set is not released yet. The scorer is `evaluation/score.py`"},
+    "restricted": {"rests_on": "restricted research cohorts, under data-use agreements", "how": "not by a reader without the same agreements; pooled figures are printed in the paper"},
+    "fit":        {"rests_on": "the open fit corpora, scored out of fold", "how": "run the fits again: input tables from `loader/`, commands in `fit/README.md`; needs a graphics card and days"},
+    "labelfree":  {"rests_on": "network outputs on unseen nights, no label", "how": "not from this version: the script of this analysis is not released"},
+    "mixed":      {"rests_on": "open clinic nights, a restricted cohort and open fit nights", "how": "see the kinds clinic, restricted and fit"},
+    "literature": {"rests_on": "figures typed from the cited papers", "how": "read the cited papers"},
+    "figure":     {"rests_on": "pooled figures typed from the tables of the paper", "how": "`reproduce.py --figures`, or `python papers/figs/make_figures.py`"}
+  },
+  "papers": {
+    "eeg": [
+      {"item": "Table 1", "what": "fit corpora of the EEG stagers", "kind": "corpora"},
+      {"item": "Table 2", "what": "blind scores, four classes", "kind": "mixed"},
+      {"item": "Table 3", "what": "per-class figures on the 994 clinic nights", "kind": "clinic"},
+      {"item": "Figure 1", "what": "recall and precision per class", "kind": "figure"},
+      {"item": "Table 4", "what": "where the first formula differs from the feature network", "kind": "fit"},
+      {"item": "Table 5", "what": "kappa on each corpus view when its group was held out", "kind": "fit"},
+      {"item": "Figure 2", "what": "each corpus view held out of every fit", "kind": "figure"},
+      {"item": "Table 6", "what": "the formula's deep-sleep calls per corpus", "kind": "fit"},
+      {"item": "Table 7", "what": "a clinic's deep-sleep scoring against the amplitude criterion", "kind": "fit", "how": "not from this version: the script of this analysis is not released; it reads the open fit corpora"},
+      {"item": "Figure 3", "what": "deep sleep scored against deep sleep called", "kind": "figure"},
+      {"item": "Table 8", "what": "the mean-amount rule against the EEG network alone", "kind": "mixed"}
+    ],
+    "ecg": [
+      {"item": "Table 1", "what": "fit corpora of the heart list", "kind": "corpora"},
+      {"item": "Table 2", "what": "blind scores, four classes, 994 clinic nights", "kind": "clinic"},
+      {"item": "Table 3", "what": "per-class figures on the 994 clinic nights", "kind": "clinic"},
+      {"item": "Figure 1", "what": "recall and precision per class", "kind": "figure"},
+      {"item": "Table 4", "what": "the earlier ensemble on restricted cohorts", "kind": "restricted"},
+      {"item": "Figure 2", "what": "every tested change to the heart ensemble", "kind": "figure"},
+      {"item": "Table 5", "what": "share of whole-night calls the ECG network keeps with a window", "kind": "labelfree"},
+      {"item": "Figure 3", "what": "how much night a network uses", "kind": "figure"},
+      {"item": "Table 6", "what": "published heart-signal stagers", "kind": "literature"},
+      {"item": "Table 7", "what": "the same public clinic set, two fits", "kind": "clinic", "how": "my row: see kind clinic; the other row is typed from the cited paper"}
+    ],
+    "oximeter": [
+      {"item": "Table 1", "what": "corpora in the fit of the oximeter ensemble", "kind": "corpora"},
+      {"item": "Table 2", "what": "public test cohort, 994 nights, four classes", "kind": "clinic"},
+      {"item": "Table 3", "what": "per-class figures on the 994 clinic nights", "kind": "clinic"},
+      {"item": "Figure 1", "what": "recall and precision per class", "kind": "figure"},
+      {"item": "Table 4", "what": "blind evaluations on restricted cohorts", "kind": "restricted"},
+      {"item": "Table 5", "what": "share of whole-night calls a network keeps with a window", "kind": "labelfree"},
+      {"item": "Figure 2", "what": "how much night a network uses", "kind": "figure"},
+      {"item": "Table 6", "what": "published stagers that read a finger sensor", "kind": "literature"}
+    ],
+    "body": [
+      {"item": "Table 1", "what": "published validations of consumer devices", "kind": "literature"},
+      {"item": "Table 2", "what": "blind scores, 994 clinic nights, four classes", "kind": "clinic"},
+      {"item": "Table 3", "what": "the same pairs on 267 open nights, out of fold", "kind": "fit"},
+      {"item": "Table 4", "what": "per-class figures of the blind evaluation", "kind": "clinic"},
+      {"item": "Figure 1", "what": "recall and precision per class", "kind": "figure"},
+      {"item": "Figure 2", "what": "every tested combination", "kind": "figure"}
+    ]
+  }
+}

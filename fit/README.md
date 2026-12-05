@@ -4,8 +4,8 @@ These are the scripts that made the released networks and formulas. They are the
 two kinds of change: comments that pointed to private notes now point to the run record, and the folder
 names of my machine are relative paths. No other statement is changed.
 
-The scripts are a record first and a tool second. They expect the prepared nights in a cache folder in the
-layout of my lab loader, and that loader is not in this release. To use a released model you do not need
+The scripts are a record first and a tool second. They expect the input tables in a cache folder.
+[`loader/`](../loader/) builds that folder from the published corpora. To use a released model you do not need
 this folder: see [`networks/`](../networks/), [`features/`](../features/) and [`formulas/`](../formulas/).
 
 Comments that say "run record 72.2b" or similar give the paragraph of the run record where the choice was
@@ -142,7 +142,7 @@ records' labels for the variants of the formula.
 
 ## What is not here
 
-- The loader that turns a corpus into the cache, and the shell scripts that queued the jobs on my machine.
+- The shell scripts that queued the jobs on my machine.
 - The fit logs.
 
 ## Licence

@@ -43,7 +43,7 @@ signal → inputs → stages.
   engine of the Tepna suite, which is public and under Apache-2.0 but is not copied here.
   [`heart/beats.excerpt.mjs`](heart/beats.excerpt.mjs) holds the exact call, the scaling of the lead before it,
   the rule for a usable beat, and the version of each file of the detector.
-- **File readers.** The code takes arrays. Reading an EDF file or a device export is left to the caller.
+- **File readers.** The code takes arrays. The readers of the open corpora are in [`loader/`](../loader/). Reading a device export is left to the caller.
 - **The scaling of the per-second series.** It is part of the network code: see [`networks/`](../networks/).
 
 ## Comments that name a run
