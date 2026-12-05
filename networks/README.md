@@ -14,8 +14,20 @@ input to the fit code and to this code: the outputs are equal.
 I also ran this code on real nights. For three of the EEG feature networks, every night that the fit had
 scored was scored again with this code, one night at a time: about 1,220 nights and 1.1 million epochs for
 each network. The largest difference to the stored posterior is 0.000002, which is the precision the
-posteriors were stored at, and the stage is the same on every epoch. The other network types have the
-class comparison only, not yet this test on real nights.
+posteriors were stored at, and the stage is the same on every epoch.
+
+The same test on the 994 nights of the public clinic set (919,246 epochs, no label read), each against the
+posteriors the papers' figures were scored from:
+
+| network | how it was scored | largest difference | epochs with another stage |
+|---|---|---|---|
+| heart feature network (seed 1) | at the padded length of its batch, see below | 0.0002 | 31 |
+| oximeter feature network (seed 2) | at the padded length of its batch | 0.0002 | 54 |
+| heart raw-seconds networks (seed 0, mean of its five files) | one night at a time | 0.0004 | 46 |
+| oximeter raw-seconds networks (seed 2, mean of its five files) | one night at a time | 0.0004 | 101 |
+
+The stored posteriors are in half precision and came from a graphics card; this test ran on a processor.
+The waveform networks and the strap feature networks have the class comparison only, not this test.
 
 The large weight files are not in the repository. They are release files; `MANIFEST.json` lists them with
 their checksums.
