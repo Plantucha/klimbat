@@ -103,8 +103,31 @@ python px75d.py <the same first eleven options> --first <folder of the first pas
   --first-coef <file stem of the first pass> --rank 8 --out <folder> --coef <file stem> --report <file> --device cuda
 ```
 
-The oximeter formula came from `px75b.py` and the smallest EEG network from `p75n.py`
-(`--variants g --targets mix --batch 16 --lr 0.003`). The header of each script gives its options.
+The oximeter formula and the smallest EEG network:
+
+```
+# oximeter formula: first and second pass in one run; the released table is the one of target "dis"
+# (the target is the posterior of a teacher, not the scored stage)
+python px75b.py --line O --model <saved oximeter feature network of the fit, seed 2> --features oxy1 \
+  --expect-inputs 259 --cache $CACHE --cohorts $OXI --blind-cohorts $UNSEEN --teacher <teacher folder> \
+  --out <folder> --coef <file stem> --report <file> --check-line <folder of the mean of the five oximeter feature networks> \
+  --expect-files 16008 --targets lab,dis,mix --device cpu --threads 6
+
+# smallest EEG network: three seeds, their mean is the released stager; target "mix"
+python p75n.py --cache $CACHE --cohorts $EEG --blind-cohorts challenge --teacher <teacher folder> \
+  --out <folder> --model <file stem> --report <file> --expect-files 2140 --variants g --targets mix \
+  --seeds 1,2,3 --passes 30 --batch 16 --lr 0.003 --device cuda --threads 2 --every 1
+```
+
+Three things these two commands lean on are not in this folder. `--model` is the fit's own saved file of a
+feature network, not the `.safetensors` release file. The oximeter teacher folder holds out-of-fold posteriors of
+the same feature network design: five fold fits on `$OXI`, merged with `ens46.py`. The teacher folder of the
+smallest EEG network was built from the posteriors of the EEG feature networks and of a later model on top of
+them (run record 79 and 88); the tool that built it is not included. `--expect-files` is a guard on the number
+of night files and holds for my copy of the corpora.
+
+The raw-seconds scripts (`unet66.py` and the three after it) carry a default corpus list from an earlier
+experiment on restricted cohorts. No released model was fitted with it: every command above passes its own list.
 
 ## Self-tests
 
