@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # px75.py -- run record 75.P0, 75.P0a, 75.P0d, 75.P1: arm P1 (linear) of the stage polynomial of ONE open-only line, the oximetry
 #   line or the ECG line. CPU only, float64 solver. LOCAL ONLY.
 #   Columns per 30 s epoch: exactly the inputs of the line's feature net, in the net's order: the named columns of the saved

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # p75d.py -- run record 75.5 part 2, family F4 (second pass), targets lab, dis and mix. EEG line. LOCAL ONLY.
 #   The design matrix lives on the device (float32); the fits are convex, float64, with loss and gradient summed over
 #   chunks of rows, so host memory does not grow with the number of epochs (lesson of 75.5s).

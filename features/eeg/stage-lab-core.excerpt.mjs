@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 // excerpt of the lab's tools/stage-lab-core.mjs: the two constants the feature block imports, and how time_of_night is made
 export const EEG_BANDS = [
   ['delta', 0.5, 4],

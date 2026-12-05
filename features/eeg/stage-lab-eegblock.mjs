@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 /* stage-lab-eegblock.mjs — run record 72.4, 72.10 (e), 72.2n: arm L's per-epoch feature block `eeg`.
 
    One EEG derivation in, 35 columns per 30 s epoch out. Every column is free of the signal's unit: the device's µV scale

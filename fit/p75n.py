@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # p75n.py -- run record 75.5k (family F6), 75.N1: a SMALL NET beside the stage formulas of the EEG line. It is not a formula and
 #   replaces none; it shows what a sequence model of the formulas' size reaches on the same inputs. LOCAL ONLY.
 #   Inputs:   the 38 prepared inputs per 30 s epoch (seqnet72.tensorise: 35 block columns, time_of_night, miss, present),

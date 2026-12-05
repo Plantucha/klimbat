@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # p75b.py -- run record 75.5 / 75.5b / 75.5g, stage B part 1: families F2 and F7 of the EEG polynomial. CPU only. LOCAL ONLY.
 #   Fit names, blind names, cache, targets (lab = open labels, dis = out-of-fold posteriors of proba-v72-L), folds and the
 #   L2 penalty are those of p75.py (the converged control F1). Blind names are loaded with NO label. No kappa is computed here.

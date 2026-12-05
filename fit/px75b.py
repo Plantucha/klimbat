@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # px75b.py -- run record 75.5k (all three lines), 75.5n (width rule), 75.P4: family F4, the second pass, for ONE open-only line
 #   (oximetry or ECG), targets lab, dis and mix. Convex fits in float64 on the device given, loss and gradient summed over
 #   chunks of rows (the fit of p75d.py, imported). LOCAL ONLY.

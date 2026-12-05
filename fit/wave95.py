@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # wave95.py -- run record 95.6 (arm A1 of the body-signal push): a stage net on the heart WAVEFORM.
 # The present "raw" heart nets read a 1 Hz series; this net reads the ECG itself, 128 Hz, 30 s epochs, end to end:
 # a small convolution encoder per epoch (one vector per epoch), then the SAME sequence head, fold hash, inner-validation rule and

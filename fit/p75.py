@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # p75.py -- run record 75.5 stage A (family F1): p73.py with a solver that runs to a gradient tolerance, in float64. CPU only. LOCAL ONLY.
 #   Same columns, same targets, same penalty, same folds as p73.py. The objective is strictly convex (L2 on every standardised
 #   coefficient), so the minimum is unique: a converged fit is THE fit of that arm. Known answer: the P1-lab coefficients of 73

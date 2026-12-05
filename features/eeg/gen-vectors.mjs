@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 // gen-vectors.mjs -- makes a SYNTHETIC one-channel signal from a seeded generator (no recording is involved) and runs the lab's
 // feature block on it. Output: the 35 columns of block `eeg` per 30 s epoch. A port regenerates the same signal from this
 // generator and must reproduce the columns. Usage: node gen-vectors.mjs <dir with stage-lab-eegblock.mjs> <out.json>

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 """eeg_stage_ref.py -- reference evaluator for a model file of schema tepna.stage-formula/1 (numpy only).
 
 Input: a night as an n x 36 matrix of per-epoch values (30 s epochs): the 35 columns of feature block `eeg` in the order of

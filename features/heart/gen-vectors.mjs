@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 // gen-vectors.mjs -- makes a SYNTHETIC night from a seeded generator (no recording is involved): a beat series and a chest effort
 // series, and runs the lab's ECG-line feature blocks on it. Output: the 357 input columns per 30 s epoch, in the order the fit read
 // them. A port regenerates the same night from synthNight() and must reproduce the columns.

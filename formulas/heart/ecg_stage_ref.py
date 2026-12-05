@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 """ecg_stage_ref.py -- reference evaluator for the ECG-line model file of schema tepna.stage-formula/1 (numpy only).
 
 Input: a night as an n x 357 matrix of per-epoch values (30 s epochs), the columns of the model file's inputs.names in that

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # px75d.py -- run record 91.3: family F8 = the two-pass form of 75.P4 with the low-rank form F7 (px75c.py) as its FIRST pass.
 #   One line, one target, ONE rank (the pick of the fit-side read of 91.2). Second pass: linear over the line's inputs and the 55
 #   posterior columns of the first pass, as px75b.py.

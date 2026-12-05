@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 // gen-vectors.mjs -- makes a SYNTHETIC oximeter night from a seeded generator (no recording is involved): one SpO2 value and one
 // pulse-rate value a second, and runs the lab's oximetry-line feature blocks on it. Output: the 256 input columns per 30 s epoch.
 // A port regenerates the same night from synthNight() and must reproduce the columns.

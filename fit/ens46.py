@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # ens46.py <out> <blind,cohorts> <fold dir>... — run record 46: merge fold runs into one posterior folder.
 # A pool night is in exactly one fold's test set → its file is copied (out-of-fold). A blind-cohort night is scored by
 # every fold model → its posteriors are averaged; a blind night not present in EVERY supplied fold is left out and

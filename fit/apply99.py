@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 """apply99.py -- run record 99.4: score never-fitted nights with ONE saved fold model of seqnet63.py, with no fit.
 
 seqnet63.py scores blind nights only inside a fit (--blind-cohorts). This tool does the same scoring step from a saved model:

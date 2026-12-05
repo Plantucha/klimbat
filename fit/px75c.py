@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # px75c.py -- run record 91.1: family F7 (low-rank second order, one factor set per class) for ONE open-only line (oximetry or ECG).
 #   The form of 75.5b / p75b.py ("own"): per class k, logit_k = z.w_k + b_k + sum_r s_r (z.v_kr)^2 with fixed signs s = +,-,+,-..
 #   over ALL standardised inputs z of the line's feature net (the columns of arm P1, px75.py). One pass. Ranks given by --ranks.

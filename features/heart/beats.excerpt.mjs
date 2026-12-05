@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 // Excerpt of the lab's tools/stage-lab.mjs: how the beat series of the heart and strap lines was made from one ECG lead.
 // It is here to state the procedure exactly. It does not run alone: the detector itself is not in this repository.
 //

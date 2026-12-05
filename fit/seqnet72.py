@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # seqnet55.py (= seqnet57.py + --blind-nolabel, run record 55.5) — whole-night sequence model on the stage-lab feature cache (run record 12, v14).
 #   python seqnet.py --cache <dir> --cohorts a,b,.. --fold <0..4> [--epochs 14] [--threads 12]
 # Reads the SAME harmonised SpO2 features (<cohort>/<id>.spo2h.{json,f32}) and the SAME fold hash as stage-lab.mjs bench,

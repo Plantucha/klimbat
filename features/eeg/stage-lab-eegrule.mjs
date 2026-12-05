@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 /* stage-lab-eegrule.mjs — run record 72.3, 72.2e–g: arm F, the formula stager, run over converted nights.
 
    Reads ONLY the converted signal files of run record 72.2c (`<root>/<cohort>/<id>.json` and `<id>.<deriv>.f32`). It never

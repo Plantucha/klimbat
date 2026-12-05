@@ -1,3 +1,5 @@
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
 # n99avg.py <cache> <blind,cohorts> -- run record 99.1: EU3 = mean of the three raw-seconds seeds; EDU3 = (ED + EU3) / 2, on the blind
 # cohorts of the raw net. The averaging block of v70.sh without its label reads. Loads no label. One label-free line: how often the new
 # EDU3 gives the same stage as the stored thirteen-corpus EDU3 on a Challenge epoch.

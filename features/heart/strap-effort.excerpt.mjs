@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 // excerpt of the lab's tools/stage-lab.mjs: the chest strap's effort series from its 3-axis accelerometer at 25 samples a second.
 // a = the samples as x, y, z per row (NaN = no sample in that 1/25 s bin); the result is night.respRaw = { fs, data }.
     const pa = join(dir, `${id}.acc25.f32`); // v35: the strap's 3-axis ACC at 25 Hz → breathing projection + chest angle

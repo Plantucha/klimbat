@@ -1,3 +1,5 @@
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
 /* stage-lab-eeg.mjs — run record 72: the EEG event detectors of the formula arm (`eegrule72`) and of the `eeg` feature block.
    Every constant carries its source: a published definition as recorded in run record 72.2b, or "this section's choice".
    Nothing in this file was fitted on a labelled night. Checked on synthetic signals by stage-lab-eeg-selftest.mjs. */
