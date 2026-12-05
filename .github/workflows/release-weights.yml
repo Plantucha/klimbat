@@ -1,0 +1,50 @@
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
+# Checks the weight files of a release. It downloads the four archives, compares every checksum with SHA256SUMS,
+# unpacks the archives beside MANIFEST.json and loads every file of the manifest into its network. It runs when
+# a release is published, and by hand for a tag that is named.
+name: release weights
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        default: "v0.1.0"
+permissions:
+  contents: read
+jobs:
+  weights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numpy and PyTorch (processor build)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download the release files
+        run: |
+          mkdir weights
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir weights --pattern 'klimbat-weights-*.tar' --pattern MANIFEST.json --pattern SHA256SUMS
+          ls -l weights
+      - name: Checksums
+        run: |
+          cd weights
+          test "$(ls klimbat-weights-*.tar | wc -l)" -eq 4
+          sha256sum --check --strict SHA256SUMS
+      - name: Unpack
+        run: |
+          cd weights
+          for t in klimbat-weights-*.tar; do tar xf "$t" && rm "$t"; done
+      - name: Every weight file of the manifest in its network
+        run: python networks/check_networks.py --weights weights
