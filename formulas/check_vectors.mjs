@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluate, stages } from './stage_ref.mjs';
+import { evaluate, measured, stages } from './stage_ref.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CASES = {
@@ -34,6 +34,14 @@ for (const [line, cases] of Object.entries(CASES)) {
       if (!ok) bad++;
       console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${name.padEnd(17)} epochs ${String(p.length).padStart(3)}  largest difference ${diff.toExponential(1)}  ${ok ? 'ok' : 'FAIL'}`);
     }
+    // epochs 10 to 19 with no measured value (a coverage column holds 0 there, a true value): they are marked, no other epoch is
+    const cov = new Set(m.inputs.names.map((n, j) => (n.includes('coverage') && !n.includes('@±') && !n.includes('-ctx')) ? j : -1));
+    const night = v.features.map((r, i) => (i >= 10 && i < 20) ? r.map((x, j) => (cov.has(j) ? 0 : null)) : r);
+    const p = evaluate(m, night), s = stages(p, measured(m, night)), s0 = stages(p);
+    const rest = t => t.slice(0, 10) + t.slice(20), count = t => t.split('-').length - 1;
+    const ok = s.slice(10, 20) === '-'.repeat(10) && !s0.includes('-') && rest(s) === rest(s0);
+    if (!ok) bad++;
+    console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${'not_scored'.padEnd(17)} epochs ${String(s.length).padStart(3)}  marked ${count(s.slice(10, 20))} of 10, ${count(rest(s))} elsewhere  ${ok ? 'ok' : 'FAIL'}`);
   }
 }
 console.log(bad ? `${bad} case(s) FAILED` : 'all cases match');

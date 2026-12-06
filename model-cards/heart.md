@@ -53,7 +53,11 @@ scoring in padded batches; scored alone they read 0.002 lower
 | An ECG stored at a rate that is not a whole number | Refused, never rounded. Eight nights of one fit corpus are stored at 199.7 or 199.9 Hz; the fit rounded them to 200 Hz, a time error of up to 0.15 %. `loader/CORPORA.md` says how to repeat that. |
 
 As with every model here, the output still names a stage where nothing was measured. Treat an epoch
-with no measured value as not scored.
+with no measured value as not scored. The formula's reference evaluators do that: `stages()` writes `-` for
+an epoch in which no heart or breathing column of the epoch itself holds a value
+([`formulas/README.md`](../formulas/README.md)). The coverage columns do not count, because 0 is a true value
+there. The limit is zero measured values; I tested no higher one. The networks have no such marker; apply the
+same rule to their output.
 
 ## Limits
 

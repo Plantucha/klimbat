@@ -49,6 +49,9 @@ recording of an hour or two was not tested.
   pass spreads it over up to 160 neighbours on each side. The blind test charges this to the formula.
 - Only samples at the limits of the channel's range are taken as not measured. A loose electrode usually
   gives a signal, not a gap, and the models stage it.
+- The formula's reference evaluators can mark an epoch in which no EEG column holds a value as not scored
+  (`stages()`, the letter `-`; [`formulas/README.md`](../formulas/README.md)). An epoch with only some
+  columns missing is still staged. The networks have no such marker.
 
 ## Limits
 

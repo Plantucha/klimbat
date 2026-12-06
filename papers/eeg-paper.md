@@ -161,7 +161,7 @@ The EEG ensemble finds wake, light and REM at 0.86 each. Deep sleep is its one w
 
 ### 4.2 What the table keeps
 
-The first formula, 2,960 numbers, stands 0.054 below the network on the clinic set. The two-pass formula closes the gap to 0.035. Its gain is on the primary cohort and not on the guard. On the 124 repaired guard nights it scores 0.6962 against 0.7022 for the first formula (difference −0.0060, interval −0.0130 to +0.0014), inside the rule's limit at the point but not shown to be inside it at the interval. A fit-side gain of 0.031 became 0.019 blind.
+The first formula, 2,960 numbers, stands 0.054 below the network on the clinic set. The two-pass formula closes the gap to 0.035. Its gain is on the primary cohort and not on the guard. On the 124 repaired guard nights it scores 0.6962 against 0.7022 for the first formula (difference −0.0060, interval −0.0130 to +0.0014). The rule was written before the read in this form: adopt when the gain on the primary cohort is at least 0.005 with p at most 0.05, and the point difference on the guard is not below −0.010. By that rule the adoption stands. The interval is printed as a description. It reaches −0.0130, so the guard does not show that the loss is inside the limit; it holds zero, so it does not show a loss either. A clause on the point difference of 124 nights binds weakly, and the adoption rests on the primary cohort. A fit-side gain of 0.031 became 0.019 blind.
 
 A control fitted to convergence gives the same stage as the adopted fit on 99.94 % of epochs (1,096,048 of 1,096,753), so optimisation was not the limit. Almost all of the gap to the network sits in epochs where the network is sure; the largest shortfall to the network is in REM recall.
 
@@ -396,7 +396,7 @@ Every row had its rule written and recorded before the run. Rows marked "develop
 | 73.11 | 2026-11-17 | the first formula stager (2,960 coefficients), blind | 0.6594; guard cohort 0.6975 | the formula of that time |
 | 74.3b | 2026-11-17 | the guard cohort read again after the repair of its loader | ensemble 0.7021 to 0.7077, feature network 0.7109 to 0.7152 | no decision changed |
 | 75.L1b, 75.U1b | 2026-11-18, 11-19 | both members refitted with the clinic set in the fit (fit side only) | decides nothing by its own rule | ensemble unchanged |
-| 75.P8 | 2026-11-25 | the two-pass formula (6,716 coefficients), one blind evaluation | 0.6785 against 0.6594, +0.0190 (+0.0153 to +0.0228); guard cohort −0.0060 (−0.0130 to +0.0014) | rule met; **closed-form stager adopted** |
+| 75.P8 | 2026-11-25 | the two-pass formula (6,716 coefficients), one blind evaluation | 0.6785 against 0.6594, +0.0190 (+0.0153 to +0.0228); guard cohort −0.0060 (−0.0130 to +0.0014) | rule met (its guard clause is on the point difference: not lower by more than 0.010); **closed-form stager adopted** |
 | 79.4 | 2026-11-26 | a small head on a frozen open-licence sleep encoder as the teacher | 0.7872 against 0.7275 for the old teacher, fit side | rule met; teacher adopted |
 | 79.7 | 2026-11-26 | does the better teacher improve the two-pass formula? | no | rule missed; the formula keeps its form |
 | 80.3 | 2026-11-26 | a three-pass formula with the new teacher, one corpus held out whole | not shown better | rule missed |

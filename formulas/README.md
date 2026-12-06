@@ -46,6 +46,20 @@ states the arithmetic in full.
 A formula needs the whole night before it can stage it. Some inputs are scaled by the night's own median and
 quartiles, and the second pass reads up to 160 epochs to each side.
 
+## Epochs with no measured value
+
+A formula gives four probabilities for every epoch, also where the sensor gave nothing. It has no evidence
+there. The evaluators can mark such an epoch as not scored:
+
+- Python: `stages(model, night)` returns one letter per epoch and writes `-` for an epoch that is not scored.
+  `stages(model, night, mark_not_scored=False)` names a stage in every epoch.
+- JavaScript: `stages(p, measured(model, night))` does the same; `stages(p)` names a stage in every epoch.
+
+An epoch is not scored when no column of the epoch itself holds a value. Columns that describe the
+neighbouring minutes do not count, and a coverage column does not count, because 0 is a true value there.
+The limit is zero measured values. I tested no higher limit, so an epoch with a few measured columns is still
+staged. The posterior is not changed, and the figures in the papers were scored with a stage in every epoch.
+
 ## The fit corpora
 
 The `fit.names` field lists the corpora a formula was fitted on, by the short names I used.

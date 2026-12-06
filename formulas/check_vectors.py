@@ -48,6 +48,15 @@ def main():
                 ok = diff <= LIMIT and stages == want["stages"]
                 bad += not ok
                 print("%-8s %-36s %-17s epochs %3d  largest difference %.1e  %s" % (line, m["id"], name or "full", len(p), diff, "ok" if ok else "FAIL"))
+            # epochs 10 to 19 with no measured value (a coverage column holds 0 there, a true value): they are marked, no other epoch is
+            F = night(v, None); F[10:20, :] = np.nan
+            F[10:20, [j for j, n in enumerate(m["inputs"]["names"]) if "coverage" in n and "@±" not in n and "-ctx" not in n]] = 0.0
+            if line == "eeg" and F.shape[1] == mod.NB:
+                F = np.concatenate([F, (np.arange(len(F)) / len(F))[:, None].astype(np.float32)], 1)
+            s, s0 = mod.stages(m, F), mod.stages(m, F, mark_not_scored=False)
+            ok = s[10:20] == "-" * 10 and "-" not in s0 and s[:10] + s[20:] == s0[:10] + s0[20:]
+            bad += not ok
+            print("%-8s %-36s %-17s epochs %3d  marked %d of 10, %d elsewhere  %s" % (line, m["id"], "not_scored", len(s), s[10:20].count("-"), (s[:10] + s[20:]).count("-"), "ok" if ok else "FAIL"))
     print("all cases match" if not bad else "%d case(s) FAILED" % bad)
     return 1 if bad else 0
 

@@ -109,7 +109,10 @@ def oximeter(tmp):
     check(bool((ref.evaluate(model, F) == P['ucddb902']).all()), 'a night with no pulse channel gets the same output as the complete night with its pulse columns set to NaN')
     p = P['ucddb904'][CORE]; st = ''.join('WLDR'[k] for k in p.argmax(1))
     print('  note the formula still names a stage inside the drop-out: here "%s" for all %d epochs, top probability %.2f to %.2f.' % (''.join(sorted(set(st))), len(st), p.max(1).min(), p.max(1).max()))
-    print('       It has no evidence there. Treat an epoch with no measured value as not scored (see measured() in this file).')
+    print('       It has no evidence there. stages() of the reference evaluators marks such an epoch "-", not scored.')
+    s = ref.stages(model, T['ucddb904'][:, ix]); s0 = ref.stages(model, T['ucddb904'][:, ix], mark_not_scored=False)
+    check(set(s[CORE.start:CORE.stop]) == {'-'} and '-' not in s[:E0 - EDGE] + s[E1 + EDGE:] and '-' not in s0,
+          'stages() marks every epoch inside the drop-out as not scored, none away from it; with mark_not_scored=False it names a stage in every epoch')
 
 
 def heart(tmp):

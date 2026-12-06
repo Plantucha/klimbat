@@ -9,6 +9,7 @@
 //   import { evaluate, stages } from './stage_ref.mjs';
 //   const p = evaluate(model, night);     // night: array of rows, one row per 30 s epoch; null or NaN = not measured
 //   const s = stages(p);                  // one letter per epoch: W wake, L light, D deep, R REM
+//   const t = stages(p, measured(model, night));   // the same, with '-' where the epoch has no measured value
 //
 // Columns of a row: the model file's inputs.names, in that order. For the EEG formula a row may hold the 35
 // block columns only; the position in the night (epoch index / number of epochs) is then added as column 36.
@@ -182,5 +183,15 @@ export function evaluate(model, night) {
   return p;
 }
 
-// one letter per epoch, in the order of the model files' classes: W, L, D, R
-export function stages(p) { return p.map(r => 'WLDR'[argmax(r)]).join(''); }
+// One true or false per epoch: true when the epoch has at least one measured value of its own. A column of the epoch
+// itself has no '@±' and no '-ctx' in its name and is not time_of_night. A coverage column does not count: 0 is a true
+// value there.
+export function measured(model, night) {
+  const own = [];
+  model.inputs.names.forEach((n, j) => { if (!n.includes('@±') && !n.includes('-ctx') && n !== 'time_of_night' && !n.includes('coverage')) own.push(j); });
+  return night.map(r => own.some(j => Number.isFinite(r[j])));
+}
+
+// One letter per epoch, in the order of the model files' classes: W, L, D, R. With `mask` (the output of measured) an
+// epoch with no measured value gets '-', not scored. Without it every epoch gets a stage, as the papers scored the nights.
+export function stages(p, mask) { return p.map((r, i) => (mask && !mask[i]) ? '-' : 'WLDR'[argmax(r)]).join(''); }

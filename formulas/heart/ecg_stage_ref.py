@@ -69,6 +69,21 @@ def night_of(v, drop=None):
     if drop: F[:, drop[0]:drop[1]] = np.nan
     return F
 
+def measured(model, F):
+    """One True or False per epoch: True when the epoch has at least one measured value of its own. A column of the epoch
+    itself has no '@±' and no '-ctx' in its name and is not time_of_night. A coverage column does not count: 0 is a true
+    value there."""
+    own = [j for j, n in enumerate(model['inputs']['names']) if '@±' not in n and '-ctx' not in n and n != 'time_of_night' and 'coverage' not in n]
+    return np.isfinite(np.asarray(F, np.float32)[:, own]).any(1)
+
+def stages(model, F, mark_not_scored=True):
+    """One letter per epoch: W, L, D, R, and '-' for an epoch with no measured value of its own (not scored). The posterior
+    of evaluate() is not changed and has a row for every epoch. mark_not_scored=False gives a stage in every epoch, as the
+    papers scored the nights."""
+    p = evaluate(model, F); s = ['WLDR'[k] for k in p.argmax(1)]
+    if mark_not_scored: s = [c if ok else '-' for c, ok in zip(s, measured(model, F))]
+    return ''.join(s)
+
 if __name__ == '__main__':
     m = json.load(open(sys.argv[1])); v = json.load(open(sys.argv[2])); write = len(sys.argv) > 3 and sys.argv[3] == '--write'
     cases = {'full': None, 'no_effort_series': (261, 356), 'no_beats': (0, 260)}; exp = {}
