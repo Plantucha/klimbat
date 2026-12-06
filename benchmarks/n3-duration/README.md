@@ -259,3 +259,61 @@ formula body line: 994 nights
   deep share of sleep              bias +0.8 points, mean absolute error 8.2 points (994 nights with sleep in both)
   pooled 4-class kappa (all files)   0.4614
 ```
+
+### A finding: minutes from the summed probability
+
+A stager gives each epoch a probability of deep sleep. The minutes of deep sleep can be taken from it in a
+second way: 0.5 × the sum of that probability over the scored epochs, with no decision for any single epoch.
+
+The scoring session read this once, on the same 994 nights, for the two EEG network stagers. The quantity
+and the comparison were stated before the read: the paired difference of the absolute errors, as in reading
+rule 3. No stage of any epoch changes.
+
+| Stager | Error from the count, min | Error from the summed probability, min | Summed minus count, min (central 95 %) | Bias from the count, min | Bias from the summed probability, min |
+|---|---|---|---|---|---|
+| EEG network line | 23.3 | 22.3 | -1.0 (-1.7 to -0.3): better | -12.6 | -6.5 |
+| smallest EEG network | 27.2 | 28.2 | +0.9 (+0.4 to +1.5): worse | +19.2 | +21.2 |
+
+The result goes in opposite directions for the two stagers. The EEG network line finds too little deep sleep
+by the count, and the summed probability takes back about half of that bias. The smallest EEG network finds
+too much by the count, and the summed probability adds to it. The summed probability is therefore not a
+better readout in general: it helps where the count is short. The gain for the EEG network line is one
+minute of 23.
+
+The released models are unchanged, and their evaluators report the count.
+
+```
+EEG network line, summed deep probability (P), 994 nights
+EEG network line P: 994 nights
+  deep sleep by the human scorer   median 48 min (quartiles 22 to 74); no deep sleep on 6.2 % of nights
+  deep sleep by the stager         median 44 min; no deep sleep on 0.0 % of nights
+  mean absolute error              22.3 min (central 95 % over nights drawn again: 21.2 to 23.6); median 16.8 min
+  the same for a constant guess    29.7 min (every night given the median of the human scorer)
+  skill against the constant       +0.248 (1 = no error, 0 = no better than the constant, below 0 = worse)
+  rank correlation over nights     0.629 (Spearman)
+  bias, stager minus human         -6.5 min; 95 % limits of agreement -63.9 to +51.0 min
+  slope of the difference on the mean  -0.769 (0 = the error does not depend on the amount)
+  nights within 15 min / 30 min    44.9 % / 72.0 %
+  human 20 min or more, stager none  0.0 % of nights; human none, stager 20 min or more  3.0 %
+  deep share of sleep              bias -1.2 points, mean absolute error 6.1 points (994 nights with sleep in both)
+paired, first = count, second = P:
+second minus first, mean absolute error: -1.0 min (central 95 % over nights drawn again: -1.7 to -0.3)
+  the second is better
+
+smallest EEG network, summed deep probability (P), 994 nights
+smallest EEG network P: 994 nights
+  deep sleep by the human scorer   median 48 min (quartiles 22 to 74); no deep sleep on 6.2 % of nights
+  deep sleep by the stager         median 70 min; no deep sleep on 0.0 % of nights
+  mean absolute error              28.2 min (central 95 % over nights drawn again: 26.7 to 29.6); median 22.3 min
+  the same for a constant guess    29.7 min (every night given the median of the human scorer)
+  skill against the constant       +0.052 (1 = no error, 0 = no better than the constant, below 0 = worse)
+  rank correlation over nights     0.646 (Spearman)
+  bias, stager minus human         +21.2 min; 95 % limits of agreement -37.1 to +79.5 min
+  slope of the difference on the mean  -0.111 (0 = the error does not depend on the amount)
+  nights within 15 min / 30 min    33.5 % / 63.1 %
+  human 20 min or more, stager none  0.0 % of nights; human none, stager 20 min or more  3.3 %
+  deep share of sleep              bias +6.9 points, mean absolute error 8.5 points (994 nights with sleep in both)
+paired, first = count, second = P:
+second minus first, mean absolute error: +0.9 min (central 95 % over nights drawn again: +0.4 to +1.5)
+  the second is worse
+```
