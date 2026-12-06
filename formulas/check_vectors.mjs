@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+// check_vectors.mjs
+// Copyright 2026 Michal Planicka
+// SPDX-License-Identifier: Apache-2.0
+// Run the JavaScript reference evaluator on each formula's synthetic night and compare with the stored output.
+// The stored output is the one the Python reference evaluators made; the same cases as check_vectors.py.
+//
+// Usage: node formulas/check_vectors.mjs
+// Needs Node.js 20 or later, no package. Exit code 0 when every case matches.
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { evaluate, stages } from './stage_ref.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CASES = {
+  eeg: { full: null },
+  heart: { full: null, no_effort_series: [261, 356], no_beats: [0, 260] },
+  oximeter: { full: null, no_pulse: [135, 255], no_spo2: [0, 135] },
+};
+const LIMIT = 1e-6;
+let bad = 0;
+for (const [line, cases] of Object.entries(CASES)) {
+  const d = join(HERE, line), v = JSON.parse(readFileSync(join(d, 'vectors', 'features-synthetic.json'), 'utf8'));
+  for (const mf of readdirSync(d).filter(f => f.endsWith('.json')).sort()) {
+    const m = JSON.parse(readFileSync(join(d, mf), 'utf8'));
+    for (const [name, drop] of Object.entries(cases)) {
+      const want = line === 'eeg' ? v.expected[m.id] : v.expected[m.id][name];
+      const night = v.features.map(r => r.map((x, j) => (drop && j >= drop[0] && j < drop[1]) ? null : x));
+      const p = evaluate(m, night);
+      let diff = 0;
+      for (let i = 0; i < p.length; i++) for (let k = 0; k < 4; k++) diff = Math.max(diff, Math.abs(p[i][k] - want.posterior[i][k]));
+      const ok = diff <= LIMIT && stages(p) === want.stages && p.length === want.posterior.length;
+      if (!ok) bad++;
+      console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${name.padEnd(17)} epochs ${String(p.length).padStart(3)}  largest difference ${diff.toExponential(1)}  ${ok ? 'ok' : 'FAIL'}`);
+    }
+  }
+}
+console.log(bad ? `${bad} case(s) FAILED` : 'all cases match');
+process.exit(bad ? 1 : 0);

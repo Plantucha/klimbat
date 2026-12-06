@@ -36,6 +36,8 @@ jobs:
           node features/seconds/check_seconds.mjs
       - name: Formulas against known answers
         run: python formulas/check_vectors.py
+      - name: Formulas in JavaScript against the same known answers
+        run: node formulas/check_vectors.mjs
       - name: Absent sensors, drop-outs and filler values (synthetic nights through the loader)
         run: python tests/missing_signal.py
       - name: Deep-sleep duration benchmark (its own known answers)

@@ -16,14 +16,21 @@ Each folder holds three things.
 - **A synthetic night** (`vectors/features-synthetic.json`) with the output the model must give for it. A seeded
   generator made the night. No recording is involved.
 
+Beside the folders is **one evaluator in JavaScript** for all three model files, `stage_ref.mjs`. It has no
+dependency and runs in Node.js and in a browser. It is a port of the three Python evaluators and is checked
+against the same stored outputs. It knows every kind of block and pass that the three released files use, and
+refuses any other.
+
 ## Check it
 
 ```bash
 python formulas/check_vectors.py
+node formulas/check_vectors.mjs
 ```
 
-It runs each reference evaluator on its synthetic night and compares the result with the stored one. Every case
-must print `ok`. A port to another language passes when it gives the same stages and the same posteriors to
+Each runs its evaluators on the synthetic nights and compares the result with the stored one. Every case
+must print `ok`. The stored output came from the Python evaluators; the JavaScript evaluator agrees with it to
+within 5e-8 on every case. A port to another language passes when it gives the same stages and the same posteriors to
 within 1e-6.
 
 ## How a formula works
@@ -64,6 +71,6 @@ The licence and data record of each corpus are in [`ATTRIBUTION.md`](../ATTRIBUT
 
 ## Licence
 
-The model files are under CC BY 4.0. The reference evaluators and `check_vectors.py` are under Apache-2.0.
+The model files are under CC BY 4.0. The reference evaluators, `stage_ref.mjs` and the two check scripts are under Apache-2.0.
 
 **Not a medical device.** See [`DISCLAIMER.md`](../DISCLAIMER.md).

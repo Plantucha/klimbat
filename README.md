@@ -163,6 +163,8 @@ also reads a breathing belt, and 0.02 to 0.03 above each of its two members.
 
 Each small model is small enough to run in a browser from **one HTML file**, or on an embedded board, with no
 server. This repository holds the models and their reference code; it does not hold such a page.
+For the three formulas it holds an evaluator in plain JavaScript with no dependency
+([`formulas/stage_ref.mjs`](formulas/stage_ref.mjs)), so a page does not have to port the arithmetic.
 
 Every model stages a **finished night**. It needs the whole recording before it gives the first stage, and
 there is no variant for live use.
@@ -224,7 +226,7 @@ Everything needed to check the work, and to run a released model on your own sig
 | Folder | What it holds | Check it |
 |---|---|---|
 | [`papers/`](papers/) | The four papers and their figures. Each has a run ledger with the failed runs in it. The Markdown files are the source; [`papers/html/`](papers/html/) holds the same papers as pages in the preprint layout, made by `papers/build_html.py`. | `python check_repo.py` |
-| [`formulas/`](formulas/) | The three formulas as plain files of numbers, with a reference evaluator in Python. | `python formulas/check_vectors.py` |
+| [`formulas/`](formulas/) | The three formulas as plain files of numbers, with a reference evaluator in Python and one in JavaScript. | `python formulas/check_vectors.py`, `node formulas/check_vectors.mjs` |
 | [`features/`](features/) | The code that turns a night of signal into the inputs of the models. Plain JavaScript, no dependency. | `node features/check_features.mjs` |
 | [`networks/`](networks/) | The definitions of the networks, a loader for the weight files, and the smallest EEG network itself. | `python networks/check_networks.py` |
 | [`fit/`](fit/) | The scripts that made every model, and the command of each. | |
