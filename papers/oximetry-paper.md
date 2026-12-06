@@ -187,7 +187,7 @@ The oximetry ensemble is the most even of the body-signal models across classes.
 | Sleep Heart Health Study, visit 2 | 2,650 | 0.478 | 0.487 |
 | Osteoporotic Fractures in Men Study | 3,916 | 0.411 | 0.422 |
 | Multi-Ethnic Study of Atherosclerosis | 2,029 | 0.424 | 0.410 |
-| Cleveland Family Study | 730 | 0.543 | 0.596 |
+| Cleveland Family Study | 730 | 0.543 | 0.595 |
 
 The ensemble is above the feature network on four cohorts and below it on one: on the multi-ethnic cohort the raw-seconds network alone is weak (0.349) and pulls the mean down by 0.013 (from the unrounded values). I do not know the cause; that cohort's oximeter and its sampling are the first things to examine. A user of that device class could be worse off with the ensemble than with the feature network alone, and the ensemble has no guard for it.
 
