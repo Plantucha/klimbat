@@ -282,6 +282,20 @@ Two limits belong beside the table. With a headband's own pulse sensor in place 
 
 A small head on a frozen open-licensed sleep encoder scores 0.787 on eight open sleep-laboratory corpora against 0.728 for the earlier teacher (fit side). Fitted without one clinic and read on it, it scores 0.738 with all channels, 0.668 with the brain channels and 0.639 with EEG alone (runs 79.4 and 84.2). With muscle and heart channels its head recovers the deep-sleep boundary on an unseen clinic; with EEG alone it does not. It has 85 million parameters and needs sleep-laboratory channels: a teacher and a reference, not a shipped stager.
 
+### 4.7 Intervals of the headline figures (added 6 December 2026)
+
+Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class.
+
+| Stager | Pooled kappa | Central 95 % | Kappa per night: lower quartile, median, upper quartile | Nights below 0.2 |
+|---|---|---|---|---|
+| network ensemble | 0.7132 | 0.7049 to 0.7209 | 0.630, 0.720, 0.784 | 0.9 % |
+| small network | 0.7015 | 0.6924 to 0.7100 | 0.606, 0.708, 0.782 | 1.0 % |
+| closed-form stager | 0.6785 | none | none | |
+
+Both network figures are for nights scored alone, as in the rest of this paper. The closed-form stager has no interval: the scoring session read it on these nights before and reads it no further, and it kept no value of a single night from that read.
+
+Recall by class, with the same interval. Network ensemble: wake 0.855 (0.838 to 0.869), light 0.856 (0.850 to 0.861), deep 0.610 (0.591 to 0.629), REM 0.854 (0.843 to 0.864). Small network: wake 0.889 (0.873 to 0.902), light 0.756 (0.748 to 0.764), deep 0.871 (0.859 to 0.882), REM 0.864 (0.853 to 0.874).
+
 ## 5 Discussion
 
 1. **The level.** Open data and one channel give 0.71 on a clinic never seen, and a table of 6,716 numbers keeps 0.68. These are estimates read once.
