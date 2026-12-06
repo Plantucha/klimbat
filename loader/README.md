@@ -58,9 +58,9 @@ gets a `.json` with `{ id, skipped: reason }` and no table.
 
 | Tag | Read by | `--blocks` | Other options | Columns |
 |---|---|---|---|---|
-| `ecg2r` | heart and strap feature networks, heart formula | `ecg-hrv,ecg-delta` | `--tepna DIR` | 261 |
+| `ecg2r` | heart and strap feature networks, heart formula | `ecg-hrv,ecg-delta` | | 261 |
 | `rsp` | heart feature network, heart formula | `resp` | | 96 |
-| `e70` | heart raw-seconds network | `sec1hz-e` | `--tepna DIR` | 91 |
+| `e70` | heart raw-seconds network | `sec1hz-e` | | 91 |
 | `oxy1` | oximeter feature network, oximeter formula | `spo2,pulse` | `--harmonize` | 256 |
 | `u54` | oximeter raw-seconds network | `sec1hz` | `--harmonize` | see `expected/` |
 | `l72` | EEG feature networks, EEG formula, smallest EEG network | `eeg` | `--eeg-dir DIR --eeg-deriv NAME` | 36 |
@@ -70,8 +70,10 @@ The last column of every table is the position in the night. Two tables of the f
 this code writes: `rsp` also held body-position columns and `oxy1` movement columns. The fit scripts drop
 both (`--drop`), so no released model reads them, and they are not built here.
 
-`--tepna DIR` names a checkout of the [Tepna suite](https://github.com/Plantucha/Tepna) (Apache-2.0). The
-heart tables need its ECG engine to find the beats; the engine is not copied here.
+The heart tables need a beat detector. It is the ECG engine of the
+[Tepna suite](https://github.com/Plantucha/Tepna) (Apache-2.0), and a copy of the four files it needs is in
+[`features/heart/tepna/`](../features/heart/tepna/), in the version the fits used. The loader reads that copy. `--tepna DIR`
+makes it read the same files from a checkout of Tepna instead.
 [`features/heart/beats.excerpt.mjs`](../features/heart/beats.excerpt.mjs) gives the commit of each file
 the fits used.
 
@@ -85,7 +87,7 @@ the fits used.
 python loader/prep/hmc.py  /data/hmc-sleep-staging/recordings  prepared/hmc
 # 3 model input: the heart table of every night
 node loader/build-cache.mjs --cohort hmc --dir prepared/hmc --cache cache \
-     --blocks ecg-hrv,ecg-delta --tag ecg2r --tepna /path/to/Tepna
+     --blocks ecg-hrv,ecg-delta --tag ecg2r
 # compare with what I got
 cd cache/hmc && sha256sum -c /path/to/klimbat/loader/expected/table-h1-hmc.sha256
 ```

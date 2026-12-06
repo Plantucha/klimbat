@@ -39,10 +39,11 @@ signal → inputs → stages.
 
 ## What is not here
 
-- **The beat detector.** The heart code starts from a beat series. The beats of the papers came from the ECG
-  engine of the Tepna suite, which is public and under Apache-2.0 but is not copied here.
+- **A beat detector of my own for this repository.** The heart code starts from a beat series. The beats of
+  the papers came from the ECG engine of the Tepna suite (a Pan-Tompkins detector, Apache-2.0). A copy of
+  its files, in the version the fits used, is in [`heart/tepna/`](heart/tepna/), and the loader calls it.
   [`heart/beats.excerpt.mjs`](heart/beats.excerpt.mjs) holds the exact call, the scaling of the lead before it,
-  the rule for a usable beat, and the version of each file of the detector.
+  the rule for a usable beat, and the version of each file that the fits used.
 - **File readers.** The code takes arrays. The readers of the open corpora are in [`loader/`](../loader/). Reading a device export is left to the caller.
 - **The scaling of the per-second series.** It is part of the network code: see [`networks/`](../networks/).
 

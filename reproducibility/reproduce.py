@@ -14,7 +14,7 @@ options
                   (see datasets/manifest.yaml: DIR/hmc, DIR/ucddb, ...). For each corpus of the paper found
                   there: convert it, build its input tables, compare every file with loader/expected/.
   --limit N       with --data: only the first N nights of each corpus (the comparison is per file)
-  --tepna DIR     a checkout of the Tepna suite; the heart tables need its ECG engine
+  --tepna DIR     read the beat detector from a checkout of the Tepna suite, not from the copy in features/heart/tepna
   --work DIR      where the prepared nights and tables go (default: reproducibility/work)
   --weights DIR   the unpacked release weights: check every file of MANIFEST.json
   --figures       draw the figures again (needs matplotlib; writes into papers/figs/)
@@ -133,9 +133,8 @@ def corpora(paper, a):
             jobs += [(k, v['pool'], v['cohort'], ['--eeg-dir', eeg, '--eeg-deriv', v['deriv']]) for v in c['eeg'] for k in ('e1', 'e2')]
         for k, pool, cohort, extra in jobs:
             t = M['tables'][k]; job = '%s-%s' % (k, pool); cache = os.path.join(work, 'tables', job)
-            if t['needs_tepna'] and not a.tepna: say('| %s | table `%s` (`%s`): skipped, needs --tepna | | | |' % (key, t['tag'], job)); continue
             cmd = ['node', os.path.join('loader', 'build-cache.mjs'), '--cohort', cohort, '--dir', prep, '--cache', cache, '--blocks', t['blocks'], '--tag', t['tag']] + t['options'] + extra + lim
-            if t['needs_tepna']: cmd += ['--tepna', os.path.abspath(a.tepna)]
+            if t['needs_tepna'] and a.tepna: cmd += ['--tepna', os.path.abspath(a.tepna)]
             step(cmd, log); row(key, 'table `%s` (`%s`)' % (t['tag'], job), compare(os.path.join(cache, cohort), os.path.join(E, 'table-%s.sha256' % job)))
     say(); say('Log of every command: `%s`.' % os.path.relpath(log, ROOT)); say()
     return bad

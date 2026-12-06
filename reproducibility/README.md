@@ -17,7 +17,7 @@ more: your copy of the open corpora, the released weights, the figures.
 | 1 | The checks: feature code, formulas, smallest network, behaviour with absent signal. All on synthetic signals | Python with numpy, Node.js | a minute | `reproduce.py --paper P` |
 | 2 | One prediction from one public recording, checked bit for bit | 29 MB download | a minute | `python examples/one_night.py` |
 | 3 | Every released weight file: checksum, shape, parameter count, one run | the release archives (1.5 GB), torch | minutes | `reproduce.py --paper P --weights DIR` |
-| 4 | The input tables of the fits, from the open corpora, compared file by file with my checksums | the corpora of the paper (some are large), for heart tables a checkout of Tepna | hours | `reproduce.py --paper P --data DIR --tepna DIR` |
+| 4 | The input tables of the fits, from the open corpora, compared file by file with my checksums | the corpora of the paper (some are large) | hours | `reproduce.py --paper P --data DIR` |
 | 5 | The fits themselves | level 4, a graphics card | days | commands in [`fit/README.md`](../fit/README.md) |
 
 The figures of the papers are drawn from pooled numbers typed from the tables: `reproduce.py --paper P --figures`.
@@ -27,8 +27,10 @@ The figures of the papers are drawn from pooled numbers typed from the tables: `
 I would rather say this plainly than let a reader find it out.
 
 - **The scores on the 994 clinic nights.** That test set is open (PhysioNet/Computing in Cardiology
-  Challenge 2018), and the weights are released, so a reader can repeat the evaluation in principle. The
-  loader for that set is not in this version. The scorer is: [`evaluation/score.py`](evaluation/score.py).
+  Challenge 2018), and the weights are released, so a reader can repeat the evaluation in principle.
+  The loader reads that set (corpus `challenge`, see [`loader/CORPORA.md`](../loader/CORPORA.md)) and builds
+  its oximeter and heart tables, which equal the tables the scoring read. The tables of the other lines, and
+  the step from tables to the scores of a line, are not in this version. The scorer is: [`evaluation/score.py`](evaluation/score.py).
 - **The scores on restricted cohorts.** They need the same data-use agreements. The papers print pooled
   figures only, and no per-night value is published.
 - **The out-of-fold tables on the fit corpora** need level 5.
@@ -56,7 +58,7 @@ data/aauwss      the file AAUWSS.zip
 
 ```bash
 python reproducibility/reproduce.py --paper oximeter --data data --report my-report.md
-python reproducibility/reproduce.py --paper ecg --data data --tepna /path/to/Tepna --limit 3
+python reproducibility/reproduce.py --paper ecg --data data --limit 3
 ```
 
 A corpus that is not there is named and passed over. `--limit 3` builds the tables of the first three

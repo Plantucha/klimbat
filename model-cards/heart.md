@@ -26,8 +26,8 @@ the earlier version of the line only; pooled figures. Paper, Sections 2 and 4.
 ## Preprocessing that the models assume
 
 1. **Beats.** The feature code starts from a series of heartbeat times. The fits took them from one ECG
-   lead with the ECG engine of the Tepna suite; `features/heart/beats.excerpt.mjs` gives the version and
-   the call. A beat is used when its signal quality index is 0.3 or more and its interval spans no gap.
+   lead with the ECG engine of the Tepna suite, a Pan-Tompkins detector. A copy of it is in
+   `features/heart/tepna/`, and `features/heart/beats.excerpt.mjs` gives the version and the call. A beat is used when its signal quality index is 0.3 or more and its interval spans no gap.
    Another detector gives other beats, and so another input.
 2. **Feature networks and formula.** The 261 heart columns of `features/heart/`, and for the heart line
    the breathing columns. The formula reads them as they are. The network sets NaN to 0, cuts to −8…8

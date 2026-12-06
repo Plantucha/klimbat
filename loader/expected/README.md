@@ -119,3 +119,16 @@ Every different night is in the UCD corpus, whose fit tables are older than the 
 | `eeg-<corpus>.sha256` | SHA-256 of every EEG derivation file (`.f32`) that `prep/eeg.py` or `prep/eeg_central.py` wrote |
 
 Check a folder with `sha256sum -c <file>` from inside it.
+
+## The open clinic test set
+
+Not counted in the table above. I built two tables of the 994 clinic nights with `--no-labels` (no stage
+file opened) and compared each with the table the scoring session read.
+
+| table | job | nights written | equal to the scoring's table | different | columns compared |
+|---|---|---|---|---|---|
+| `oxy1` oximeter | `o1-challenge` | 994 | 994 | 0 | 256 (the scoring's table also holds movement columns that no released model reads) |
+| `ecg2r` heart | `h1-challenge` | 994 | 994 | 0 | 261 |
+
+`table-o1-challenge.sha256` and `table-h1-challenge.sha256` list the tables only. A label file of this set is
+in no list here.

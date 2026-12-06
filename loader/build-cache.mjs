@@ -15,13 +15,14 @@
 
    usage
      node loader/build-cache.mjs --cohort hmc --dir prepared/hmc --cache cache \
-          --blocks ecg-hrv,ecg-delta --tag ecg2r --tepna /path/to/Tepna
+          --blocks ecg-hrv,ecg-delta --tag ecg2r
    options
      --harmonize            the oximeter line: pass blood oxygen through the 8 s average first
-     --tepna DIR            a checkout of the Tepna suite; needed when a block reads heart beats (see beats())
+     --tepna DIR            read the beat detector from a checkout of the Tepna suite, not from the copy here
      --eeg-dir DIR          folder of the EEG files that prep/eeg_*.py wrote; needed by the EEG blocks
      --eeg-deriv NAME       which EEG derivation to read (fm, ff, c, fm2); default fm
      --fit-rate             an ECG rate that is not a whole number is rounded, as the fits did (see beatRate())
+     --no-labels            corpus challenge only: do not open the stage files; every epoch is "not scored"
      --limit N              only the first N nights
      --shard I --shards S   only nights I, I+S, I+2S ... (run S copies to use S cores)
    See README.md in this folder for the command of every released table. */
@@ -215,14 +216,17 @@ const prOf = (x, fs) => {
 const sigs = (spo2, pulse) => (pulse ? { spo2: { fs: 1, data: spo2 }, pulse: { fs: 1, data: pulse } } : { spo2: { fs: 1, data: spo2 } });
 
 /* ── heart beats from one ECG lead ─────────────────────────────────────────────────────────────────
-   The detector is the ECG engine of the Tepna suite (https://github.com/Plantucha/Tepna, Apache-2.0). It is
-   not copied here: --tepna names a checkout, and three of its files are loaded into a vm context in this
-   order. ../features/heart/beats.excerpt.mjs gives the commit of each file that the fits used. */
+   The detector is the ECG engine of the Tepna suite (https://github.com/Plantucha/Tepna, Apache-2.0). A copy
+   of the four files it needs is in ../features/heart/tepna; its README names the commit and the one changed comment line. Three of
+   them are loaded into a vm context in this order, the fourth (build-core.js) sheds their module syntax.
+   --tepna names a checkout to read the same files from instead. ../features/heart/beats.excerpt.mjs gives
+   the commit of each file that the fits used. */
+const TEPNA_COPY = fileURLToPath(new URL('../features/heart/tepna/', import.meta.url));
 let TEPNA = null;
 let ecgRealm = null;
 function makeEcgRealm() {
-  if (!TEPNA) throw new Error('this block reads heart beats: give --tepna <checkout of the Tepna suite>');
-  const DexBuild = createRequire(import.meta.url)(join(TEPNA, 'tools', 'build-core.js'));
+  const root = TEPNA || TEPNA_COPY;
+  const DexBuild = createRequire(import.meta.url)(TEPNA ? join(TEPNA, 'tools', 'build-core.js') : join(TEPNA_COPY, 'build-core.js'));
   const sandbox = {};
   sandbox.window = sandbox;
   sandbox.self = sandbox;
@@ -233,8 +237,8 @@ function makeEcgRealm() {
   sandbox.__DEX_NAMESPACED__ = true;
   const ctx = vm.createContext(sandbox);
   for (const f of ['clock.js', 'kernel-constants.js', 'ecgdex-dsp.js']) {
-    const p = join(TEPNA, f);
-    if (!existsSync(p)) throw new Error(`not found in the Tepna checkout: ${f}`);
+    const p = join(root, f);
+    if (!existsSync(p)) throw new Error(`the beat detector file is not there: ${p}`);
     vm.runInContext(DexBuild.classicify(readFileSync(p, 'utf8')), ctx, { filename: f });
   }
   if (!ctx.ECGDSP) throw new Error('the ECG engine did not load');
@@ -490,9 +494,114 @@ const prepared = (source) => ({
   }
 });
 
+/* PhysioNet/Computing in Cardiology Challenge 2018, the labelled half ("training"): the open test set of the
+   papers. One folder per record, `tr03-0005/tr03-0005.{hea,mat,arousal}`. The `.mat` holds every channel as
+   16-bit integers behind a short header; it is read in pieces of ten minutes, so the 13 channels of a night
+   are never in memory together. Blood oxygen (SaO2) is scaled by the gain and baseline of the `.hea` file.
+   The ECG and the chest belt stay in the units of the file: the beat detector and the belt features do not
+   depend on the scale. The stages are in the `.arousal` annotation file as the words W, N1, N2, N3 and R, each
+   at the sample where the stage begins; a stage holds until the next one.
+   With --no-labels the annotation file is not opened and every epoch is "not scored". */
+const CHALLENGE_STAGE = { W: 0, N1: 1, N2: 1, N3: 2, R: 3 };
+let NO_LABELS = false;
+
+/* An annotation file in the MIT format -> [{ sample, code, aux }]. Each entry is a 16-bit word: 6 bits of
+   code and 10 bits of time step. Code 59 carries a long time step, code 63 the text of the entry before it. */
+export function parseWfdbAnnotations(buf) {
+  const out = [];
+  let t = 0,
+    i = 0;
+  while (i + 1 < buf.length) {
+    const w = buf[i] | (buf[i + 1] << 8);
+    i += 2;
+    const A = w >> 10,
+      I = w & 0x3ff;
+    if (A === 0 && I === 0) break; // end of file
+    if (A === 59) {
+      t += buf[i + 2] | (buf[i + 3] << 8) | (buf[i] << 16) | (buf[i + 1] << 24);
+      i += 4;
+      continue;
+    }
+    if (A === 63) {
+      const text = buf
+        .slice(i, i + I)
+        .toString('latin1')
+        .replace(/\0+$/, '');
+      i += I + (I & 1);
+      if (out.length) out[out.length - 1].aux = text;
+      continue;
+    }
+    if (A >= 59) continue; // other fields carry nothing that is needed here
+    t += I;
+    out.push({ sample: t, code: A, aux: null });
+  }
+  return out;
+}
+
+/* Stage words at the samples where a stage begins -> one label per 30 s epoch, held until the next stage. */
+export function stagesFromAnnotations(anns, fs, nSamples) {
+  const n = Math.floor(nSamples / (fs * EPOCH_S)),
+    y = new Int8Array(n).fill(-1);
+  const st = anns.filter((a) => a.aux in CHALLENGE_STAGE).sort((a, b) => a.sample - b.sample);
+  for (let k = 0; k < st.length; k++) {
+    const from = Math.round(st[k].sample / (fs * EPOCH_S)),
+      to = k + 1 < st.length ? Math.round(st[k + 1].sample / (fs * EPOCH_S)) : n;
+    for (let e = Math.max(0, from); e < Math.min(n, to); e++) y[e] = CHALLENGE_STAGE[st[k].aux];
+  }
+  return y;
+}
+
+const challenge = {
+  list: (dir) =>
+    readdirSync(dir)
+      .filter((d) => /^tr\d\d-\d{4}$/.test(d))
+      .sort(),
+  load(dir, id) {
+    const hea = readFileSync(join(dir, id, id + '.hea'), 'utf8')
+      .trim()
+      .split('\n');
+    const [, nsigS, fsS, nS] = hea[0].split(/\s+/),
+      nsig = +nsigS,
+      fs = +fsS,
+      nSamp = +nS;
+    const lines = hea.slice(1, 1 + nsig),
+      row = lines.findIndex((l) => /\sSaO2$/.test(l.trim())),
+      rowE = lines.findIndex((l) => /\sECG$/.test(l.trim())),
+      rowR = lines.findIndex((l) => /\sCHEST$/.test(l.trim()));
+    if (row < 0) return null;
+    const gtok = lines[row].split(/\s+/)[2],
+      gain = parseFloat(gtok),
+      base = parseFloat(gtok.split('(')[1]);
+    const fd = openSync(join(dir, id, id + '.mat'), 'r'),
+      hdr = Buffer.alloc(20);
+    readSync(fd, hdr, 0, 20, 0);
+    const off = 20 + hdr.readInt32LE(16),
+      chunk = fs * 600,
+      x = new Float64Array(nSamp),
+      xe = rowE >= 0 ? new Float64Array(nSamp) : null,
+      xr = rowR >= 0 ? new Float64Array(nSamp) : null,
+      b = Buffer.alloc(chunk * nsig * 2);
+    for (let s0 = 0; s0 < nSamp; s0 += chunk) {
+      const k = Math.min(chunk, nSamp - s0);
+      readSync(fd, b, 0, k * nsig * 2, off + s0 * nsig * 2);
+      for (let i = 0; i < k; i++) {
+        x[s0 + i] = (b.readInt16LE((i * nsig + row) * 2) - base) / gain;
+        if (xe) xe[s0 + i] = b.readInt16LE((i * nsig + rowE) * 2);
+        if (xr) xr[s0 + i] = b.readInt16LE((i * nsig + rowR) * 2);
+      }
+    }
+    closeSync(fd);
+    const labels = NO_LABELS
+      ? new Int8Array(Math.floor(nSamp / (fs * EPOCH_S))).fill(-1)
+      : stagesFromAnnotations(parseWfdbAnnotations(readFileSync(join(dir, id, id + '.arousal'))), fs, nSamp);
+    return { id, nEpochs: labels.length, labels, signals: sigs(secondMedians(x, fs), xe ? ihrFromEcg(xe, fs) : null), ecgRaw: xe ? { data: xe, fs } : null, respRaw: xr ? { data: xr, fs } : null };
+  }
+};
+
 const COHORTS = {
   ucddb,
   capslpdb,
+  challenge,
   boas,
   boashb: boasEeg('headband'),
   boaspsg: boasEeg('psg'),
@@ -609,6 +718,7 @@ function main() {
   for (const b of blocks) if (!BLOCKS[b]) throw new Error(`block "${b}" is not here (have: ${Object.keys(BLOCKS).join(', ')})`);
   if (typeof a.tepna === 'string') TEPNA = resolve(a.tepna);
   if (a['fit-rate']) FIT_RATE = true;
+  if (a['no-labels']) NO_LABELS = true;
   mkdirSync(join(a.cache, a.cohort), { recursive: true });
   const ids = COHORTS[a.cohort].list(a.dir).slice(0, a.limit ? +a.limit : undefined),
     step = a.shards ? +a.shards : 1,

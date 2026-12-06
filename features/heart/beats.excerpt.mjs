@@ -1,7 +1,8 @@
 // Copyright 2026 Michal Planicka
 // SPDX-License-Identifier: Apache-2.0
 // Excerpt of the lab's tools/stage-lab.mjs: how the beat series of the heart and strap lines was made from one ECG lead.
-// It is here to state the procedure exactly. It does not run alone: the detector itself is not in this repository.
+// It is here to state the procedure exactly. It does not run alone: loader/build-cache.mjs holds the running copy
+// of this code, and the detector's files are in the folder tepna/ beside this file.
 //
 // The detector is the ECG engine of the Tepna suite (https://github.com/Plantucha/Tepna, Apache-2.0), loaded
 // into a vm context from three files of that repository, in this order (makeEcgRealm does only that):

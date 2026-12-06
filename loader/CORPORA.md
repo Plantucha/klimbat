@@ -198,8 +198,27 @@ it is for the per-second values, and refused for the beat detector.
 ## The test data
 
 The open test set is the labelled half of "You Snooze, You Win", the PhysioNet/Computing in Cardiology
-Challenge 2018 (ODC-By 1.0, doi:10.13026/1q9b-ge17): 994 nights. Its loader is not in this version. The
-session that built the models never loaded its labels; a separate session scored it.
+Challenge 2018 (ODC-By 1.0, doi:10.13026/1q9b-ge17): 994 nights. The session that built the models never
+loaded its labels; a separate session scored it.
+
+Its reader is in the loader as corpus `challenge`; `--dir` is the folder `training` of the set, and
+`--no-labels` builds the tables without opening a stage file. This version builds two of its tables:
+
+```bash
+node loader/build-cache.mjs --cohort challenge --dir /data/challenge-2018/training --cache cache \
+     --blocks spo2,pulse --tag oxy1 --harmonize
+node loader/build-cache.mjs --cohort challenge --dir /data/challenge-2018/training --cache cache \
+     --blocks ecg-hrv,ecg-delta --tag ecg2r
+```
+
+The set has no pulse channel: the pulse columns of `oxy1` come from the beats of the ECG lead. I built both
+tables for all 994 nights with `--no-labels` and compared them with the tables the scoring session read:
+994 of 994 equal in every cell, for each table (`oxy1` on the 256 columns this code writes). Their checksums
+are in `expected/table-o1-challenge.sha256` and `expected/table-h1-challenge.sha256`. Those lists hold the
+tables only and no label file. The reading of the stage files is tested on a made-up record
+([`tests/clinic_set_reader.py`](../tests/clinic_set_reader.py)); it has not yet been compared with the
+labels the scoring read. The other tables of this set (breathing, raw seconds, waveform, EEG) are not built by
+this version.
 
 The restricted research cohorts are named in [`ATTRIBUTION.md`](../ATTRIBUTION.md). Their loaders are not
 published, and no per-night value of them is.
