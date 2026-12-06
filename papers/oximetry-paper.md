@@ -191,6 +191,8 @@ The oximetry ensemble is the most even of the body-signal models across classes.
 
 The ensemble is above the feature network on four cohorts and below it on one: on the multi-ethnic cohort the raw-seconds network alone is weak (0.349) and pulls the mean down by 0.013 (from the unrounded values). I do not know the cause; that cohort's oximeter and its sampling are the first things to examine. A user of that device class could be worse off with the ensemble than with the feature network alone, and the ensemble has no guard for it.
 
+*Pooled, and each night scored alone (added 6 December 2026).* Table 4 gives no pooled figure and comes from the scoring in padded batches. After the release the scoring session read the released ensemble once more on the same 14,461 nights (11,182 persons), under a text that was time-stamped and published first (repository, folder `pre-statements/`). The interval is the central 95 % over persons drawn again 2,000 times inside each study. In batches the pool reads 0.4792 (0.4763 to 0.4821). With each night scored alone, as a user scores it, it reads 0.4811 (0.4782 to 0.4839): 0.5400 and 0.4872 on the two visits of the Sleep Heart Health Study, 0.4264 on the Osteoporotic Fractures in Men Study, 0.4116 on the Multi-Ethnic Study of Atherosclerosis and 0.5974 on the Cleveland Family Study. Alone is higher than batched by 0.0019 (0.0017 to 0.0020), the opposite direction to the clinic set (Section 4.7). The figure to quote for the released ensemble on these cohorts is 0.48. The companion body paper reports what this ensemble adds to a heart ensemble on the same nights: nothing on the pool, and a loss on the multi-ethnic cohort.
+
 ### 4.3 A wrist device is a different problem
 
 On 97 nights of a wrist-worn device the feature network scores 0.312, the ensemble 0.303 and the raw-seconds network alone 0.158 (run 67.8). Pulse rate from the wrist under motion and a different saturation sensor are not the finger problem with noise added. The ensemble therefore routes a wrist device to the feature network and claims nothing for it: this one small set is also where the routing rule came from.
@@ -198,6 +200,8 @@ On 97 nights of a wrist-worn device the feature network scores 0.312, the ensemb
 ### 4.4 The closed-form stager
 
 The first open-only formula, per-epoch with short context, scores 0.374. A linear formula on the network's own 259 inputs scores 0.354, below it (difference -0.020, interval -0.028 to -0.011) (run 75.P3a): the inputs were not what the formula lacked. The two-pass formula, with its long second-pass window and the network as teacher, scores 0.402. That is +0.028 over the first formula (interval +0.019 to +0.036) and 0.073 below the feature network (interval -0.080 to -0.066) (run 75.P4).
+
+On the five restricted cohorts the released closed-form stager was read once, on 6 December 2026, in the read described in Section 4.2: 0.4061 pooled over 14,461 nights (0.4033 to 0.4090). By cohort it scores 0.4538 and 0.4075 on the two visits of the Sleep Heart Health Study, 0.3619 on the Osteoporotic Fractures in Men Study, 0.3638 on the Multi-Ethnic Study of Atherosclerosis and 0.4803 on the Cleveland Family Study. That is 0.075 below the ensemble on the same nights, the same distance as on the clinic set.
 
 The pick rule deserves a sentence. Three variants were fitted and one was picked on the fit side before the blind evaluation. On the blind nights the other two read higher (0.411 and 0.408). I kept the pick: taking another after the evaluation would be a choice made on the test set. The three variants lie within 0.010 of each other, inside the band in which the fit-side order carries no information.
 
@@ -247,7 +251,7 @@ The comparisons inside this paper were made within the batched scoring, and I di
 
 ## 5. Discussion
 
-**How far open data go.** About 320 open nights carry a finger-oximeter stager to kappa 0.51 on an unseen clinic, and to 0.41 to 0.60 on five further cohorts. The start of this programme, the same kind of network on an earlier open set, scored 0.438 (run 55). The rise came from three more open corpora, from averaging seeds, and from averaging two networks that err differently. None of these needed restricted data.
+**How far open data go.** About 320 open nights carry a finger-oximeter stager to kappa 0.51 on an unseen clinic, and to 0.41 to 0.60 on five further cohorts (0.48 pooled over their 14,461 nights). The start of this programme, the same kind of network on an earlier open set, scored 0.438 (run 55). The rise came from three more open corpora, from averaging seeds, and from averaging two networks that err differently. None of these needed restricted data.
 
 **What the range means.** The spread across cohorts (0.41 to 0.60) is larger than any gain reported here. It follows the cohort: age, apnoea burden and the oximeter. A single figure for "oximetry staging" does not exist; a paper should report the cohort beside the kappa.
 
