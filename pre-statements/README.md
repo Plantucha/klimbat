@@ -69,5 +69,5 @@ answered by a time stamp.
 | Text | Read | State |
 |---|---|---|
 | [`2026-12-06-strap-oximeter-pair.md`](2026-12-06-strap-oximeter-pair.md) | The strap line and the oximeter line as a pair, on the 994 clinic nights | read; [result](2026-12-06-strap-oximeter-pair.result.md): kappa 0.5388 |
-| [`2026-12-06-intervals-released-lines.md`](2026-12-06-intervals-released-lines.md), [note 1](2026-12-06-intervals-released-lines.note-1.md) | Intervals and per-night quartiles of the released stagers | stated, not read |
-| [`2026-12-06-nights-scored-alone.md`](2026-12-06-nights-scored-alone.md) | The heart, strap, oximeter and body lines with every night scored alone, not in padded batches | stated, not read |
+| [`2026-12-06-intervals-released-lines.md`](2026-12-06-intervals-released-lines.md), [note 1](2026-12-06-intervals-released-lines.note-1.md) | Intervals and per-night quartiles of the released stagers | read; [result](2026-12-06-intervals-released-lines.result.md) |
+| [`2026-12-06-nights-scored-alone.md`](2026-12-06-nights-scored-alone.md) | The heart, strap, oximeter and body lines with every night scored alone, not in padded batches | read; [result](2026-12-06-nights-scored-alone.result.md): 0.002 to 0.003 below the batched figures |
