@@ -216,8 +216,9 @@ tables for all 994 nights with `--no-labels` and compared them with the tables t
 994 of 994 equal in every cell, for each table (`oxy1` on the 256 columns this code writes). Their checksums
 are in `expected/table-o1-challenge.sha256` and `expected/table-h1-challenge.sha256`. Those lists hold the
 tables only and no label file. The reading of the stage files is tested on a made-up record
-([`tests/clinic_set_reader.py`](../tests/clinic_set_reader.py)); it has not yet been compared with the
-labels the scoring read. The other tables of this set (breathing, raw seconds, waveform, EEG) are not built by
+([`tests/clinic_set_reader.py`](../tests/clinic_set_reader.py)). The scoring session also ran it on the real
+stage files and compared its labels with the labels the scoring read: equal on 994 of 994 nights, in every
+epoch. I did not run that comparison myself, because my session loads no label of this set. The other tables of this set (breathing, raw seconds, waveform, EEG) are not built by
 this version.
 
 The restricted research cohorts are named in [`ATTRIBUTION.md`](../ATTRIBUTION.md). Their loaders are not

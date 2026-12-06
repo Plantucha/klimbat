@@ -131,4 +131,5 @@ file opened) and compared each with the table the scoring session read.
 | `ecg2r` heart | `h1-challenge` | 994 | 994 | 0 | 261 |
 
 `table-o1-challenge.sha256` and `table-h1-challenge.sha256` list the tables only. A label file of this set is
-in no list here.
+in no list here. The labels were compared by the scoring session, which may load them: the labels this
+reader gives equal the labels the scoring read on 994 of 994 nights.
