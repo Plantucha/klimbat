@@ -11,14 +11,15 @@ licence (Apache-2.0).
 
 | File here | Path in Tepna | SHA-256 of the file here | Against that commit |
 |---|---|---|---|
-| `clock.js` | `clock.js` | `6c46d9671f95a800cc81d0209a6125c5523dd7ff2ecb86bcf2018602b7d6b85e` | unchanged |
+| `clock.js` | `clock.js` | `9d099c77bd70d30d035ba1e9e1867399d5da5e50947cc72da8beb8433e15e498` | one name in one comment left out, see below |
 | `kernel-constants.js` | `kernel-constants.js` | `0050ad3f9dc738121e9bccabbcc77cc95f5528f782f1a8978eada8ef436e2fa2` | unchanged |
 | `ecgdex-dsp.js` | `ecgdex-dsp.js` | `77034f8fd477be7e781067f15254c89a98183a01548d0183b4451597505c2b87` | one clause of one comment left out, see below |
 | `build-core.js` | `tools/build-core.js` | `9e9564c6a521fb2c36454fdb038e9bea41bdc360fec3b5b81fb0690d96b2d5c6` | unchanged |
 
-**The one change.** In `ecgdex-dsp.js`, one clause of a comment named another project. This copy has
-`[a clause that named another project is left out of this copy]` in its place. No statement of the code is
-changed: the file differs from the commit in that one comment line.
+**The two changes, both in comments.** In `ecgdex-dsp.js`, one clause of a comment named another project.
+This copy has `[a clause that named another project is left out of this copy]` in its place. In `clock.js`,
+one comment gave the name of a machine; this copy leaves the name out. No statement of the code is changed:
+each of the two files differs from the commit in one comment line.
 
 `ecgdex-dsp.js` is the whole ECG engine of Tepna, far more than the detector. The loader calls one function
 of it, `ECGDSP.analyze`. `clock.js` and `kernel-constants.js` are loaded before it because it reads them.

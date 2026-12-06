@@ -220,7 +220,7 @@
   //  HOST-DISCIPLINED TIME AXIS — hostAxis()      (WEARABLE-HOST-AXIS-2026-08-02-BRIEF)
   // ══════════════════════════════════════════════════════════════════════════════════════
   //  Every Polar-Sensor-Logger / capture-host stream carries TWO clocks on EVERY row:
-  //      col 0  "Phone timestamp"        — the capture HOST (vigil box: chrony local-stratum-1, 0.008 ppm)
+  //      col 0  "Phone timestamp"        — the capture HOST (chrony local-stratum-1, 0.008 ppm)
   //      col 1  "sensor timestamp [ns]"  — the DEVICE's own crystal
   //  The nodes historically read the host stamp ONCE (to anchor t0Ms) and then rode the DEVICE
   //  crystal for the rest of the night — ppgdex `relSec = ns/1e9`, ecgdex `t0 + i/fs` with fs from
