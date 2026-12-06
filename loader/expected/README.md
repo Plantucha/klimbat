@@ -122,14 +122,17 @@ Check a folder with `sha256sum -c <file>` from inside it.
 
 ## The open clinic test set
 
-Not counted in the table above. I built two tables of the 994 clinic nights with `--no-labels` (no stage
+Not counted in the table above. I built five tables of the 994 clinic nights with `--no-labels` (no stage
 file opened) and compared each with the table the scoring session read.
 
 | table | job | nights written | equal to the scoring's table | different | columns compared |
 |---|---|---|---|---|---|
 | `oxy1` oximeter | `o1-challenge` | 994 | 994 | 0 | 256 (the scoring's table also holds movement columns that no released model reads) |
 | `ecg2r` heart | `h1-challenge` | 994 | 994 | 0 | 261 |
+| `rsp` breathing | `h2-challenge` | 994 | 994 | 0 | 96 |
+| `e70` heart, per second | `h3-challenge` | 994 | 994 | 0 | 91 |
+| `u54` oximeter, per second | `o2-challenge` | 994 | 994 | 0 | 61 |
 
-`table-o1-challenge.sha256` and `table-h1-challenge.sha256` list the tables only. A label file of this set is
+The five lists `table-*-challenge.sha256` hold the tables only. A label file of this set is
 in no list here. The labels were compared by the scoring session, which may load them: the labels this
 reader gives equal the labels the scoring read on 994 of 994 nights.

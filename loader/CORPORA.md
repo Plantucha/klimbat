@@ -202,23 +202,30 @@ Challenge 2018 (ODC-By 1.0, doi:10.13026/1q9b-ge17): 994 nights. The session tha
 loaded its labels; a separate session scored it.
 
 Its reader is in the loader as corpus `challenge`; `--dir` is the folder `training` of the set, and
-`--no-labels` builds the tables without opening a stage file. This version builds two of its tables:
+`--no-labels` builds the tables without opening a stage file. This version builds five of its tables:
 
 ```bash
 node loader/build-cache.mjs --cohort challenge --dir /data/challenge-2018/training --cache cache \
      --blocks spo2,pulse --tag oxy1 --harmonize
 node loader/build-cache.mjs --cohort challenge --dir /data/challenge-2018/training --cache cache \
      --blocks ecg-hrv,ecg-delta --tag ecg2r
+node loader/build-cache.mjs --cohort challenge --dir /data/challenge-2018/training --cache cache \
+     --blocks resp --tag rsp
+node loader/build-cache.mjs --cohort challenge --dir /data/challenge-2018/training --cache cache \
+     --blocks sec1hz-e --tag e70
+node loader/build-cache.mjs --cohort challenge --dir /data/challenge-2018/training --cache cache \
+     --blocks sec1hz --tag u54 --harmonize
 ```
 
-The set has no pulse channel: the pulse columns of `oxy1` come from the beats of the ECG lead. I built both
+The set has no pulse channel: the pulse columns of `oxy1` come from the beats of the ECG lead. I built the five
 tables for all 994 nights with `--no-labels` and compared them with the tables the scoring session read:
-994 of 994 equal in every cell, for each table (`oxy1` on the 256 columns this code writes). Their checksums
-are in `expected/table-o1-challenge.sha256` and `expected/table-h1-challenge.sha256`. Those lists hold the
+994 of 994 equal in every cell, for each table (`oxy1` on the 256 columns this code writes). No night was
+refused. Their checksums are in the five lists `expected/table-*-challenge.sha256` (`o1` is `oxy1`, `h1` is
+`ecg2r`, `h2` is `rsp`, `h3` is `e70`, `o2` is `u54`). Those lists hold the
 tables only and no label file. The reading of the stage files is tested on a made-up record
 ([`tests/clinic_set_reader.py`](../tests/clinic_set_reader.py)). The scoring session also ran it on the real
 stage files and compared its labels with the labels the scoring read: equal on 994 of 994 nights, in every
-epoch. I did not run that comparison myself, because my session loads no label of this set. The other tables of this set (breathing, raw seconds, waveform, EEG) are not built by
+epoch. I did not run that comparison myself, because my session loads no label of this set. The other tables of this set (waveform, EEG) are not built by
 this version.
 
 The restricted research cohorts are named in [`ATTRIBUTION.md`](../ATTRIBUTION.md). Their loaders are not
