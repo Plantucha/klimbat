@@ -213,7 +213,7 @@ Everything needed to check the work, and to run a released model on your own sig
 | [`tests/`](tests/) | What the chain does when a sensor is absent, drops out or sends a filler value. That a fit script reads the folder the loader builds. The reader of the clinic test set, on a made-up record. | `python tests/missing_signal.py` · `python tests/fit_reads_loader.py` · `python tests/clinic_set_reader.py` |
 | [`model-cards/`](model-cards/) | One page per model family: what it predicts, what it needs, where it fails, what not to conclude. | |
 | [`reproducibility/`](reproducibility/) | What can be made again, at five levels of cost, and what cannot. The corpus manifest, the data licences, a scorer, and one command per paper. | `python reproducibility/reproduce.py --paper eeg` |
-| [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol and script. No result yet. | `python benchmarks/n3-duration/n3_duration.py --selftest` |
+| [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol, script and the first run on the released models. | `python benchmarks/n3-duration/n3_duration.py --selftest` |
 | [`RUN-RECORD.md`](RUN-RECORD.md) | What each numbered choice in the code fixed, and why. | |
 
 Every check runs on synthetic signals. No recording is needed and none is included. Only the example in `examples/` downloads one public recording (29 MB).
