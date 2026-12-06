@@ -1,0 +1,4 @@
+# stamped texts and their stamps are kept byte for byte
+pre-statements/*.md -text
+*.tsr binary
+*.ots binary

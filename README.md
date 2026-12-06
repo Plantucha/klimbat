@@ -214,6 +214,7 @@ Everything needed to check the work, and to run a released model on your own sig
 | [`model-cards/`](model-cards/) | One page per model family: what it predicts, what it needs, where it fails, what not to conclude. | |
 | [`reproducibility/`](reproducibility/) | What can be made again, at five levels of cost, and what cannot. The corpus manifest, the data licences, a scorer, and one command per paper. | `python reproducibility/reproduce.py --paper eeg` |
 | [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol, script and the first run on the released models. | `python benchmarks/n3-duration/n3_duration.py --selftest` |
+| [`pre-statements/`](pre-statements/) | The pre-statements of the scoring reads from 6 December 2026 on, each with time stamps that can be checked, and their results. | `python pre-statements/stamp.py verify` |
 | [`RUN-RECORD.md`](RUN-RECORD.md) | What each numbered choice in the code fixed, and why. | |
 
 Every check runs on synthetic signals. No recording is needed and none is included. Only the example in `examples/` downloads one public recording (29 MB).

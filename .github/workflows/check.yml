@@ -44,6 +44,8 @@ jobs:
         run: python networks/check_networks.py
       - name: Reader of the clinic test set and the copied beat detector (a made-up record)
         run: python tests/clinic_set_reader.py
+      - name: Time stamps of the pre-statements (no network)
+        run: python pre-statements/stamp.py verify
       - name: A fit script reads the folder the loader builds (synthetic nights, one pass)
         run: python tests/fit_reads_loader.py
       - name: Self-tests of the formula fit scripts

@@ -1,0 +1,72 @@
+# Pre-statements
+
+A pre-statement is the text I write before a scoring read: what is read, on which nights, with which files,
+what I expect, and what follows from each outcome. This folder holds the pre-statements written from
+6 December 2026 on, each with time stamps that a reader can check, and the result of each read with its own
+time stamps.
+
+The pre-statements of the earlier runs are summarised in [`RUN-RECORD.md`](../RUN-RECORD.md) and in
+Appendix A of each paper. They were not stamped, and their dates rest on my word.
+
+## The order
+
+1. I write `DATE-name.md`, stamp it, and commit and push the text with its stamps.
+2. Only then the scoring session runs the read. That session builds no model, and it is the only one that
+   loads the labels of the test nights.
+3. I write `DATE-name.result.md` with the figures as they fell, stamp it, and commit and push it.
+
+A text is never edited after its stamp. A correction is a new file with its own stamps, and the first file
+stays.
+
+## The stamps
+
+Only the SHA-256 of a file leaves the machine. Each file gets three stamps.
+
+| File | What it is | Whom you trust |
+|---|---|---|
+| `NAME.digicert.tsr`, `NAME.sectigo.tsr` | A signed statement of a time stamp service (RFC 3161): a file with this SHA-256 existed at this time. | either of two companies that do not depend on each other |
+| `NAME.ots` | An OpenTimestamps proof: the hash is tied into a transaction of the Bitcoin chain. | no company; the chain |
+
+The Bitcoin proof needs some hours until a block holds it. Until then the proof file names the calendar
+servers that hold the hash; a later commit replaces it with the complete proof. The two service stamps are
+complete at once.
+
+## Check them
+
+```bash
+python pre-statements/stamp.py verify
+```
+
+This needs Python 3 and the `openssl` program, and no network. For each text it checks that the two service
+stamps are signed by the services and belong to the text as it is in the repository, and prints their
+times. For the Bitcoin proof it checks that the proof file is a proof of this text and says whether it
+reaches a block. The block itself is checked with the OpenTimestamps client, which asks a Bitcoin node or a
+block explorer:
+
+```bash
+pip install opentimestamps-client
+ots verify pre-statements/NAME.md.ots
+```
+
+The same checks by hand, without my script:
+
+```bash
+openssl ts -verify -data pre-statements/NAME.md -in pre-statements/NAME.md.digicert.tsr -CApath /etc/ssl/certs
+openssl ts -reply -in pre-statements/NAME.md.digicert.tsr -text
+```
+
+## What a stamp proves, and what it does not
+
+A stamp proves that the text existed, word for word, at the stamped time. With the stamp of the result it
+proves that the pre-statement is older than the result text.
+
+It does not prove that no figure existed before the pre-statement. That rests on the separation of the two
+sessions and on the scoring session's own record of when it ran. A reader who doubts that separation is not
+answered by a time stamp.
+
+## The texts
+
+| Text | Read | State |
+|---|---|---|
+| [`2026-12-06-strap-oximeter-pair.md`](2026-12-06-strap-oximeter-pair.md) | The strap line and the oximeter line as a pair, on the 994 clinic nights | stated, not read |
+| [`2026-12-06-intervals-released-lines.md`](2026-12-06-intervals-released-lines.md) | Intervals and per-night quartiles of the released stagers | stated, not read |
