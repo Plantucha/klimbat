@@ -123,8 +123,9 @@ the fit people; `fall` networks saw all of them. For a new night, average all fi
     on 54 for one oximeter feature network. The strap table is built from the scoring tool's list of nights
     and is not compared with stored posteriors. The table covers the public clinic set only.
   - *Scored alone* (`posterior`), a night gets another stage on 2.8 % of its epochs from one heart feature
-    network and on 1.9 % from one oximeter feature network. The kappa of nights scored alone is not measured
-    for these lines.
+    network and on 1.9 % from one oximeter feature network. The kappa of nights scored alone was measured
+    on 6 December 2026: each line reads 0.002 to 0.003 lower than in batches (heart 0.5357, strap 0.5140,
+    oximeter 0.5088, body 0.5551; [`pre-statements/`](../pre-statements/2026-12-06-nights-scored-alone.result.md)).
   - `posterior_batch` scores a list of nights together, padded to the longest of them.
   - The EEG figure comes from nights scored alone; for the EEG ensemble the two ways differ by 0.0008 in
     kappa (EEG paper, Section 4). The raw-seconds and waveform networks always scored a night alone.

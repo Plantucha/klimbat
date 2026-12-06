@@ -75,15 +75,23 @@ There are two kinds of model, and one word for a set of them.
 
 | Model | Signal | Device | Size | Kappa |
 |---|---|---|---|---|
-| **EEG network line** | one or two EEG channels | headband · laboratory EEG | 40 files: 25 feature networks of 201,924 parameters and 15 raw-signal networks of 13.1 million | **0.71** |
-| **EEG formula** | one or two EEG channels | headband · laboratory EEG | 6,716 coefficients, two passes | **0.68** |
-| **Smallest EEG network** | one or two EEG channels | headband · laboratory EEG | three networks of 4,652 parameters, averaged; one 65-kilobyte file | **0.70** (one blind score) |
-| **Heart line** | heartbeat times · breathing movement · ECG waveform | ECG and a breathing belt | 35 files: 5 feature networks of 222,596 parameters, 15 waveform networks of 250,916 and 15 raw-seconds networks of 6.7 million | **0.54** |
-| **Strap line** | heartbeat times · ECG waveform | chest strap | 20 files: 5 feature networks of 216,388 parameters and the 15 waveform networks | **0.52** |
-| **Heart formula** | the heart measurements | ECG and a breathing belt | 14,668 coefficients, two passes | **0.43** |
-| **Oximeter line** | blood oxygen · pulse rate, once a second | finger or ring oximeter | 20 files: 5 feature networks of 216,068 parameters and 15 raw-seconds networks of 4.5 million | **0.51** |
-| **Oximeter formula** | blood oxygen · pulse rate, once a second | finger or ring oximeter | 2,300 coefficients, two passes | **0.40** |
-| **Body line** | heart and oximeter together | both devices | no extra model: a plain average | **0.56** |
+| **EEG network line** | one or two EEG channels | headband · laboratory EEG | 40 files: 25 feature networks of 201,924 parameters and 15 raw-signal networks of 13.1 million | **0.71** (0.70 to 0.72) |
+| **EEG formula** | one or two EEG channels | headband · laboratory EEG | 6,716 coefficients, two passes | **0.68** (no interval) |
+| **Smallest EEG network** | one or two EEG channels | headband · laboratory EEG | three networks of 4,652 parameters, averaged; one 65-kilobyte file | **0.70** (0.69 to 0.71; one blind score) |
+| **Heart line** | heartbeat times · breathing movement · ECG waveform | ECG and a breathing belt | 35 files: 5 feature networks of 222,596 parameters, 15 waveform networks of 250,916 and 15 raw-seconds networks of 6.7 million | **0.54** (0.53 to 0.55) |
+| **Strap line** | heartbeat times · ECG waveform | chest strap | 20 files: 5 feature networks of 216,388 parameters and the 15 waveform networks | **0.51** (0.50 to 0.52) |
+| **Heart formula** | the heart measurements | ECG and a breathing belt | 14,668 coefficients, two passes | **0.43** (0.42 to 0.44) |
+| **Oximeter line** | blood oxygen · pulse rate, once a second | finger or ring oximeter | 20 files: 5 feature networks of 216,068 parameters and 15 raw-seconds networks of 4.5 million | **0.51** (0.50 to 0.52) |
+| **Oximeter formula** | blood oxygen · pulse rate, once a second | finger or ring oximeter | 2,300 coefficients, two passes | **0.40** (0.39 to 0.41) |
+| **Body line** | heart and oximeter together | ECG with a breathing belt, and an oximeter | no extra model: a plain average | **0.56** (0.55 to 0.57) |
+| **Strap line with oximeter line** | the two lines together | chest strap and an oximeter | no extra model: a plain average | **0.54** (0.53 to 0.55) |
+
+The range after a kappa is the central 95 % over nights drawn again. The EEG formula has none: the
+scoring session reads it on these nights no further. The figures of the heart, strap, oximeter and body lines
+are for nights scored one at a time, as a user scores them. The papers of version 0.2.0 printed these four
+lines from a scoring in padded batches, which reads 0.002 to 0.003 higher (0.5375, 0.5162, 0.5104, 0.5585
+against 0.5357, 0.5140, 0.5088, 0.5551). The texts written before these reads, with time stamps, and their
+results are in [`pre-statements/`](pre-statements/).
 
 ### From EEG
 
@@ -108,7 +116,7 @@ before.
 waveform. It uses how the heart rate varies over 1 to 5 minutes, how heart and breathing move
 together, and sudden rises in heart rate.
 
-**Strap line: kappa 0.52.** The same idea without the breathing belt: heartbeat times and the ECG
+**Strap line: kappa 0.51.** The same idea without the breathing belt: heartbeat times and the ECG
 waveform, as a chest strap records them.
 
 **Heart formula: kappa 0.43.** The same two-pass form as the EEG formula, on the heart measurements.
@@ -129,7 +137,11 @@ sleep and REM.
 
 **Body line: kappa 0.56.** The plain average of the earlier heart line (kappa 0.53, the heart line
 before I added its waveform network) and the oximeter line. No extra model. It adds about 0.03 over
-that heart member alone.
+that heart member alone. That gain was measured in the batched scoring.
+
+**Strap line with oximeter line: kappa 0.54.** The plain average of the strap line and the oximeter line:
+what a chest strap and a finger or ring oximeter give together. It is 0.02 below the body line, which
+also reads a breathing belt, and 0.02 to 0.03 above each of its two members.
 
 ---
 

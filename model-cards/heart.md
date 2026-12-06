@@ -21,7 +21,11 @@ read: [`loader/CORPORA.md`](../loader/CORPORA.md).
 PhysioNet/Computing in Cardiology Challenge 2018), in no fit. Restricted research cohorts were read for
 the earlier version of the line only; pooled figures. Paper, Sections 2 and 4.
 
-**Result.** On the 994 nights: heart line kappa 0.54, strap line 0.52, formula 0.43.
+**Result.** On the 994 nights, each night scored alone, with the central 95 % over nights drawn again: heart
+line kappa 0.54 (0.5357, 0.5255 to 0.5462), strap line 0.51 (0.5140, 0.5039 to 0.5246), formula 0.43
+(0.4303, 0.4194 to 0.4413). The paper of version 0.2.0 gives 0.5375 and 0.5162 for the two lines, from a
+scoring in padded batches; scored alone they read 0.002 lower
+([`pre-statements/`](../pre-statements/2026-12-06-nights-scored-alone.result.md)).
 
 ## Preprocessing that the models assume
 

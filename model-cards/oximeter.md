@@ -20,7 +20,9 @@ COVISleep, AAUWSS, BOAS. Licences and records: [`ATTRIBUTION.md`](../ATTRIBUTION
 PhysioNet/Computing in Cardiology Challenge 2018), in no fit. Five restricted research cohorts, 14,461
 nights, pooled figures only. Paper, Section 2.2.
 
-**Result.** Kappa 0.51 for the line and 0.40 for the formula on the 994 nights; 0.41 to 0.60 for the line
+**Result.** Kappa 0.51 for the line (0.5088, central 95 % 0.4988 to 0.5190, each night scored alone; the
+paper of version 0.2.0 gives 0.5104 from a scoring in padded batches) and 0.40 for the formula (0.4018,
+0.3920 to 0.4114) on the 994 nights; 0.41 to 0.60 for the line
 on the restricted cohorts. The 994 nights were scored seven times while the line was built, each time under
 a rule written first, so 0.51 is not a clean test of the level. Paper, Sections 4 and 6.
 

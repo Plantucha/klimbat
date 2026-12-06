@@ -2,8 +2,9 @@
 
 **Question.** How well does a stager give the minutes of deep sleep (N3) of one night?
 
-**Status: protocol written on 2026-12-05, before any run. No result yet.** The results will be added
-below the protocol, with the date of the run, and the protocol will not be changed to fit them.
+**Status: protocol written on 2026-12-05, before any run. First run on the same day, on the released
+models.** The results are below the protocol, with the date of the run. The protocol was not changed to fit
+them.
 
 ## Why a separate benchmark
 

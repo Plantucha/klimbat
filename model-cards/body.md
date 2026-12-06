@@ -12,8 +12,9 @@ Paper: [Klimbat Body](../papers/body-paper.md), [doi:10.5281/zenodo.24862625](ht
 ## Data and result
 
 The two members were fitted separately, each on its own open corpora (see their cards). Nothing was fitted
-on top. On the 994 clinic nights the average scores kappa 0.56, about 0.03 above the heart member alone
-(0.53). Those nights were scored more than once while the lines were built. Paper, Sections 2 and 4.
+on top. On the 994 clinic nights the average scores kappa 0.56 (0.5551, central 95 % 0.5452 to 0.5653, each night
+scored alone; the paper of version 0.2.0 gives 0.5585 from a scoring in padded batches). In the batched
+scoring it is about 0.03 above the heart member alone (0.53). Those nights were scored more than once while the lines were built. Paper, Sections 2 and 4.
 
 ## Preprocessing that it assumes
 
@@ -33,9 +34,9 @@ shift costs was not measured.
 
 From the paper, Section 6.
 
-- **The heart member needs a breathing belt.** A chest strap has none. A strap line together with the
-  oximeter line was not tested on the clinic set, and there is no figure for it. Do not read 0.56 as the
-  figure for a strap and a ring.
+- **The heart member needs a breathing belt.** A chest strap has none. The strap line together with the
+  oximeter line scores 0.54 on the clinic set (0.5373, central 95 % 0.5272 to 0.5475), 0.02 below the body
+  line. Do not read 0.56 as the figure for a strap and a ring.
 - **One test population.** 994 referred patients, one night each, in a sleep laboratory. No night
   recorded at home with both sensors and with scored stages was available.
 - **A ring alone does not replace the heart sensor.** With heartbeat times taken from the finger pulse
