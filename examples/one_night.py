@@ -77,7 +77,11 @@ def main():
     lab = np.array(meta['labels']); scored = lab >= 0
     print('   the human scorer: wake %.2f h, light %.2f h, deep %.2f h, REM %.2f h; the same stage on %.0f %% of the scored epochs'
           % tuple([(lab == k).sum() / 120.0 for k in range(4)] + [100 * (p.argmax(1)[scored] == lab[scored]).mean()]))
-    print('   (this night was in the fit, so that share says nothing about an unseen night)')
+    by_class = ['%s %.0f %%' % (nm, 100 * (p.argmax(1)[lab == k] == k).mean()) for k, nm in enumerate(('wake', 'light', 'deep', 'REM')) if (lab == k).any()]
+    print('   of the scorer\'s epochs of each stage, the share to which the formula gives that stage: ' + ', '.join(by_class))
+    print('   (this night was in the fit, so these shares say nothing about an unseen night. On 994 unseen clinic nights\n'
+          '    the shares are wake 57 %, light 70 %, deep 60 %, REM 44 %: oximetry paper, Table 3. REM is the weak class,\n'
+          '    and one night can fall far from the average of many)')
 
     print('4. check')
     got = {'epochs': str(meta['n']), 'table': sha(tb), 'stages': hashlib.sha256(stages.encode()).hexdigest()}
