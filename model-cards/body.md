@@ -16,6 +16,17 @@ on top. On the 994 clinic nights the average scores kappa 0.56 (0.5551, central 
 scored alone; the paper of version 0.2.0 gives 0.5585 from a scoring in padded batches). In the batched
 scoring it is about 0.03 above the heart member alone (0.53). Those nights were scored more than once while the lines were built. Paper, Sections 2 and 4.
 
+**On five restricted research cohorts the average is not better than its heart member.** Read on 6 December
+2026, after version 0.2.0, on 14,453 nights that no model was fitted on, each night scored alone: body line
+0.5581 (central 95 % 0.5551 to 0.5611, over persons drawn again), 0.0025 below the heart member (0.0009 to
+0.0041 below) and 0.077 above the oximeter line. By cohort the body line minus the heart member is +0.012
+and −0.008 on the two visits of the Sleep Heart Health Study, −0.046 on the Multi-Ethnic Study of
+Atherosclerosis, +0.014 on the Cleveland Family Study and +0.004 on the Osteoporotic Fractures in Men
+Study. The loss is largest where the oximeter line is furthest below the heart member (0.41 against
+0.56). I did not examine the cause and changed no weight. Use: where the oximeter of a wearer is of a
+kind on which the oximeter line is weak, the heart member alone can be the better stager. Full table:
+[`pre-statements/2026-12-06-restricted-cohorts-oximeter-body.result.md`](../pre-statements/2026-12-06-restricted-cohorts-oximeter-body.result.md).
+
 ## Preprocessing that it assumes
 
 That of both members. In addition the two devices must share one clock: the average is taken epoch by

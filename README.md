@@ -137,7 +137,15 @@ sleep and REM.
 
 **Body line: kappa 0.56.** The plain average of the earlier heart line (kappa 0.53, the heart line
 before I added its waveform network) and the oximeter line. No extra model. It adds about 0.03 over
-that heart member alone. That gain was measured in the batched scoring.
+that heart member alone. That gain was measured in the batched scoring, on the 994 clinic nights.
+
+**The gain did not carry to five restricted research cohorts.** On 14,453 nights that no model was fitted
+on, the body line scores kappa 0.56 (0.5581, central 95 % 0.5551 to 0.5611) and its heart member alone
+scores the same (0.5584 on its 14,492 nights). Paired, the body line is 0.0025 lower (0.0009 to 0.0041
+lower). It is higher on three cohorts and lower on two, by 0.046 on one of them, where the oximeter line
+is far below the heart member. A wearer of both devices should not count on the average being the better
+of the two. The read and what I expected of it are in
+[`pre-statements/`](pre-statements/2026-12-06-restricted-cohorts-oximeter-body.result.md).
 
 **Strap line with oximeter line: kappa 0.54.** The plain average of the strap line and the oximeter line:
 what a chest strap and a finger or ring oximeter give together. It is 0.02 below the body line, which

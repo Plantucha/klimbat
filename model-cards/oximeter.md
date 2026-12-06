@@ -23,7 +23,10 @@ nights, pooled figures only. Paper, Section 2.2.
 **Result.** Kappa 0.51 for the line (0.5088, central 95 % 0.4988 to 0.5190, each night scored alone; the
 paper of version 0.2.0 gives 0.5104 from a scoring in padded batches) and 0.40 for the formula (0.4018,
 0.3920 to 0.4114) on the 994 nights; 0.41 to 0.60 for the line
-on the restricted cohorts. The 994 nights were scored seven times while the line was built, each time under
+on the restricted cohorts. Pooled over those five cohorts, each night scored alone (read on 6 December
+2026): 0.48 for the line (0.4811, central 95 % 0.4782 to 0.4839) and 0.41 for the formula (0.4061, 0.4033
+to 0.4090); the table by cohort is in
+[`pre-statements/`](../pre-statements/2026-12-06-restricted-cohorts-oximeter-body.result.md). The 994 nights were scored seven times while the line was built, each time under
 a rule written first, so 0.51 is not a clean test of the level. Paper, Sections 4 and 6.
 
 ## Preprocessing that the models assume
