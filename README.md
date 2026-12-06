@@ -53,12 +53,13 @@ compare it with the stages a trained person gave to the same night in a sleep la
 
 The score is **kappa**: agreement beyond chance. 0 means no better than chance, 1 means full agreement.
 
-Unless a line says otherwise, the scores on this page come from **994 clinic nights that no model had
-seen**. A separate session, which built no model, read each score once. The next paragraph names the
-exceptions.
+Unless a line says otherwise, the scores on this page come from **994 clinic nights that no model was
+fitted on**. A separate session, which built no model, read the scores. Blind here means that no fit loaded
+a label of these nights. It does not mean that the nights were scored once.
 
 The scoring session scored the clinic set more than once while I built the oximeter and body lines
-(seven reads for the oximeter line). A rule written first governed each read. The papers list every read.
+(seven reads for the oximeter line). A rule written first governed each read, and the papers list every
+read. A figure chosen after several reads is somewhat optimistic, and I give no correction for it.
 
 ---
 
@@ -142,6 +143,9 @@ that heart member alone.
 
 Each small model is small enough to run in a browser from **one HTML file**, or on an embedded board, with no
 server. This repository holds the models and their reference code; it does not hold such a page.
+
+Every model stages a **finished night**. It needs the whole recording before it gives the first stage, and
+there is no variant for live use.
 
 A **line** is heavier than one model. It averages networks fitted on five folds and several seeds, and
 the EEG, heart and oximeter lines each include raw-signal networks. The formulas, the smallest EEG
