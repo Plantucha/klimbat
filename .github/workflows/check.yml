@@ -42,6 +42,8 @@ jobs:
         run: python benchmarks/n3-duration/n3_duration.py --selftest
       - name: Network code (smallest network against its stored answer)
         run: python networks/check_networks.py
+      - name: A fit script reads the folder the loader builds (synthetic nights, one pass)
+        run: python tests/fit_reads_loader.py
       - name: Self-tests of the formula fit scripts
         run: |
           cd fit

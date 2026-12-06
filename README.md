@@ -206,7 +206,7 @@ Everything needed to check the work, and to run a released model on your own sig
 | [`fit/`](fit/) | The scripts that made every model, and the command of each. | |
 | [`loader/`](loader/) | From the files a corpus publishes to the input tables of the fits: one conversion script per corpus, the table builder, a page on every corpus, and checksums of what I got. | `sha256sum -c loader/expected/…` |
 | [`examples/`](examples/) | One public recording, one command, one prediction, checked against stored checksums. | `python examples/one_night.py` |
-| [`tests/`](tests/) | What the chain does when a sensor is absent, drops out or sends a filler value. | `python tests/missing_signal.py` |
+| [`tests/`](tests/) | What the chain does when a sensor is absent, drops out or sends a filler value. That a fit script reads the folder the loader builds. | `python tests/missing_signal.py` · `python tests/fit_reads_loader.py` |
 | [`model-cards/`](model-cards/) | One page per model family: what it predicts, what it needs, where it fails, what not to conclude. | |
 | [`reproducibility/`](reproducibility/) | What can be made again, at five levels of cost, and what cannot. The corpus manifest, the data licences, a scorer, and one command per paper. | `python reproducibility/reproduce.py --paper eeg` |
 | [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol and script. No result yet. | `python benchmarks/n3-duration/n3_duration.py --selftest` |
