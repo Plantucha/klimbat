@@ -127,7 +127,10 @@ clinic nights the waveform networks added; on recordings like these the heart li
 better stager. I expected a gain and wrote that down before the read. A look at the leads without labels
 found no defect of the signal and no cause. The read, what I expected and the look are in
 [`pre-statements/`](pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md)
-([note 1](pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-1.md)).
+([note 1](pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-1.md)). A second look, at the beat
+detector behind the feature member, found that it discards good beats on a part of the MrOS nights, so the
+MrOS figure of the feature member is a lower bound
+([note 2](pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-2.md)).
 
 **Heart formula: kappa 0.43.** The same two-pass form as the EEG formula, on the heart measurements.
 
