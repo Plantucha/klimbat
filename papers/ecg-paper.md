@@ -311,7 +311,7 @@ The comparisons inside this paper (between members, variants and the two ensembl
 
 ## 5 Discussion
 
-**What the figure means.** A stager fitted on 630 nights that anyone may download scores 0.54 with a breathing signal and 0.52 without, on a clinic population it never met. The figure is an estimate in the strict sense: one model, fixed before the evaluation, read once by a session that fitted nothing. It is lower than most published figures, and Table 6 and Table 4 together show how much of that gap is the test design and how much is the size of the fit.
+**What the figure means.** A stager fitted on 630 nights that anyone may download scores 0.54 with a breathing signal and 0.51 without, on a clinic population it never met. The figure is an estimate in the strict sense: one model, fixed before the evaluation, read once by a session that fitted nothing. It is lower than most published figures, and Table 6 and Table 4 together show how much of that gap is the test design and how much is the size of the fit.
 
 **The waveform.** On 686 nights, in the thirteen-corpus experiment, a small end-to-end network on the ECG does not beat hand-made beat features; it adds 0.013 as a second opinion in a mean. That is a clinic-set figure: on five restricted cohorts the mean with the waveform member reads 0.017 below the feature member alone (Section 4.2). I did not test whether a larger waveform network on more open nights would lead, and two frozen pretrained encoders did not.
 
