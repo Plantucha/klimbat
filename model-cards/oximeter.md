@@ -59,7 +59,7 @@ Measured on synthetic nights by [`tests/missing_signal.py`](../tests/missing_sig
 epochs inside a drop-out "wake", with a top probability of up to 0.80. It has no evidence there. Treat
 an epoch with no measured value as *not scored*. The formula's reference evaluators do that: `stages()` writes `-` for an epoch in which no
 column of the epoch itself holds a value ([`formulas/README.md`](../formulas/README.md)). The limit is zero
-measured values; I tested no higher one. The networks have no such marker; apply the same rule to their output. The raw-seconds
+measured values; I tested no higher one. The networks module has the same marker: `measured_table()` and `measured_series()` in [`networks/klimbat_nets.py`](../networks/klimbat_nets.py) give the epochs with a measured value, and `stages(p, measured)` writes `-` for the others. The raw-seconds
 network has no flag for a missing series at all: an absent series enters as zeros.
 
 ## Limits

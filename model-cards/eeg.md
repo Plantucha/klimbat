@@ -51,7 +51,7 @@ recording of an hour or two was not tested.
   gives a signal, not a gap, and the models stage it.
 - The formula's reference evaluators can mark an epoch in which no EEG column holds a value as not scored
   (`stages()`, the letter `-`; [`formulas/README.md`](../formulas/README.md)). An epoch with only some
-  columns missing is still staged. The networks have no such marker.
+  columns missing is still staged. The networks module has the same marker: `measured_table()` and `measured_series()` in [`networks/klimbat_nets.py`](../networks/klimbat_nets.py) give the epochs with a measured value, and `stages(p, measured)` writes `-` for the others.
 
 ## Limits
 

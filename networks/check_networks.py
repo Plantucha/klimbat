@@ -59,9 +59,30 @@ def one(path, m, cfg, rng):
     return bool(np.isfinite(p).all() and np.allclose(p.sum(1), 1, atol=1e-5)), sum(q.numel() for q in net.parameters())
 
 
+def marker():
+    """The "not scored" marker on made-up inputs: an epoch with no measured value of its own gets "-"."""
+    rng = np.random.default_rng(3); n = 40; gap = slice(10, 20)
+    names = ["a.x", "a.y", "a.x@±2ep", "a.x-ctx", "a.coverage@60s", "time_of_night"]
+    T = rng.normal(size=(n, len(names))).astype(np.float32); T[gap, :2] = np.nan     # the neighbour, context, coverage and time columns keep a value
+    T[25, 0] = np.nan                                                                 # one value of two missing: still measured
+    mt = N.measured_table(T, names)
+    S = rng.normal(size=(2, n * 30)); S[:, gap.start * 30:gap.stop * 30] = np.nan; S[0, 25 * 30:26 * 30] = np.nan
+    ms = N.measured_series(S); mw = N.measured_series(S[0], per_epoch=30)
+    p = rng.random((n, 4)); plain = N.stages(p); marked = N.stages(p, mt)
+    want = np.ones(n, bool); want[gap] = False; one = want.copy(); one[25] = False
+    ok = (bool((mt == want).all()) and bool((ms == want).all()) and bool((mw == one).all()) and "-" not in plain
+          and all((c == "-") == (not w) for c, w in zip(marked, want)) and all(c == d for c, d, w in zip(marked, plain, want) if w)
+          and N.stages(p, mt | ms) == marked and bool(N.measured_series(N.scale_plain(S[0].copy()))[25] == False))
+    try: N.stages(p, mt[:-1]); ok = False
+    except ValueError: pass
+    print("not-scored marker: 10 of 40 epochs without a measured value are marked, the others keep their stage  %s" % ("ok" if ok else "FAIL"))
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--weights", default=None); a = ap.parse_args()
     torch.manual_seed(0); bad = 0 if small_net() else 1
+    bad += 0 if marker() else 1
     if a.weights:
         whole = json.load(open(os.path.join(a.weights, "MANIFEST.json"))); man = whole["files"]; by = {}
         for c in whole.get("configs", []):   # the description file of each folder

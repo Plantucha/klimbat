@@ -56,8 +56,7 @@ As with every model here, the output still names a stage where nothing was measu
 with no measured value as not scored. The formula's reference evaluators do that: `stages()` writes `-` for
 an epoch in which no heart or breathing column of the epoch itself holds a value
 ([`formulas/README.md`](../formulas/README.md)). The coverage columns do not count, because 0 is a true value
-there. The limit is zero measured values; I tested no higher one. The networks have no such marker; apply the
-same rule to their output.
+there. The limit is zero measured values; I tested no higher one. The networks module has the same marker: `measured_table()` and `measured_series()` in [`networks/klimbat_nets.py`](../networks/klimbat_nets.py) give the epochs with a measured value, and `stages(p, measured)` writes `-` for the others. For the ECG lead of the waveform network the check reads the lead as recorded; a recorder that stores a number during a drop-out is not seen as one.
 
 ## Limits
 

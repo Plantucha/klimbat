@@ -262,6 +262,36 @@ def batch_of(k, line):
     return line["padded_epochs_per_batch"][(k + line["nights_ahead_in_the_first_batch"]) // 32]
 
 
-def stages(p):
-    """Posterior (epochs x 4) -> one letter per epoch: W wake, L light, D deep, R REM."""
-    return "".join("WLDR"[k] for k in np.asarray(p).argmax(1))
+def measured_table(table, names):
+    """Which epochs of a per-epoch input table hold a measured value of their own: one True or False per epoch.
+
+    names = the "inputs" list of the config.json beside the weight file. Columns that describe other epochs (names
+    with "@±" or "-ctx"), the position in the night and the coverage columns do not count: they hold a value in an
+    epoch where the sensor gave nothing. This is the rule of measured() in the formula evaluators."""
+    own = [j for j, n in enumerate(names) if "@±" not in n and "-ctx" not in n and n != "time_of_night" and "coverage" not in n]
+    return np.isfinite(np.asarray(table, np.float32)[:, own]).any(1)
+
+
+def measured_series(series, per_epoch=EPOCH_S):
+    """Which epochs of raw series hold a measured value: one True or False per epoch.
+
+    series: ns x samples, or one series; NaN = not measured; before or after the scaling. per_epoch = samples in
+    an epoch: 30 for the raw-seconds networks, 30 x the sampling rate for the ECG lead of the waveform network.
+    Give the lead as recorded, BEFORE prepare_wave, which turns NaN into 0. A recording that stores a number
+    during a drop-out (zeros, or the last value) is not seen as a drop-out here."""
+    f = np.isfinite(np.atleast_2d(np.asarray(series, np.float64))).any(0); n = int(per_epoch); ne = f.size // n
+    return f[:ne * n].reshape(ne, n).any(1)
+
+
+def stages(p, measured=None):
+    """Posterior (epochs x 4) -> one letter per epoch: W wake, L light, D deep, R REM.
+
+    measured (optional, one True or False per epoch): an epoch that is False gets "-", not scored. For a line of
+    several members give the epochs in which ANY member's input was measured (measured_table and measured_series,
+    joined with "or")."""
+    s = ["WLDR"[k] for k in np.asarray(p).argmax(1)]
+    if measured is not None:
+        m = np.asarray(measured, bool)
+        if len(m) != len(s): raise ValueError("measured has %d epochs, the posterior has %d" % (len(m), len(s)))
+        s = [c if ok else "-" for c, ok in zip(s, m)]
+    return "".join(s)

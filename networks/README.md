@@ -135,6 +135,20 @@ the fit people; `fall` networks saw all of them. For a new night, average all fi
 - The weight files hold weights only. The fit's own records (losses, scores on held-out people) are not in
   them.
 
+## Epochs with no measured value
+
+A network gives four numbers for every epoch, also where the sensor gave nothing. Three helpers mark such epochs:
+
+```python
+import klimbat_nets as N
+m = N.measured_table(table, config["inputs"])        # feature network: any own column of the epoch holds a value
+m = m | N.measured_series(series)                    # raw-seconds network: any second of the epoch holds a value
+letters = N.stages(p, m)                             # "-" where no member's input was measured
+```
+
+Columns that describe other epochs, the position in the night and the coverage columns do not count. The limit is
+zero measured values; I tested no higher one. `check_networks.py` tests the marker on made-up inputs.
+
 ## Licence
 
 Code: Apache-2.0. Weights: CC BY 4.0. **Not a medical device.** See [`DISCLAIMER.md`](../DISCLAIMER.md).
