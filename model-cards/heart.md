@@ -33,7 +33,9 @@ line without its waveform networks 0.56 (0.5584), strap line 0.49 (0.4930, 0.489
 heart line is 0.0166 below the line without the waveform networks (0.0149 to 0.0183 below), and below it on
 every cohort. In 23.5 % of the scored epochs the recordings gave no beat interval; on the other epochs the
 three figures are 0.57, 0.60 and 0.53. For recordings like these, use the heart line without its waveform
-networks. A look at the leads without labels found no defect of the signal and no cause. Result and note:
+networks. A look at the leads without labels found no defect of the signal and no cause. A second look found
+that the beat detector behind the feature tables discards good beats on a part of the MrOS nights, so the
+MrOS figure of the line without waveform networks is a lower bound (note 2, in the same folder). Result and note:
 [`pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md`](../pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md),
 [note 1](../pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-1.md).
 
