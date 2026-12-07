@@ -211,7 +211,7 @@ lesson of the project.**
 
 ### Known weak points
 
-- Deep sleep is the hardest stage for every model without EEG.
+- Deep sleep is the hardest stage for every model without EEG. Of the minutes of deep sleep of one night the heart, strap and formula lines know no more than one number for every night, the oximeter line knows less, and the body line a little more ([`benchmarks/n3-duration`](benchmarks/n3-duration/README.md)).
 - A frontal headband under-reports deep sleep.
 - Scores fall in older and sicker cohorts.
 

@@ -89,6 +89,8 @@ From the paper, Section 6.
 
 - **Not a diagnosis**, and not a reading of the heart: the models were not built to find arrhythmia or
   any other heart condition.
-- Not the amount of deep sleep of one night to the minute.
+- Not the amount of deep sleep of one night to the minute. On the 994 clinic nights the heart and strap lines
+  give the minutes of deep sleep of a night no better than one number for every night (mean error 28.9 and
+  29.7 minutes against 29.7; [`benchmarks/n3-duration`](../benchmarks/n3-duration/README.md)).
 - Not a stage for one single 30 seconds. The output is useful over a night.
 - A score on clinic recordings is not a score on a consumer chest strap at home.

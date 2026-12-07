@@ -84,7 +84,9 @@ From the paper, Section 6, and the tests here.
 
 - **Not a diagnosis**, of sleep apnoea or of anything else. The models read oxygen dips as a clue to the
   stage; they do not count breathing events.
-- Not the amount of deep sleep of one night to the minute. Deep sleep is the weakest stage, and no figure
-  here is a test of stage totals per night.
+- Not the amount of deep sleep of one night to the minute. Deep sleep is the weakest stage. On the 994 clinic
+  nights the oximeter line gives the minutes of deep sleep of a night worse than one number for every night
+  (mean error 31.9 minutes against 29.7), and it finds too much (bias +11 minutes;
+  [`benchmarks/n3-duration`](../benchmarks/n3-duration/README.md)).
 - Not a stage for one single 30 seconds. The output is useful over a night.
 - Kappa on these cohorts does not carry over to a population or a sensor that was not tested.

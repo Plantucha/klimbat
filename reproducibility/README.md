@@ -29,10 +29,12 @@ I would rather say this plainly than let a reader find it out.
 - **The scores on the 994 clinic nights.** That test set is open (PhysioNet/Computing in Cardiology
   Challenge 2018), and the weights are released, so a reader can repeat the evaluation in principle.
   The loader reads that set (corpus `challenge`, see [`loader/CORPORA.md`](../loader/CORPORA.md)) and builds
-  its oximeter and heart tables, which equal the tables the scoring read. The tables of the other lines, and
-  the step from tables to the scores of a line, are not in this version. The scorer is: [`evaluation/score.py`](evaluation/score.py).
-- **The scores on restricted cohorts.** They need the same data-use agreements. The papers print pooled
-  figures only, and no per-night value is published.
+  its seven tables: oximeter, heart, breathing and EEG. All 994 nights of each equal the tables the scoring read
+  ([`loader/expected/README.md`](../loader/expected/README.md)). The step from tables to the scores of a line is
+  not one script in this version: run the networks with `networks/klimbat_nets.py`, take the plain mean of the
+  posteriors of the members of a line, and score with [`evaluation/score.py`](evaluation/score.py).
+- **The scores on restricted cohorts.** They need the same data-use agreements. The papers print figures
+  of the pool and of each whole cohort, and no per-night value is published.
 - **The out-of-fold tables on the fit corpora** need level 5.
 - **Bit-equal fits.** A fit on a graphics card is not bit-reproducible between machines. A reader who runs
   level 5 should expect scores close to mine, not equal weights.

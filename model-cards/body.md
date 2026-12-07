@@ -60,5 +60,8 @@ From the paper, Section 6.
 ## Do not conclude
 
 - Not a diagnosis, and not a medical device.
+- Not the amount of deep sleep of one night to the minute. On the 994 clinic nights the body line is a little
+  better than one number for every night (mean error 27.6 minutes against 29.7), and the formula body line is
+  no better (29.7; [`benchmarks/n3-duration`](../benchmarks/n3-duration/README.md)).
 - The gain over one device is an average over a cohort. It does not say that the average is better on a
   given night.
