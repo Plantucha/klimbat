@@ -92,7 +92,8 @@ node loader/build-cache.mjs --cohort hmc --dir prepared/hmc --cache cache \
 cd cache/hmc && sha256sum -c /path/to/klimbat/loader/expected/table-h1-hmc.sha256
 ```
 
-For the EEG tables there is one more conversion, `loader/prep/eeg.py` (or `eeg_central.py`), whose output
+For the EEG tables there is one more conversion, `loader/prep/eeg.py` (or `eeg_central.py`; for the open clinic
+test set `eeg_challenge.py`), whose output
 folder is the `--eeg-dir` of `build-cache.mjs`.
 
 ## What I ran it with

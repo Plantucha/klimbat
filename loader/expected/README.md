@@ -116,13 +116,13 @@ Every different night is in the UCD corpus, whose fit tables are older than the 
 |---|---|
 | `table-<job>.sha256` | SHA-256 of every file this code wrote for that job: `<id>.<tag>.f32` and `<id>.<tag>.json`. `<job>` is the name in the table above |
 | `prepared-<corpus>.sha256` | SHA-256 of every prepared night file that `prep/*.py` wrote for that corpus |
-| `eeg-<corpus>.sha256` | SHA-256 of every EEG derivation file (`.f32`) that `prep/eeg.py` or `prep/eeg_central.py` wrote |
+| `eeg-<corpus>.sha256` | SHA-256 of every EEG derivation file (`.f32`) that `prep/eeg.py`, `prep/eeg_central.py` or `prep/eeg_challenge.py` wrote |
 
 Check a folder with `sha256sum -c <file>` from inside it.
 
 ## The open clinic test set
 
-Not counted in the table above. I built five tables of the 994 clinic nights with `--no-labels` (no stage
+Not counted in the table above. I built seven tables of the 994 clinic nights with `--no-labels` (no stage
 file opened) and compared each with the table the scoring session read.
 
 | table | job | nights written | equal to the scoring's table | different | columns compared |
@@ -132,7 +132,13 @@ file opened) and compared each with the table the scoring session read.
 | `rsp` breathing | `h2-challenge` | 994 | 994 | 0 | 96 |
 | `e70` heart, per second | `h3-challenge` | 994 | 994 | 0 | 91 |
 | `u54` oximeter, per second | `o2-challenge` | 994 | 994 | 0 | 61 |
+| `l72` EEG | `e1-challenge` | 994 | 994 | 0 | 36 |
+| `g72` EEG, per second | `e2-challenge` | 994 | 994 | 0 | 181 |
 
-The five lists `table-*-challenge.sha256` hold the tables only. A label file of this set is
+The two EEG tables are built from the EEG series that `prep/eeg_challenge.py` writes. I compared those series
+too with the series the scoring's tables were built from: 994 of 994 nights equal in every sample
+(5,515,476,000 samples; no night without a finite sample). Their checksums are in `eeg-challenge.sha256`.
+
+The seven lists `table-*-challenge.sha256` and `eeg-challenge.sha256` hold tables and signal series only. A label file of this set is
 in no list here. The labels were compared by the scoring session, which may load them: the labels this
 reader gives equal the labels the scoring read on 994 of 994 nights.
