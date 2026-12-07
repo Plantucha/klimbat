@@ -124,7 +124,7 @@ Let ke be the number of epochs the EEG network calls deep in a night, and kh the
 
 ### 3.7 Protocol and statistics
 
-As in my companion papers: every run has a pre-statement with rule, expectation and script hashes, recorded before the run. Each question has one evaluation. The fitting session never loads a label of a blind cohort. Blind here means that no fit loaded a label of the cohort. It does not mean that the cohort was scored once: the clinic set was scored for more than one result, and Appendix A lists every read. A separate scoring session, which fits nothing, scores. Agreement is Cohen's kappa [26] on the argmax, four classes, pooled over epochs; differences by paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval.
+As in my companion papers: every run has a pre-statement with rule, expectation and script hashes, recorded before the run. Each question has one evaluation. The fitting session never loads a label of a blind cohort. Blind here means that no fit loaded a label of the cohort. It does not mean that the cohort was scored once: the clinic set was scored for more than one result, and Appendix A lists every read. A separate scoring session, which fits nothing, scores. Agreement is Cohen's kappa [26] on the argmax, four classes, pooled over epochs; differences by paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval. Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker.
 
 ## 4 Results
 
@@ -284,7 +284,7 @@ A small head on a frozen open-licensed sleep encoder scores 0.787 on eight open 
 
 ### 4.7 Intervals of the headline figures (added 6 December 2026)
 
-Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class.
+Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class. No read of this section selected a model, a member or a setting: each reports a figure of models fixed before it.
 
 | Stager | Pooled kappa | Central 95 % | Kappa per night: lower quartile, median, upper quartile | Nights below 0.2 |
 |---|---|---|---|---|

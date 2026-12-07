@@ -141,7 +141,7 @@ The whole stager is a coefficient table and a page of arithmetic. A reference im
 
 ### 3.5 Statistics
 
-Agreement is Cohen's kappa [14] between the largest-posterior stage and the scored stage, on four classes (wake, light, deep, REM), pooled over all epochs of a cohort. A difference between two models on the same nights is given with a 95 % percentile interval from a paired bootstrap over subjects with 1,000 resamples; a person's nights are drawn together.
+Agreement is Cohen's kappa [14] between the largest-posterior stage and the scored stage, on four classes (wake, light, deep, REM), pooled over all epochs of a cohort. A difference between two models on the same nights is given with a 95 % percentile interval from a paired bootstrap over subjects with 1,000 resamples; a person's nights are drawn together. Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker.
 
 ## 4 Results
 
@@ -229,7 +229,7 @@ Table 4 is the earlier ensemble. When version 0.2.0 was written, the present ens
 | Cleveland Family Study | 730 | 0.6777 | 0.6756 | 0.6356 | 0.6125 | −0.0021 |
 | Osteoporotic Fractures in Men Study | 3,921 (2,898 subjects) | 0.4919 | 0.4555 | 0.3869 | 0.3628 | −0.0363 |
 
-In brackets the central 95 % over persons drawn again 2,000 times inside each study. **The waveform member did not carry to these cohorts.** On the clinic set it added to the feature member (Section 4.1); here the mean is below the feature member on the pool, with the whole interval below zero, and on every cohort. I had expected a gain and stated so before the read. The waveform member alone is 0.11 below the feature member on the pool. The strap ensemble, which has no breathing signal, is 0.049 below the heart ensemble.
+In brackets the central 95 % over persons drawn again 2,000 times inside each study. **The waveform member did not carry to these cohorts.** On the clinic set it added to the feature member (Section 4.1); here the mean is below the feature member on the pool, with the whole interval below zero, and on every cohort. So the direction does not rest on one cohort; I read no pooled figure with a cohort left out. I had expected a gain and stated so before the read. The waveform member alone is 0.11 below the feature member on the pool. The strap ensemble, which has no breathing signal, is 0.049 below the heart ensemble.
 
 Part of the level is a matter of missing beats and not of the models. In 23.5 % of the scored epochs the feature table holds no mean beat interval (47.5 % in the Osteoporotic Fractures in Men Study, 5.6 % in visit 1 of the Sleep Heart Health Study), and on 1,020 nights it holds none at all. On the epochs that have one, the feature member reads 0.5987, the heart ensemble 0.5731 and the strap ensemble 0.5288: each higher, and the order the same. A second look without labels, at the beat detector on 20 nights of each cohort, shows where the intervals of the Osteoporotic Fractures in Men Study go: the detector finds the beats and its quality figure then discards them, on 4 of the 20 nights in every epoch. The same samples given to the detector at 256 Hz in place of 512 Hz lose 1 night of 20; turning the lead over or smoothing it changes nothing; and the Cleveland Family Study, with nights at 512 Hz, loses none. This is a defect of the feature extraction on that cohort, so the figure of the feature member there is a lower bound for the method. I repaired nothing and scored nothing again (repository, note 2 to the pre-statement).
 
@@ -294,7 +294,7 @@ On a credentialed wrist-device set of 98 nights, where the heart period comes fr
 
 ### 4.7 Nights scored alone, and intervals (added 6 December 2026)
 
-Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class.
+Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class. No read of this section selected a model, a member or a setting: each reports a figure of models fixed before it.
 
 *Every night scored alone.* The feature networks scored each of the 994 clinic nights by itself, with the public network code and the released weight files, and each ensemble was formed again as released. No label was read to make these posteriors. The scoring session then read each ensemble once.
 

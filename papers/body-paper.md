@@ -88,7 +88,7 @@ For each epoch, the body ensemble's posterior is the arithmetic mean of the hear
 
 ### 3.4 Protocol and statistics
 
-Every alternative had a written rule (a minimum kappa difference with its interval clear of zero), an expectation and script hashes, committed before its run. Each question had one evaluation. The session that fitted the models loaded no label of a blind recording, and a separate scoring session, which fitted nothing, made each blind evaluation. Blind here means that no fit loaded a label of the cohort. It does not mean that the cohort was scored once: the clinic set was scored for more than one result, and Appendix A lists every read. Cohen's kappa [T2] on the argmax, four classes (wake, light, deep, REM), pooled over epochs; paired bootstrap over subjects, 1,000 resamples, 95 % percentile intervals. Fit-side figures are out of fold with folds grouped by subject, and are selection figures, not estimates.
+Every alternative had a written rule (a minimum kappa difference with its interval clear of zero), an expectation and script hashes, committed before its run. Each question had one evaluation. The session that fitted the models loaded no label of a blind recording, and a separate scoring session, which fitted nothing, made each blind evaluation. Blind here means that no fit loaded a label of the cohort. It does not mean that the cohort was scored once: the clinic set was scored for more than one result, and Appendix A lists every read. Cohen's kappa [T2] on the argmax, four classes (wake, light, deep, REM), pooled over epochs; paired bootstrap over subjects, 1,000 resamples, 95 % percentile intervals. Fit-side figures are out of fold with folds grouped by subject, and are selection figures, not estimates. Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker.
 
 ## 4 Results
 
@@ -176,7 +176,7 @@ More data: adding 285 recordings of one more open apnoea-clinic corpus to the fi
 
 ### 4.6 A strap with an oximeter, nights scored alone, and intervals (added 6 December 2026)
 
-Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class.
+Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class. No read of this section selected a model, a member or a setting: each reports a figure of models fixed before it.
 
 *A chest strap with an oximeter.* The pair is the plain mean of the strap ensemble (the heart ensemble without the breathing belt, companion ECG paper) and the oximetry ensemble, formed as the body ensemble is formed. Before the read I expected a kappa between 0.53 and 0.55, below the body ensemble and above both members. One read, in the batched scoring of this paper:
 
@@ -259,7 +259,7 @@ What this changes: the gain of 0.03 in Section 4.1 is a result for one clinic's 
 
 **Four classes.** Light sleep is N1 and N2 together. The body ensemble does not tell N1 from N2 and nothing here bears on that.
 
-**Selection on the clinic set.** The body ensemble is the product of several evaluations of the same 994 nights (ledger, Appendix A). Each evaluation had its rule written first and was made once, but the nights are the same, and an estimate chosen after several looks is somewhat optimistic. I give no correction for it; the ledger lets a reader count the looks.
+**Selection on the clinic set.** The body ensemble is the product of several evaluations of the same 994 nights (ledger, Appendix A). Each evaluation had its rule written first and was made once, but the nights are the same, and an estimate chosen after several looks is somewhat optimistic. I give no correction for it; the ledger lets a reader count the looks. The evaluations before the release chose among alternatives; the reads of Sections 4.6 and 4.7 came after it and chose nothing.
 
 ## 7 Reproducibility
 

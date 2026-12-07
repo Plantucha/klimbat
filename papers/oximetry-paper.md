@@ -138,7 +138,7 @@ This gives the formula the context that a per-epoch model lacks. A night's first
 
 ### 3.7 Statistics
 
-Agreement is Cohen's kappa [16] over all epochs of a cohort, four classes, at the largest posterior. Differences between two models on the same nights use a paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval; the smallest p this allows is 0.001. The stability of the public-cohort figure is shown by 2,000 random subsets of 134 subjects (run 68.4).
+Agreement is Cohen's kappa [16] over all epochs of a cohort, four classes, at the largest posterior. Differences between two models on the same nights use a paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval; the smallest p this allows is 0.001. The stability of the public-cohort figure is shown by 2,000 random subsets of 134 subjects (run 68.4). Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker.
 
 ## 4. Results
 
@@ -235,7 +235,7 @@ With five minutes of context the oximetry network makes 7 % of the REM calls it 
 
 ### 4.8 Nights scored alone, and intervals (added 6 December 2026)
 
-Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class.
+Each read below was stated in a text written first; the text was time-stamped and published before the scoring session ran the read (repository, folder `pre-statements/`, with the results as they fell). The interval is the central 95 % of the pooled kappa over nights drawn again 2,000 times. The per-night figures use the 993 nights that have more than one human class. No read of this section selected a model, a member or a setting: each reports a figure of models fixed before it.
 
 *Every night scored alone.* The five feature networks scored each of the 994 clinic nights by itself, with the public network code and the released weight files, and the ensemble was formed again as released. No label was read to make these posteriors. The scoring session then read the ensemble once.
 
@@ -277,7 +277,7 @@ The rows differ in three ways at once: the input (a waveform against two 1 Hz nu
 
 Four limits bear on how these figures should be read.
 
-First, the public cohort is not a clean test of the level of this ensemble. It was read seven times as the ensemble was built (run 71.5). Each evaluation had its rule written first, and the seed-confirmed difference of section 4.1 is protected by that rule; but the level, 0.510, is the figure of a cohort that guided development. The restricted cohorts were read later and fewer times, and they are the cleaner estimate. The public cohort also comes from one clinic, so it measures one sensor chain and one scoring practice.
+First, the public cohort is not a clean test of the level of this ensemble. It was read seven times as the ensemble was built (run 71.5). Those reads guided development; the reads of section 4.8 came after the release and selected nothing. Each evaluation had its rule written first, and the seed-confirmed difference of section 4.1 is protected by that rule; but the level, 0.510, is the figure of a cohort that guided development. The restricted cohorts were read later and fewer times, and they are the cleaner estimate. The public cohort also comes from one clinic, so it measures one sensor chain and one scoring practice.
 
 Second, the ensemble is not better than its parts everywhere. It is worse than its own feature-network member on one restricted cohort (section 4.2). On pulse rate taken at the wrist the raw-seconds network harms it, and the routing of wrist devices to the feature network rests on one set of 97 nights.
 
