@@ -18,14 +18,24 @@ ANPHY-Sleep, Surrey cEEGrid. Licences and records: [`ATTRIBUTION.md`](../ATTRIBU
 read: [`loader/CORPORA.md`](../loader/CORPORA.md).
 
 **Test.** 994 nights of 994 people from one clinical sleep laboratory (the labelled half of the
-PhysioNet/Computing in Cardiology Challenge 2018), in no fit. Restricted research cohorts were read for
-the earlier version of the line only; pooled figures. Paper, Sections 2 and 4.
+PhysioNet/Computing in Cardiology Challenge 2018), in no fit. Five restricted research cohorts (14,492
+nights, in no fit) were read after the release, on 7 December 2026; pooled figures. Paper, Sections 2 and 4.
 
 **Result.** On the 994 nights, each night scored alone, with the central 95 % over nights drawn again: heart
 line kappa 0.54 (0.5357, 0.5255 to 0.5462), strap line 0.51 (0.5140, 0.5039 to 0.5246), formula 0.43
 (0.4303, 0.4194 to 0.4413). The paper of version 0.2.0 gives 0.5375 and 0.5162 for the two lines, from a
 scoring in padded batches; scored alone they read 0.002 lower
 ([`pre-statements/`](../pre-statements/2026-12-06-nights-scored-alone.result.md)).
+
+**On five restricted research cohorts the waveform networks do not help.** Read on 7 December 2026, each
+night scored alone, 14,492 nights: heart line kappa 0.54 (0.5417, central 95 % 0.5388 to 0.5446), the heart
+line without its waveform networks 0.56 (0.5584), strap line 0.49 (0.4930, 0.4899 to 0.4959). Paired, the
+heart line is 0.0166 below the line without the waveform networks (0.0149 to 0.0183 below), and below it on
+every cohort. In 23.5 % of the scored epochs the recordings gave no beat interval; on the other epochs the
+three figures are 0.57, 0.60 and 0.53. For recordings like these, use the heart line without its waveform
+networks. A look at the leads without labels found no defect of the signal and no cause. Result and note:
+[`pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md`](../pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md),
+[note 1](../pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-1.md).
 
 ## Preprocessing that the models assume
 
@@ -66,7 +76,8 @@ From the paper, Section 6.
 - **The strap line is not a strap recording.** It is a clinic ECG read without the belt. No home-recorded
   chest-strap night with scored stages was available.
 - One clinic set carries the estimate: referred patients, one night each.
-- The restricted-cohort table of the paper belongs to the earlier version of the line.
+- **The gain of the waveform networks is a clinic-set gain.** On five restricted cohorts the line is 0.017
+  below itself without them (above).
 - The ECG lead differs between the corpora; no analysis per lead was made.
 - The waveform network is small and its settings were a first guess.
 - The formula's gain over its earlier version is small, and it is weaker on one apnoea corpus.
