@@ -4,8 +4,8 @@
 {
   "kinds": {
     "corpora":    {"rests_on": "the open fit corpora", "how": "`reproduce.py --data DIR`: converts each corpus and counts its nights; compare with `loader/expected/README.md`"},
-    "clinic":     {"rests_on": "the 994 open clinic nights (PhysioNet/CinC Challenge 2018) and the released weights", "how": "not from this version: the loader of that set is not released yet. The scorer is `evaluation/score.py`"},
-    "restricted": {"rests_on": "restricted research cohorts, under data-use agreements", "how": "not by a reader without the same agreements; pooled figures are printed in the paper"},
+    "clinic":     {"rests_on": "the 994 open clinic nights (PhysioNet/CinC Challenge 2018) and the released weights", "how": "in steps, with no single script yet: build the tables of that set with the loader (corpus `challenge` in `loader/CORPORA.md`; `loader/expected/README.md` compares them with the tables the papers used), run the released networks on them with `networks/klimbat_nets.py` (a line is the plain mean of the posteriors of its members), and score with `evaluation/score.py`"},
+    "restricted": {"rests_on": "restricted research cohorts, under data-use agreements", "how": "not by a reader without the same agreements; figures of the pool and of each whole cohort are printed in the paper"},
     "fit":        {"rests_on": "the open fit corpora, scored out of fold", "how": "run the fits again: input tables from `loader/`, commands in `fit/README.md`; needs a graphics card and days"},
     "labelfree":  {"rests_on": "network outputs on unseen nights, no label", "how": "not from this version: the script of this analysis is not released"},
     "mixed":      {"rests_on": "open clinic nights, a restricted cohort and open fit nights", "how": "see the kinds clinic, restricted and fit"},
