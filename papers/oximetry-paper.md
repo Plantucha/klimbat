@@ -138,7 +138,7 @@ This gives the formula the context that a per-epoch model lacks. A night's first
 
 ### 3.7 Statistics
 
-Agreement is Cohen's kappa [16] over all epochs of a cohort, four classes, at the largest posterior. Differences between two models on the same nights use a paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval; the smallest p this allows is 0.001. The stability of the public-cohort figure is shown by 2,000 random subsets of 134 subjects (run 68.4). Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker.
+Agreement is Cohen's kappa [16] over all epochs of a cohort, four classes, at the largest posterior. Differences between two models on the same nights use a paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval; the smallest p this allows is 0.001. The stability of the public-cohort figure is shown by 2,000 random subsets of 134 subjects (run 68.4). Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker. On the clinic set, at three limits fixed before the read (no column of the epoch itself measured, under a quarter, under half), the marker would remove up to 1.1 % of the epochs and change the kappa by 0.000 to −0.005; it would raise no figure.
 
 ## 4. Results
 

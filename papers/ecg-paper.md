@@ -141,7 +141,7 @@ The whole stager is a coefficient table and a page of arithmetic. A reference im
 
 ### 3.5 Statistics
 
-Agreement is Cohen's kappa [14] between the largest-posterior stage and the scored stage, on four classes (wake, light, deep, REM), pooled over all epochs of a cohort. A difference between two models on the same nights is given with a 95 % percentile interval from a paired bootstrap over subjects with 1,000 resamples; a person's nights are drawn together. Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker.
+Agreement is Cohen's kappa [14] between the largest-posterior stage and the scored stage, on four classes (wake, light, deep, REM), pooled over all epochs of a cohort. A difference between two models on the same nights is given with a 95 % percentile interval from a paired bootstrap over subjects with 1,000 resamples; a person's nights are drawn together. Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker. On the clinic set, at three limits fixed before the read (no column of the epoch itself measured, under a quarter, under half), the marker would remove up to 4 % of the epochs and change the kappa of the strap line by −0.009 to −0.011 and that of the heart line's feature networks by 0.000 to −0.008; it would raise no figure.
 
 ## 4 Results
 
