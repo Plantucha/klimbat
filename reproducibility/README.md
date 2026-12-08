@@ -30,9 +30,16 @@ I would rather say this plainly than let a reader find it out.
   Challenge 2018), and the weights are released, so a reader can repeat the evaluation in principle.
   The loader reads that set (corpus `challenge`, see [`loader/CORPORA.md`](../loader/CORPORA.md)) and builds
   its seven tables: oximeter, heart, breathing and EEG. All 994 nights of each equal the tables the scoring read
-  ([`loader/expected/README.md`](../loader/expected/README.md)). The step from tables to the scores of a line is
-  not one script in this version: run the networks with `networks/klimbat_nets.py`, take the plain mean of the
-  posteriors of the members of a line, and score with [`evaluation/score.py`](evaluation/score.py).
+  ([`loader/expected/README.md`](../loader/expected/README.md)). The step from tables to the posteriors
+  of a line is [`clinic_lines.py`](clinic_lines.py): it runs the released networks on the tables, each night
+  alone, takes the plain mean of the members of a line and writes one file a night;
+  [`evaluation/score.py`](evaluation/score.py) then scores a line. What was checked before release, without a
+  label: on all 994 nights the mean of the feature networks of each of the three sensors (oximeter, heart,
+  strap) equals the stored mean behind the figures of nights scored alone (largest difference 0 at six
+  decimals, 919,246 epochs), and the four lines are written for all 994 nights. What was not checked in this
+  form: the raw-seconds and waveform members against their stored posteriors, and the scores of the four lines
+  from this script end to end. The script does not make the wave files of the waveform member (`--waves`, one
+  lead after `klimbat_nets.prepare_wave`); without them it forms the oximeter and body lines only.
 - **The scores on restricted cohorts.** They need the same data-use agreements. The papers print figures
   of the pool and of each whole cohort, and no per-night value is published.
 - **The out-of-fold tables on the fit corpora** need level 5.
