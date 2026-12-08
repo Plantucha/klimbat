@@ -19,7 +19,7 @@
 [![Blind test](https://img.shields.io/badge/blind_test-994_unseen_clinic_nights-1f8a5b)](#how-to-read-the-numbers)
 [![Failures published](https://img.shields.io/badge/failed_ideas-published_too-8a5cf6)](#what-did-not-work)
 ![Papers](https://img.shields.io/badge/papers-4-555)
-![Made for](https://img.shields.io/badge/made_for-one_HTML_page-555)
+[![Checks](https://github.com/Plantucha/klimbat/actions/workflows/check.yml/badge.svg)](https://github.com/Plantucha/klimbat/actions/workflows/check.yml)
 [![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=anthropic&logoColor=white)](https://claude.com/claude-code)
 
 A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)
@@ -27,6 +27,32 @@ A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha
 **The papers as pages: [plantucha.github.io/klimbat](https://plantucha.github.io/klimbat/)**
 
 </div>
+
+## Quick start
+
+```bash
+git clone https://github.com/Plantucha/klimbat && cd klimbat
+python check_repo.py            # the repository checks itself: no recording and no weight file needed
+python examples/one_night.py    # one public night (29 MB): signal, then table, then one stage per 30 s
+```
+
+The example needs Python 3 with numpy, and Node.js 20 or later. No GPU and no account. The formulas and the
+smallest EEG network are in the repository. The other weights are six files on the
+[latest release](https://github.com/Plantucha/klimbat/releases/latest): four archives, `MANIFEST.json` and
+`SHA256SUMS`.
+
+**Before you rely on it:**
+
+- **There is no demo page here.** The repository holds models and reference code. The JavaScript evaluator
+  of the formulas is the one piece a page can use as it is.
+- **"Small" is true of a part.** The formulas, the 65-kilobyte EEG network and the strap line are small. The
+  most accurate lines average in raw-signal networks of 4.5 to 13.1 million parameters
+  ([Small is the point](#small-is-the-point)).
+- **A finished night only.** Every model needs the whole recording. There is no live variant.
+- **The test nights were scored more than once.** The headline figures are somewhat optimistic, and I give
+  no correction ([How to read the numbers](#how-to-read-the-numbers)).
+
+---
 
 Tepna reads sleep recordings from consumer devices: a ring oximeter, a chest strap, an EEG headband.
 It needed a **sleep-stage classifier** that runs inside a **single HTML page** and on small embedded
@@ -214,6 +240,10 @@ lesson of the project.**
 - Deep sleep is the hardest stage for every model without EEG. Of the minutes of deep sleep of one night the heart, strap and formula lines know no more than one number for every night, the oximeter line knows less, and the body line a little more ([`benchmarks/n3-duration`](benchmarks/n3-duration/README.md)).
 - A frontal headband under-reports deep sleep.
 - Scores fall in older and sicker cohorts.
+- Every model stages a finished night. None works on a live signal.
+- The repository holds no page that runs the models; it holds what such a page needs.
+- The clinic test set was scored more than once, and the smallest EEG network's second cohort is not blind for it.
+- The MrOS figures of the heart feature member are a lower bound, because the beat detector discards good beats there.
 
 Each paper has a limitations section and a full list of runs, failed runs included.
 
@@ -257,15 +287,19 @@ Every check runs on synthetic signals. No recording is needed and none is includ
 The large weight files are release files, not part of the repository: 101 files, about 1.5 gigabytes.
 They are attached to the [release page](https://github.com/Plantucha/klimbat/releases) as four archives, one for each kind of signal. Unpack the four into one folder beside `MANIFEST.json`.
 The code, the formulas and the same weight files are also archived with a DOI: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). Each DOI on this page names all versions of its record and opens the newest one.
-`MANIFEST.json` lists each with its checksum.
+`MANIFEST.json` lists each with its checksum, and `SHA256SUMS` holds the checksums of the four archives:
+`sha256sum -c SHA256SUMS` in the folder of the downloads checks them.
 
 The loader that reads each published corpus into the form the fit scripts expect is in [`loader/`](loader/).
 I ran it again on every night of every open corpus and compared each table with the one the fit had read;
 [`loader/expected/README.md`](loader/expected/README.md) gives the result for each table and every difference.
 
-One thing is not here, and a reader should know it. The heart code starts from a series of beats. The detector
-that found them is public but is not copied here; `features/heart/beats.excerpt.mjs` says which one, in which
-version, and how it was called.
+The beat detector is here as well. The heart code starts from a series of beats, and
+[`features/heart/tepna/`](features/heart/tepna/README.md) holds the four files of Tepna that find them, in the
+version the fits and the scoring ran, so the heart tables can be built from this repository alone.
+`features/heart/beats.excerpt.mjs` shows how the detector was called. One limit of it is known: its beat quality
+step discards good beats on a part of the MrOS nights. A repair is written down before its read in
+[`pre-statements/2026-12-08-beat-quality-step-repair.md`](pre-statements/2026-12-08-beat-quality-step-repair.md).
 
 ---
 
