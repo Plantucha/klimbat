@@ -67,7 +67,7 @@ def main():
     n_cff += 1
     if not v: print("citation file  no version line"); bad += 1
     elif tv and tuple(int(k) for k in v.groups()) < max(tv): print("citation file  version is older than the newest tag"); bad += 1
-    print("citation: %d facts of CITATION.cff agree with the papers and the tags" % n_cff)
+    print("citation: %d facts of CITATION.cff checked against the papers and the tags" % n_cff)
     rc = subprocess.call([sys.executable, os.path.join(ROOT, "papers", "build_html.py"), "--check"])
     bad += rc != 0
     print("all checks passed" if not bad else "%d check(s) FAILED" % bad)
