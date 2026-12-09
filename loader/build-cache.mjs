@@ -19,6 +19,7 @@
    options
      --harmonize            the oximeter line: pass blood oxygen through the 8 s average first
      --tepna DIR            read the beat detector from a checkout of the Tepna suite, not from the copy here
+     --beat-step repaired   blocks ecg-hrv and ecg-delta only: the repaired beat quality step (see BEAT_STEP)
      --eeg-dir DIR          folder of the EEG files that prep/eeg_*.py wrote; needed by the EEG blocks
      --eeg-deriv NAME       which EEG derivation to read (fm, ff, c, fm2); default fm
      --fit-rate             an ECG rate that is not a whole number is rounded, as the fits did (see beatRate())
@@ -224,6 +225,42 @@ const sigs = (spo2, pulse) => (pulse ? { spo2: { fs: 1, data: spo2 }, pulse: { f
 const TEPNA_COPY = fileURLToPath(new URL('../features/heart/tepna/', import.meta.url));
 let TEPNA = null;
 let ecgRealm = null;
+/* The beat quality step.
+   'released': the step of the fits and of every published table. It is the default.
+   'repaired': the step of pre-statements/2026-12-08-beat-quality-step-repair.md. It was read on 9 December 2026
+   under the released heart and strap feature networks, so it is offered for the blocks ecg-hrv and ecg-delta
+   only. The per-second series of the raw-seconds networks keep the released step.
+   The two steps differ in two places and in nothing else:
+     1. Position. The detector gives a quality and a peak for every beat it found, and a shorter list of the
+        beats it kept. The released step took the place of a beat in the shorter list and read the quality and
+        the peak at that place of the longer list. The repaired step reads them at the beat's own place.
+     2. The extreme-value term. The detector discards a beat when more than 3 samples of its window stand at
+        the largest or smallest value of the recording. The repaired step puts the limit in time:
+        max(3, 3 * rate / 256) samples. At 256 Hz and below the limit is the released one.
+   The detector file is not edited. For the second place its text is changed in memory, in one line. */
+let BEAT_STEP = 'released';
+const RAIL_RELEASED = 'const flatBad = maxFlat > 0.2 * fs || railHit > 3;';
+const RAIL_REPAIRED = 'const flatBad = maxFlat > 0.2 * fs || railHit > Math.max(3, (3 * fs) / 256);';
+export function setBeatStep(step) {
+  if (step !== 'released' && step !== 'repaired') throw new Error('the beat quality step is "released" or "repaired"');
+  BEAT_STEP = step;
+  ecgRealm = null;
+  ecgMemo = new WeakMap();
+}
+function repairedDetector(src) {
+  if (src.split(RAIL_RELEASED).length !== 2) throw new Error('the line of the extreme-value term is not in the detector exactly once');
+  return src.replace(RAIL_RELEASED, () => RAIL_REPAIRED);
+}
+/* the place of each kept beat among the found beats, by its time */
+function ownIndex(all, t) {
+  const idx = new Int32Array(t.length);
+  for (let j = 0, i = 0; j < t.length; j++) {
+    while (i < all.length && all[i] !== t[j]) i++;
+    if (i >= all.length) throw new Error('a kept beat is not among the found beats');
+    idx[j] = i++;
+  }
+  return idx;
+}
 function makeEcgRealm() {
   const root = TEPNA || TEPNA_COPY;
   const DexBuild = createRequire(import.meta.url)(TEPNA ? join(TEPNA, 'tools', 'build-core.js') : join(TEPNA_COPY, 'build-core.js'));
@@ -239,13 +276,15 @@ function makeEcgRealm() {
   for (const f of ['clock.js', 'kernel-constants.js', 'ecgdex-dsp.js']) {
     const p = join(root, f);
     if (!existsSync(p)) throw new Error(`the beat detector file is not there: ${p}`);
-    vm.runInContext(DexBuild.classicify(readFileSync(p, 'utf8')), ctx, { filename: f });
+    let src = readFileSync(p, 'utf8');
+    if (BEAT_STEP === 'repaired' && f === 'ecgdex-dsp.js') src = repairedDetector(src);
+    vm.runInContext(DexBuild.classicify(src), ctx, { filename: f });
   }
   if (!ctx.ECGDSP) throw new Error('the ECG engine did not load');
   return ctx;
 }
 /* the detector on a raw lead, once per array: the pulse stand-in and the beat series share the call */
-const ecgMemo = new WeakMap();
+let ecgMemo = new WeakMap();
 function ecgAnalyze(x, fs) {
   if (!x || x.length < fs * 60) return null;
   if (ecgMemo.has(x)) return ecgMemo.get(x);
@@ -278,9 +317,13 @@ export function ecgBeats(x, fs) {
   const m = t.length,
     ok = new Uint8Array(m),
     amp = new Float64Array(m);
+  const own = BEAT_STEP === 'repaired' ? ownIndex(out.timesSec, t) : null;
+  if (own && (out.sqi.length !== out.peaksIdx.length || out.timesSec.length !== out.peaksIdx.length || out.nnMs.length !== m || out.nnSpansGap.length !== m))
+    throw new Error('the beat arrays of the detector do not have the expected lengths');
   for (let j = 0; j < m; j++) {
-    ok[j] = out.sqi[j] >= ECG_SQI_MIN && !out.nnSpansGap[j] ? 1 : 0;
-    const p = out.peaksIdx[j];
+    const i = own ? own[j] : j; // released: the place among the kept beats, see BEAT_STEP
+    ok[j] = out.sqi[i] >= ECG_SQI_MIN && !out.nnSpansGap[j] ? 1 : 0;
+    const p = out.peaksIdx[i];
     amp[j] = out.bp && p >= 0 && p < out.bp.length ? out.bp[p] : NaN;
   }
   return { t: Float64Array.from(t), nn: Float64Array.from(out.nnMs), ok, amp };
@@ -717,6 +760,11 @@ function main() {
   const blocks = a.blocks.split(',');
   for (const b of blocks) if (!BLOCKS[b]) throw new Error(`block "${b}" is not here (have: ${Object.keys(BLOCKS).join(', ')})`);
   if (typeof a.tepna === 'string') TEPNA = resolve(a.tepna);
+  if (a['beat-step'] !== undefined) {
+    if (a['beat-step'] === 'repaired' && blocks.some((b) => b !== 'ecg-hrv' && b !== 'ecg-delta'))
+      throw new Error('--beat-step repaired is for the blocks ecg-hrv and ecg-delta only: no other block was read with it');
+    setBeatStep(a['beat-step']);
+  }
   if (a['fit-rate']) FIT_RATE = true;
   if (a['no-labels']) NO_LABELS = true;
   mkdirSync(join(a.cache, a.cohort), { recursive: true });

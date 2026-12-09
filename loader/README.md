@@ -77,6 +77,12 @@ makes it read the same files from a checkout of Tepna instead.
 [`features/heart/beats.excerpt.mjs`](../features/heart/beats.excerpt.mjs) gives the commit of each file
 the fits used.
 
+`--beat-step repaired` builds the two heart feature blocks (tag `ecg2r`) with the repaired beat quality step.
+The released step is the default, and every list in `expected/` is of the released step. The comment at
+`BEAT_STEP` in `build-cache.mjs` says what differs. The option is refused for every other block.
+[`features/heart/beat-step-probe.mjs`](../features/heart/beat-step-probe.mjs) shows the effect of the step on
+one lead of an EDF recording, without labels.
+
 `--fit-rate` repeats one flaw of the fits; see "COVISleep" in `CORPORA.md`.
 
 ## From nothing to a table: an example
