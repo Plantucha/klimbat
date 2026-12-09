@@ -31,7 +31,8 @@ scoring in padded batches; scored alone they read 0.002 lower
 night scored alone, 14,492 nights: heart line kappa 0.54 (0.5417, central 95 % 0.5388 to 0.5446), the heart
 line without its waveform networks 0.56 (0.5584), strap line 0.49 (0.4930, 0.4899 to 0.4959). Paired, the
 heart line is 0.0166 below the line without the waveform networks (0.0149 to 0.0183 below), and below it on
-every cohort. In 23.5 % of the scored epochs the recordings gave no beat interval; on the other epochs the
+every cohort. On the four cohorts other than MrOS (10,571 nights, read once on 8 December 2026) it is 0.0072
+below (0.0054 to 0.0092 below). In 23.5 % of the scored epochs the recordings gave no beat interval; on the other epochs the
 three figures are 0.57, 0.60 and 0.53. For recordings like these, use the heart line without its waveform
 networks. A look at the leads without labels found no defect of the signal and no cause. A second look found
 that the beat detector behind the feature tables discards good beats on a part of the MrOS nights, so the

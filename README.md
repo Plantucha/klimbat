@@ -156,7 +156,9 @@ waveform, as a chest strap records them.
 **The waveform networks did not carry to five restricted research cohorts.** On 14,492 nights that no
 model was fitted on, the heart line scores kappa 0.54 (0.5417, central 95 % 0.5388 to 0.5446). Without its
 waveform networks it scores 0.56 (0.5584). Paired, the heart line is 0.0166 lower (0.0149 to 0.0183
-lower), and it is lower on every cohort. The strap line scores 0.49 (0.4930, 0.4899 to 0.4959). On the
+lower), and it is lower on every cohort. Without the nights of the
+MrOS cohort (the other four cohorts, 10,571 nights) it is 0.0072 lower (0.0054 to 0.0092
+lower). The strap line scores 0.49 (0.4930, 0.4899 to 0.4959). On the
 clinic nights the waveform networks added; on recordings like these the heart line without them is the
 better stager. I expected a gain and wrote that down before the read. A look at the leads without labels
 found no defect of the signal and no cause. The read, what I expected and the look are in
