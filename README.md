@@ -45,6 +45,10 @@ smallest EEG network are in the repository. The other weights are six files on t
 
 - **There is no demo page here.** The repository holds models and reference code. The JavaScript evaluator
   of the formulas is the one piece a page can use as it is.
+  To try a stager on your own recording in a browser, see the apps of [Tepna](https://tepna.net). Its
+  oximeter app carries the oximeter formula of this repository (the same 2,300 numbers), its EEG app
+  carries the EEG formula under the same id, and its heart app carries an earlier fit of the heart formula.
+  The apps are separate code: the figures of this repository are for the files in this repository.
 - **"Small" is true of a part.** The formulas, the 65-kilobyte EEG network and the strap line are small. The
   most accurate lines average in raw-signal networks of 4.5 to 13.1 million parameters
   ([Small is the point](#small-is-the-point)).
