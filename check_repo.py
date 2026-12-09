@@ -52,6 +52,22 @@ def main():
         for k, line in enumerate(open(os.path.join(ROOT, f), encoding="utf-8", errors="replace"), 1):
             if private.search(line): print("private path  %s:%d" % (f, k)); bad += 1
     print("paths: %d text files hold no path of a private machine" % n_text)
+    cff = open(os.path.join(ROOT, "CITATION.cff"), encoding="utf-8").read(); n_cff = 0
+    for name in ("eeg", "ecg", "oximetry", "body"):
+        x = open(os.path.join(ROOT, "papers", name + "-paper.md"), encoding="utf-8").read()
+        title = x.split("\n", 1)[0].lstrip("# ").strip()
+        d = re.search(r"DOI of this paper, all versions: \[(10\.5281/zenodo\.\d+)\]", x)
+        for what, ok in (("title", 'title: "%s"' % title in cff), ("DOI", bool(d) and "doi: %s\n" % d.group(1) in cff)):
+            n_cff += 1
+            if not ok: print("citation file  the %s of the %s paper is not in CITATION.cff" % (what, name)); bad += 1
+    v = re.search(r"^version: (\d+)\.(\d+)\.(\d+)$", cff, re.M)
+    try: tags = subprocess.check_output(["git", "-C", ROOT, "tag", "--list", "v*"], stderr=subprocess.DEVNULL).decode().split()
+    except Exception: tags = []
+    tv = [tuple(int(k) for k in g.groups()) for g in (re.match(r"^v(\d+)\.(\d+)\.(\d+)$", x) for x in tags) if g]
+    n_cff += 1
+    if not v: print("citation file  no version line"); bad += 1
+    elif tv and tuple(int(k) for k in v.groups()) < max(tv): print("citation file  version is older than the newest tag"); bad += 1
+    print("citation: %d facts of CITATION.cff agree with the papers and the tags" % n_cff)
     rc = subprocess.call([sys.executable, os.path.join(ROOT, "papers", "build_html.py"), "--check"])
     bad += rc != 0
     print("all checks passed" if not bad else "%d check(s) FAILED" % bad)

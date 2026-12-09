@@ -4,7 +4,7 @@ title: "Klimbat: small sleep stagers from open data"
 abstract: >-
   Klimbat reads one night of EEG, heart or oximeter signal and names the sleep
   stage of every 30 seconds. Every released model was fitted on openly
-  licensed recordings only and scored on 994 clinic nights that no model had seen. The
+  licensed in-bed recordings only and scored on 994 clinic nights that no model had seen. The
   repository holds the formulas, the feature and network code, the fit scripts,
   the corpus loader, the run record and four papers; the network weights are attached to the
   release. Code under Apache-2.0; weights, coefficient tables, papers and
@@ -44,3 +44,44 @@ keywords:
   - pulse oximetry
   - open data
   - small models
+references:
+  - type: report
+    title: "Klimbat EEG: sleep staging from one EEG channel, fitted on open data only: a small network, a stager that is a coefficient table, and what an unseen clinic calls deep sleep"
+    authors:
+      - family-names: Planicka
+        given-names: Michal
+        orcid: "https://orcid.org/0009-0008-3501-3596"
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.24862550
+    year: 2026
+  - type: report
+    title: "Klimbat Heart: sleep staging from one ECG lead, fitted on open data only: a network, a chest-strap version and a closed-form stager"
+    authors:
+      - family-names: Planicka
+        given-names: Michal
+        orcid: "https://orcid.org/0009-0008-3501-3596"
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.24862579
+    year: 2026
+  - type: report
+    title: "Klimbat Oximeter: sleep staging from a finger oximeter with models fitted on openly licensed data only"
+    authors:
+      - family-names: Planicka
+        given-names: Michal
+        orcid: "https://orcid.org/0009-0008-3501-3596"
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.24862589
+    year: 2026
+  - type: report
+    title: "Klimbat Body: two body signals, no fitted fusion. Sleep staging from a heart signal and a pulse oximeter, on open data, with the failures reported"
+    authors:
+      - family-names: Planicka
+        given-names: Michal
+        orcid: "https://orcid.org/0009-0008-3501-3596"
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.24862625
+    year: 2026
