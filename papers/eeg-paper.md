@@ -325,6 +325,17 @@ Paired by recording, the closed-form stager minus YASA on the same channel: +0.0
 
 **Outside it they fail, and the cause is the fit data.** Of the 285,286 epochs that the expert scored as wake over the whole record, the closed-form stager called 87,588 light (31 %) and the small network 62,682 (22 %); YASA called 18,400 light (6 %). Every fit night of this paper was recorded in bed, so the models have met wake only as short stretches inside a night, and long daytime wake is outside what they were fitted on. A recording that holds the day must be cut to the time in bed before these models read it.
 
+**Deep sleep: a diagnostic made after the table.** The figures of this paragraph were not in the rule written first. I computed them with the table in view, so they describe and do not test. Expert deep sleep is scarce in this corpus: a median of 39 minutes a night, 13,039 epochs in all. Sleep period:
+
+| Arm | Deep recall | Deep precision | Deep F1 | Deep minutes a night, stager minus expert: mean | mean absolute |
+|---|---|---|---|---|---|
+| A, closed-form stager | 0.459 | 0.686 | 0.550 | -14.1 | 28.3 |
+| B, small network | 0.827 | 0.577 | **0.680** | +18.4 | **26.9** |
+| C, YASA, EEG alone | 0.922 | 0.494 | 0.643 | +37.0 | 38.6 |
+| D, YASA, EEG with eye and muscle channels | 0.845 | 0.545 | 0.663 | +23.4 | 27.7 |
+
+Three things follow. First, the loss of the closed form is in its decision for deep sleep and not in its inputs: the small network reads the same 35 inputs and finds 83 % of the expert-deep epochs, where the closed-form stager finds 46 % and calls 7,028 of the others light. Second, kappa hides the amount of deep sleep. The closed-form stager and YASA on one channel are 0.014 apart in kappa and 51 minutes a night apart in the deep sleep they report, in opposite directions. It is the pattern of Section 4.4 on a corpus of another kind, and a reason to print the deep minutes beside every kappa. Third, on deep sleep the one-channel network of 65 kilobytes is level with the three-channel arm.
+
 **What this section does not show.** The network ensemble was not run here: the arm is the small network. That no training set of YASA holds this corpus rests on its paper [34], and I did not check it in its code. The first table of this comparison was wrong and is not printed: the label file was looked up by a name prefix that both nights of a person share, so 75 of the 153 recordings were scored against the other night of the same person. It showed as a pattern that no stager explains: all four arms failed on the same recordings. The pairing was corrected and the stored outputs were scored again with nothing else changed; I then computed every figure of the table a second time from the corpus labels with a separate pairing, and they agree.
 
 ## 5 Discussion
