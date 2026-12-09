@@ -12,6 +12,8 @@ An EEG headband records brain waves at home. I asked three things about reading 
 
 On 994 unseen clinic nights the networks agree with human scorers at kappa 0.71, and a table of 6,716 numbers reaches 0.68. A network of only 4,652 parameters does a little better than the table. On a new clinic every model still ranks the stages well. What goes wrong is the amount of deep sleep, because clinics differ widely in how much deep sleep they score (4 % to 24 % of the night). I tried to take that amount from a heart signal. It helped on one small test set, and on a second only when its two corpora were pooled. It did nothing on a large one, so I do not recommend it.
 
+A later test (added 9 December 2026) used 153 open recordings that each hold a day and a night. Inside the sleep period the table of numbers matches a widely used open stager on the same channel (kappa 0.63 against 0.62), and the small network is ahead of it (0.67). Over the whole day and night both are clearly behind it (0.52 and 0.57 against 0.67): the models were fitted on recordings made in bed, and they read long daytime wake as light sleep.
+
 ## Terms used in this paper
 
 - **Ensemble.** A finished stager: one model, or the average of a few models, that gives a stage for every 30 s of a night.
@@ -71,6 +73,8 @@ Recordings times views gives 1,147. One recording of the second iSLEEPS release 
 Table 1 names each corpus as its makers do. The text below uses short descriptive names for them (the sleep-clinic database, the cyclic-alternating-pattern database, the apnoea database, the headband corpus, the high-density set, the around-the-ear set, the clinical set in two parts). The 14 views of Table 1 are the 14 fit names stored with the small network. Sources: the sleep-clinic staging database [13]; the cyclic-alternating-pattern database [14] and the apnoea database [15], both through the public archive [16]; the stroke-clinic set in its two parts [17]; the around-the-ear set, whose description file asks for the citation [18], with its data record [19]; the laboratory-and-headband set by its data record [20]; the high-density set by its project record [21]. The description file of the laboratory-and-headband set names no required citation. It states that three scorers annotated each laboratory recording independently under the AASM rules and that the label is the stage given by at least two of them, a fourth scorer deciding where all three differ.
 
 **Test cohorts, never fitted.** (1) The data of "You Snooze, You Win", the PhysioNet/Computing in Cardiology Challenge 2018 [22]: its 994 training recordings with public labels, 994 referred patients with one night each, called the clinic challenge set below; the estimate of this paper. (2) A second public clinic cohort, used as a guard set. A defect in my loader gave this cohort a wrong epoch count; the extraction found it before any EEG fit and with no label read, and it was repaired by a pre-stated procedure. Each ensemble was then read once on the repaired nights (124 nights, no label or length mismatch) (run 74.3b). (3) For the deep-sleep question: an open mobile-sleep-laboratory corpus (60 nights, 15 adults) and two further open corpora whose EEG no model had met (Section 4.5).
+
+**A second test set, added 9 December 2026.** The sleep-cassette recordings of Sleep-EDF Expanded [32, 33]: 153 recordings of healthy adults aged 25 to 101, two recordings of about 20 hours for most of them, made at home over a day and a night and scored by the 1968 manual; Open Data Commons Attribution Licence v1.0. No model of this paper was fitted on it, and none had read it before Section 4.8.
 
 **Labels.** Five-stage scoring merged to four classes: wake, light (N1 and N2), deep (N3), REM. Corpora scored under the older manual are mapped the same way.
 
@@ -296,6 +300,33 @@ Both network figures are for nights scored alone, as in the rest of this paper. 
 
 Recall by class, with the same interval. Network ensemble: wake 0.855 (0.838 to 0.869), light 0.856 (0.850 to 0.861), deep 0.610 (0.591 to 0.629), REM 0.854 (0.843 to 0.864). Small network: wake 0.889 (0.873 to 0.902), light 0.756 (0.748 to 0.764), deep 0.871 (0.859 to 0.882), REM 0.864 (0.853 to 0.874).
 
+### 4.8 Against an open stager on day-and-night recordings (added 9 December 2026)
+
+Every figure above is for a recording made in bed. This section asks two things on recordings that hold the day as well: how the released models compare with a widely used open stager on data that neither was fitted on, and what the models do with wake outside the night.
+
+**Data.** The 153 sleep-cassette recordings of Sleep-EDF Expanded [32, 33], one frontal derivation (Fpz-Cz). Stages 1 and 2 count as light and stages 3 and 4 as deep; epochs scored as movement or left unscored are dropped. All 153 recordings were used.
+
+**Arms.** (A) the released closed-form stager; (B) the released small network of 4,652 parameters; (C) YASA [34], a gradient-boosted stager, with the EEG channel alone; (D) YASA with the EEG, the eye and the chin-muscle channel. Each arm ran one time and nothing was tuned.
+
+**Scopes.** The whole record (414,813 epochs), and the sleep period, from the first to the last epoch that the expert scored as sleep (177,410 epochs). The usual convention for this corpus keeps 30 minutes of wake on each side of the night; it lies between the two scopes.
+
+**Protocol.** The rule and my expectation were written before any score: over the whole record the closed-form stager would be far below YASA, and inside the sleep period it would be within 0.05 of it. A second session ran the arms; the labels of this corpus are open, so the scoring session of the other sections was not needed. Kappa is pooled over all epochs; the median is over the 153 recordings. No interval was computed.
+
+| Arm | Whole record: pooled kappa | median | Sleep period: pooled kappa | median |
+|---|---|---|---|---|
+| A, closed-form stager | 0.5193 | 0.5756 | 0.6315 | 0.6139 |
+| B, small network | 0.5747 | 0.6332 | **0.6651** | 0.6836 |
+| C, YASA, EEG alone | 0.6733 | 0.7016 | 0.6175 | 0.5859 |
+| D, YASA, EEG with eye and muscle channels | **0.6764** | 0.6961 | 0.6407 | 0.6244 |
+
+Paired by recording, the closed-form stager minus YASA on the same channel: +0.028 in the sleep period (median; higher on 86 of 153 recordings) and -0.121 over the whole record (higher on 39). The small network minus YASA on the same channel, in the sleep period: +0.067 (higher on 112 of 153).
+
+**Inside the sleep period the released models hold their level.** A table of 6,716 numbers matches a stager with thousands of trees on the same channel, and the small network is the best of the four arms, also against YASA with three channels. Both expectations held.
+
+**Outside it they fail, and the cause is the fit data.** Of the 285,286 epochs that the expert scored as wake over the whole record, the closed-form stager called 87,588 light (31 %) and the small network 62,682 (22 %); YASA called 18,400 light (6 %). Every fit night of this paper was recorded in bed, so the models have met wake only as short stretches inside a night, and long daytime wake is outside what they were fitted on. A recording that holds the day must be cut to the time in bed before these models read it.
+
+**What this section does not show.** The network ensemble was not run here: the arm is the small network. That no training set of YASA holds this corpus rests on its paper [34], and I did not check it in its code. The first table of this comparison was wrong and is not printed: the label file was looked up by a name prefix that both nights of a person share, so 75 of the 153 recordings were scored against the other night of the same person. It showed as a pattern that no stager explains: all four arms failed on the same recordings. The pairing was corrected and the stored outputs were scored again with nothing else changed; I then computed every figure of the table a second time from the corpus labels with a separate pairing, and they agree.
+
 ## 5 Discussion
 
 1. **The level.** Open data and one channel give 0.71 on a clinic never seen, and a table of 6,716 numbers keeps 0.68. These are estimates read once.
@@ -328,7 +359,8 @@ Recall by class, with the same interval. Network ensemble: wake 0.855 (0.838 to 
 - An epoch with half of its inputs missing still receives a stage, and the second pass spreads it over up to 160 neighbours on each side; the blind evaluation charges this to the formula.
 - The deep-sleep rule passed two small pre-stated tests (60 and 97 nights) and failed the one large test (730 nights); it is not adopted. Small open test sets can pass a rule that a large cohort does not confirm, and the same caution applies to every figure here that rests on fewer than a hundred nights.
 - Four classes only. A frontal pair loses deep sleep against the main derivation of the same recordings. Counted without labels on the fit corpora that carry both views, the feature network's median predicted deep share of sleep is 10.0 % on the frontal pair against 15.1 % on the main view of the high-density set, 4.4 % against 9.5 % on the laboratory view of the headband corpus, and 0.0 % against 4.1 % on its headband view. On the headband's frontal pair 62 % of nights are at 1 % or under, against 35 % on its main view (the two formulas are within about 2 points of the network on every view). These are predicted shares, not true ones; deep recall per view on the open labels has not been read. Every headband figure in this paper therefore names its derivation, and a frontal-pair hypnogram from these stagers should not be read for its amount of deep sleep.
-- No open corpus remains whose EEG no model of mine has met.
+- **In-bed recordings only.** Every fit night and every test night of Sections 4.1 to 4.7 was recorded in bed. On recordings that hold the day as well, the closed-form stager called 31 % of the expert-wake epochs light and the small network 22 % (Section 4.8). No step that finds the time in bed is released here.
+- Apart from the cassette recordings of Section 4.8, which are now read, no open corpus remains whose EEG no model of mine has met.
 
 ## 7 Reproducibility
 
@@ -384,6 +416,9 @@ Funding statements, as each cohort asks: The Cleveland Family Study (CFS) was su
 29. Miller DJ, Sargent C, Roach GD. A validation of six wearable devices for estimating sleep, heart rate and heart rate variability in healthy adults. Sensors (Basel) 2022;22(16):6317. doi:10.3390/s22166317
 30. Shuai Z, Xu Z, Yang D, Wang W, Yang Y. OSF: on pre-training and scaling of sleep foundation models. International Conference on Machine Learning (ICML), 2026. arXiv:2603.00190 (weights and code under the MIT licence)
 31. Vaquerizo-Villar F, et al. An explainable deep learning approach for sleep staging in sleep apnea patients across all age subgroups from pulse oximetry signals. Eng Appl Artif Intell. 2025;162:112562. doi:10.1016/j.engappai.2025.112562
+32. Kemp B, Zwinderman AH, Tuk B, Kamphuisen HAC, Oberye JJL. Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG. IEEE Trans Biomed Eng 2000;47(9):1185-1194. doi:10.1109/10.867928
+33. Kemp B. Sleep-EDF Database Expanded, version 1.0.0. PhysioNet, 2013. doi:10.13026/C2X676 (Open Data Commons Attribution Licence v1.0)
+34. Vallat R, Walker MP. An open-source, high-performance tool for automated sleep staging. eLife 2021;10:e70092. doi:10.7554/eLife.70092
 
 ## Appendix A. Run ledger, including the failed variants
 

@@ -53,6 +53,10 @@ smallest EEG network are in the repository. The other weights are six files on t
   most accurate lines average in raw-signal networks of 4.5 to 13.1 million parameters
   ([Small is the point](#small-is-the-point)).
 - **A finished night only.** Every model needs the whole recording. There is no live variant.
+- **In-bed recordings only.** Every model was fitted and tested on recordings made in bed. They do not
+  handle wake outside the sleep period: on 153 open recordings that hold a day and a night, the EEG formula
+  called 31 % of the wake epochs light sleep ([EEG paper](papers/eeg-paper.md), Section 4.8). Cut a longer
+  recording to the time in bed first.
 - **The test nights were scored more than once.** The headline figures are somewhat optimistic, and I give
   no correction ([How to read the numbers](#how-to-read-the-numbers)).
 

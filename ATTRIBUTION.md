@@ -20,6 +20,8 @@ The network weights and formula coefficients in this repository were fitted on t
 
 Test data, in no fit: "You Snooze, You Win", the PhysioNet/Computing in Cardiology Challenge 2018 (ODC-By 1.0, doi:10.13026/1q9b-ge17).
 
+Test data, in no fit, for Section 4.8 of the EEG paper: the sleep-cassette recordings of Sleep-EDF Expanded (ODC-By 1.0, doi:10.13026/C2X676).
+
 ## Evaluated on, never fitted
 
 The published figures also rest on test data that no model was fitted on. The funding statements that the archive asks for are printed verbatim in the acknowledgements of each paper.
