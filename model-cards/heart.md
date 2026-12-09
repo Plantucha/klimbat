@@ -36,7 +36,10 @@ below (0.0054 to 0.0092 below). In 23.5 % of the scored epochs the recordings ga
 three figures are 0.57, 0.60 and 0.53. For recordings like these, use the heart line without its waveform
 networks. A look at the leads without labels found no defect of the signal and no cause. A second look found
 that the beat detector behind the feature tables discards good beats on a part of the MrOS nights, so the
-MrOS figure of the line without waveform networks is a lower bound (note 2, in the same folder). Result and note:
+MrOS figure of the line without waveform networks is a lower bound (note 2, in the same folder). A repaired beat
+quality step, read on 9 December 2026 with the released weights, raises that figure from 0.4919 to 0.5058 and
+lowers no figure of any cohort by more than 0.0002. It is a loader option, `--beat-step repaired`
+([result](../pre-statements/2026-12-08-beat-quality-step-repair.result.md)). Result and note of 7 December:
 [`pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md`](../pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md),
 [note 1](../pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-1.md).
 
