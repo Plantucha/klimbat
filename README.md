@@ -308,8 +308,11 @@ The beat detector is here as well. The heart code starts from a series of beats,
 [`features/heart/tepna/`](features/heart/tepna/README.md) holds the four files of Tepna that find them, in the
 version the fits and the scoring ran, so the heart tables can be built from this repository alone.
 `features/heart/beats.excerpt.mjs` shows how the detector was called. One limit of it is known: its beat quality
-step discards good beats on a part of the MrOS nights. A repair is written down before its read in
-[`pre-statements/2026-12-08-beat-quality-step-repair.md`](pre-statements/2026-12-08-beat-quality-step-repair.md).
+step discards good beats on a part of the MrOS nights. A repaired step was written down before its read
+([`pre-statements/2026-12-08-beat-quality-step-repair.md`](pre-statements/2026-12-08-beat-quality-step-repair.md))
+and read on 9 December 2026 under the released feature networks. No set fell by more than 0.003, so it is in
+the loader as an option, `--beat-step repaired`, for the heart feature tables
+([result](pre-statements/2026-12-08-beat-quality-step-repair.result.md)). The released step stays the default.
 
 ---
 
