@@ -39,9 +39,12 @@ python pre-statements/stamp.py verify
 
 This needs Python 3 and the `openssl` program, and no network. For each text it checks that the two service
 stamps are signed by the services and belong to the text as it is in the repository, and prints their
-times. For the Bitcoin proof it checks that the proof file is a proof of this text and says whether it
-reaches a block. The block itself is checked with the OpenTimestamps client, which asks a Bitcoin node or a
-block explorer:
+times. It reads the organization in the certificate that signed each stamp: a text passes only with verified
+stamps of two different organizations, each under the file name pinned to it, so two stamps of one company
+do not pass. For the Bitcoin proof it parses the whole proof file, runs every operation of the proof from
+the SHA-256 of the text, refuses a byte after the end of the proof, and says whether the proof names a
+block. The block itself is checked with the OpenTimestamps client, which asks a Bitcoin node or a block
+explorer:
 
 ```bash
 pip install opentimestamps-client
