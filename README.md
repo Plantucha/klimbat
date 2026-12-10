@@ -165,7 +165,8 @@ found no defect of the signal and no cause. The read, what I expected and the lo
 [`pre-statements/`](pre-statements/2026-12-07-restricted-cohorts-heart-strap.result.md)
 ([note 1](pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-1.md)). A second look, at the beat
 detector behind the feature member, found that it discards good beats on a part of the MrOS nights, so the
-MrOS figure of the feature member is a lower bound
+MrOS figure of the feature member is a lower bound: 0.4919, and 0.5058 with the repaired step that is
+described under the feature code below
 ([note 2](pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-2.md)).
 
 **Heart formula: kappa 0.43.** The same two-pass form as the EEG formula, on the heart measurements.
@@ -253,7 +254,7 @@ lesson of the project.**
 - Every model stages a finished night. None works on a live signal.
 - The repository holds no page that runs the models; it holds what such a page needs.
 - The clinic test set was scored more than once, and the smallest EEG network's second cohort is not blind for it.
-- The MrOS figures of the heart feature member are a lower bound, because the beat detector discards good beats there.
+- The MrOS figures of the heart feature member are a lower bound, because the beat detector discards good beats there. A repaired step raises the feature member from 0.4919 to 0.5058; the released step stays the default.
 
 Each paper has a limitations section and a full list of runs, failed runs included.
 
