@@ -79,10 +79,24 @@ def marker():
     return ok
 
 
+def minutes():
+    """Minutes of deep sleep on a made-up posterior: the count and the summed probability."""
+    p = np.tile(np.array([[0.4, 0.3, 0.2, 0.1]]), (100, 1)); p[:20] = [0.1, 0.1, 0.7, 0.1]
+    m = np.ones(100, bool); m[:10] = False; m[90:] = False
+    ok = (N.deep_minutes(p) == 10.0 and abs(N.deep_minutes(p, summed=True) - 0.5 * (20 * 0.7 + 80 * 0.2)) < 1e-9
+          and N.deep_minutes(p, m) == 5.0 and abs(N.deep_minutes(p, m, summed=True) - 0.5 * (10 * 0.7 + 70 * 0.2)) < 1e-9
+          and N.deep_minutes(np.eye(4)[[2] * 30 + [1] * 30], summed=True) == N.deep_minutes(np.eye(4)[[2] * 30 + [1] * 30]) == 15.0)
+    try: N.deep_minutes(p, m[:-1]); ok = False
+    except ValueError: pass
+    print("minutes of deep sleep: the count and the summed probability on a made-up night, with and without unscored epochs  %s" % ("ok" if ok else "FAIL"))
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--weights", default=None); a = ap.parse_args()
     torch.manual_seed(0); bad = 0 if small_net() else 1
     bad += 0 if marker() else 1
+    bad += 0 if minutes() else 1
     if a.weights:
         whole = json.load(open(os.path.join(a.weights, "MANIFEST.json"))); man = whole["files"]; by = {}
         for c in whole.get("configs", []):   # the description file of each folder

@@ -78,6 +78,8 @@ From the paper, Section 6.
 - Little deep sleep in a frontal-headband hypnogram is not evidence of little deep sleep.
 - Not a stage for one single 30 seconds, and not N1 against N2.
 - Not the amount of deep sleep of one night to the minute. On the 994 clinic nights the EEG network line has a
-  mean error of 23.3 minutes and the smallest EEG network 27.2, where one number for every night has 29.7
+  mean error of 22.3 minutes from the summed probability of deep sleep, which is how that line reports the
+  minutes, and 23.3 from the count of deep epochs. The smallest EEG network has 27.2 from the count, which is
+  what it reports. One number for every night has 29.7
   ([`benchmarks/n3-duration`](../benchmarks/n3-duration/README.md)).
 - A score on laboratory EEG is not a score on a dry-electrode headband at home.

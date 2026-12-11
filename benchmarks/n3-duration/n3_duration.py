@@ -4,11 +4,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """The deep-sleep duration benchmark: how well does a stager give the minutes of deep sleep (N3) of a night?
 
-    python benchmarks/n3-duration/n3_duration.py <tables dir> <output dir> [--tag TAG] [--against <output dir 2>]
+    python benchmarks/n3-duration/n3_duration.py <tables dir> <output dir> [--tag TAG] [--summed] [--against <output dir 2>]
     python benchmarks/n3-duration/n3_duration.py --selftest
 
 <tables dir>   input tables as loader/build-cache.mjs writes them; only <id>.<tag>.json is read, for its labels
 <output dir>   the stager's output: <id>.stages.txt (letters W L D R) or <id>.post.f32 (n rows of 4 probabilities)
+--summed       the stager's minutes of deep sleep = 0.5 x the sum of its deep probability over the scored epochs,
+               not 0.5 x the count of deep epochs. Needs <id>.post.f32. This is how the EEG network line reports
+               its minutes. Sleep minutes stay a count. It does not apply to the stager of --against.
 --against      a second stager on the same nights: prints the paired difference of the absolute errors
 
 Kappa asks whether each 30 seconds has the right stage. This asks another question: is the night's total right?
@@ -85,18 +88,21 @@ def paired(h, s1, s2, seed=1):
     print('  the second is %s' % ('better' if b[1] < 0 else 'worse' if b[0] > 0 else 'not told apart from the first by this rule'))
 
 
-def read(tables, out, tag):
+def read(tables, out, tag, summed=False):
     rows = {}
     for f in sorted(glob.glob(os.path.join(tables, '*.%s.json' % tag if tag else '*.json'))):
         meta = json.load(open(f))
         if 'skipped' in meta: continue
         nid = meta['id']; lab = np.array(meta['labels'], np.int64)
         ps = os.path.join(out, nid + '.stages.txt'); pp = os.path.join(out, nid + '.post.f32')
-        if os.path.exists(ps): pred = np.array(['WLDR'.index(c) for c in open(ps).read().strip()], np.int64)
-        elif os.path.exists(pp): pred = np.fromfile(pp, '<f4').reshape(-1, 4).argmax(1)
+        P = np.fromfile(pp, '<f4').reshape(-1, 4) if os.path.exists(pp) else None
+        if summed and P is None and os.path.exists(ps): raise SystemExit('--summed needs the probabilities (<id>.post.f32); a stages file holds none')
+        if os.path.exists(ps) and not summed: pred = np.array(['WLDR'.index(c) for c in open(ps).read().strip()], np.int64)
+        elif P is not None: pred = P.argmax(1)
         else: continue
         if len(pred) != len(lab): raise SystemExit('a night has %d epochs in the output and %d in the table' % (len(pred), len(lab)))
         c = night_counts(lab, pred)
+        if summed: c = c[:2] + (float(P[lab >= 0, 2].sum()),) + c[3:]     # deep epochs of the stager: the summed probability
         if c[0] >= MIN_SCORED: rows[nid] = c
     return rows
 
@@ -119,6 +125,12 @@ def selftest():
     check(m['slope'] < -0.5 and m['bias'] < 0, 'half of the true amount: a negative slope of the difference on the mean')
     m = metrics(np.array([0, 0, 40, 40.]), np.array([0, 30, 0, 40.]))
     check(m['missed'] == 0.25 and m['invented'] == 0.25 and m['within15'] == 0.5, 'missed and invented deep sleep are counted per night')
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        json.dump({'id': 'x', 'labels': [int(v) for v in lab]}, open(os.path.join(d, 'x.json'), 'w'))
+        P = np.tile(np.array([[0.3, 0.3, 0.25, 0.15]], '<f4'), (len(lab), 1)); P[:40] = [0, 0, 1, 0]; P.tofile(os.path.join(d, 'x.post.f32'))
+        cc = read(d, d, None)['x']; cs = read(d, d, None, True)['x']
+        check(cc[2] == 40 and cs[2] == 40 + 0.25 * 560 and cc[:2] == cs[:2] and cc[3:] == cs[3:], 'the summed probability: 180 epochs where the count gives 40; the human counts and the sleep counts do not move')
     check(abs(spearman([1, 2, 3, 4], [10, 20, 20, 5]) - np.corrcoef([0, 1, 2, 3], [1, 2.5, 2.5, 0])[0, 1]) < 1e-12, 'ties get the mean rank')
     print('every check holds' if not bad else '%d check(s) FAILED' % bad); return 1 if bad else 0
 
@@ -128,7 +140,7 @@ def main():
     if '--selftest' in a: return selftest()
     if len(a) < 2: print(__doc__); return 2
     opt = lambda k, d: a[a.index(k) + 1] if k in a else d
-    tag = opt('--tag', None); R = read(a[0], a[1], tag)
+    tag = opt('--tag', None); R = read(a[0], a[1], tag, '--summed' in a)
     if len(R) < 2: print('fewer than two nights with %d scored epochs: nothing to pool' % MIN_SCORED); return 1
     ids = sorted(R); col = lambda R_, k: np.array([R_[i][k] for i in ids]) * 0.5
     report(metrics(col(R, 1), col(R, 2), col(R, 3), col(R, 4)))

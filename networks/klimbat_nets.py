@@ -295,3 +295,21 @@ def stages(p, measured=None):
         if len(m) != len(s): raise ValueError("measured has %d epochs, the posterior has %d" % (len(m), len(s)))
         s = [c if ok else "-" for c, ok in zip(s, m)]
     return "".join(s)
+
+
+def deep_minutes(p, measured=None, summed=False):
+    """Posterior (epochs x 4) -> minutes of deep sleep of the night.
+
+    summed=False: 0.5 x the number of epochs whose stage is deep (the count).
+    summed=True:  0.5 x the sum of the deep probability over the epochs; no decision is made for any single epoch.
+
+    The EEG line reports summed=True and gives the count beside it: on the 994 clinic nights its mean error is 22.3
+    minutes from the sum and 23.3 from the count. Every other line and the smallest EEG network report the count.
+    For the smallest EEG network the sum is the worse of the two (benchmarks/n3-duration/README.md). The stages do
+    not change with this choice.
+
+    measured: as in stages(). An epoch that is False is not scored and adds nothing."""
+    p = np.asarray(p, np.float64)
+    m = np.ones(len(p), bool) if measured is None else np.asarray(measured, bool)
+    if len(m) != len(p): raise ValueError("measured has %d epochs, the posterior has %d" % (len(m), len(p)))
+    return EPOCH_S / 60.0 * float(p[m, 2].sum() if summed else (p[m].argmax(1) == 2).sum())

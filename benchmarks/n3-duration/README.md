@@ -78,6 +78,7 @@ does not know the median of its users. The skill is therefore a cautious figure.
 ```bash
 python benchmarks/n3-duration/n3_duration.py --selftest
 python benchmarks/n3-duration/n3_duration.py <tables dir> <output dir> --tag TAG
+python benchmarks/n3-duration/n3_duration.py <tables dir> <output dir> --tag TAG --summed
 python benchmarks/n3-duration/n3_duration.py <tables dir> <released> --tag TAG --against <later>
 ```
 
@@ -281,7 +282,11 @@ too much by the count, and the summed probability adds to it. The summed probabi
 better readout in general: it helps where the count is short. The gain for the EEG network line is one
 minute of 23.
 
-The released models are unchanged, and their evaluators report the count.
+The released models are unchanged, and no stage of any epoch changes. Because of this finding the EEG network
+line reports its minutes of deep sleep from the summed probability and gives the count beside it:
+`deep_minutes(p, summed=True)` in [`networks/klimbat_nets.py`](../../networks/klimbat_nets.py), and `--summed` in
+the tool of this benchmark. Every other stager reports the count, the smallest EEG network among them. The
+tables of this page above the finding hold the count for every stager.
 
 ```
 EEG network line, summed deep probability (P), 994 nights

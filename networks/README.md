@@ -95,6 +95,11 @@ the three networks.
 A line is a plain mean of posteriors. Nothing is fitted on top. The stage of an epoch is the class with the
 largest mean posterior.
 
+The minutes of deep sleep of a night come from `deep_minutes()`. The EEG line reports 0.5 × the sum of the deep
+probability (`summed=True`) and gives the count of deep epochs beside it. Every other line and the smallest EEG
+network report the count. The reason is a finding of the
+[deep-sleep duration benchmark](../benchmarks/n3-duration/README.md#a-finding-minutes-from-the-summed-probability).
+
 | Line | Formed as |
 |---|---|
 | EEG | (F + R) / 2. F = mean of the 25 feature networks. R = mean of the 15 raw-signal networks. |
