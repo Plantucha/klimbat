@@ -65,8 +65,8 @@ def night_of(v, drop=None):
 def measured(model, F):
     """One True or False per epoch: True when the epoch has at least one measured value of its own. A column of the epoch
     itself has no '@±' and no '-ctx' in its name and is not time_of_night. A coverage column does not count: 0 is a true
-    value there."""
-    own = [j for j, n in enumerate(model['inputs']['names']) if '@±' not in n and '-ctx' not in n and n != 'time_of_night' and 'coverage' not in n]
+    value there. The same holds for a column that gives the measured share of the epoch (name ends in '.meas')."""
+    own = [j for j, n in enumerate(model['inputs']['names']) if '@±' not in n and '-ctx' not in n and n != 'time_of_night' and 'coverage' not in n and not n.endswith('.meas')]
     return np.isfinite(np.asarray(F, np.float32)[:, own]).any(1)
 
 def stages(model, F, mark_not_scored=True):

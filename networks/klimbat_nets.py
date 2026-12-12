@@ -266,9 +266,9 @@ def measured_table(table, names):
     """Which epochs of a per-epoch input table hold a measured value of their own: one True or False per epoch.
 
     names = the "inputs" list of the config.json beside the weight file. Columns that describe other epochs (names
-    with "@±" or "-ctx"), the position in the night and the coverage columns do not count: they hold a value in an
-    epoch where the sensor gave nothing. This is the rule of measured() in the formula evaluators."""
-    own = [j for j, n in enumerate(names) if "@±" not in n and "-ctx" not in n and n != "time_of_night" and "coverage" not in n]
+    with "@±" or "-ctx"), the position in the night, the coverage columns and a column of the measured share of the
+    epoch (name ends in ".meas") do not count: they hold a value in an epoch where the sensor gave nothing. This is the rule of measured() in the formula evaluators."""
+    own = [j for j, n in enumerate(names) if "@±" not in n and "-ctx" not in n and n != "time_of_night" and "coverage" not in n and not n.endswith(".meas")]
     return np.isfinite(np.asarray(table, np.float32)[:, own]).any(1)
 
 

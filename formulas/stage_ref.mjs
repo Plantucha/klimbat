@@ -185,10 +185,10 @@ export function evaluate(model, night) {
 
 // One true or false per epoch: true when the epoch has at least one measured value of its own. A column of the epoch
 // itself has no '@±' and no '-ctx' in its name and is not time_of_night. A coverage column does not count: 0 is a true
-// value there.
+// value there. The same holds for a column that gives the measured share of the epoch (name ends in '.meas').
 export function measured(model, night) {
   const own = [];
-  model.inputs.names.forEach((n, j) => { if (!n.includes('@±') && !n.includes('-ctx') && n !== 'time_of_night' && !n.includes('coverage')) own.push(j); });
+  model.inputs.names.forEach((n, j) => { if (!n.includes('@±') && !n.includes('-ctx') && n !== 'time_of_night' && !n.includes('coverage') && !n.endsWith('.meas')) own.push(j); });
   return night.map(r => own.some(j => Number.isFinite(r[j])));
 }
 

@@ -34,14 +34,26 @@ for (const [line, cases] of Object.entries(CASES)) {
       if (!ok) bad++;
       console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${name.padEnd(17)} epochs ${String(p.length).padStart(3)}  largest difference ${diff.toExponential(1)}  ${ok ? 'ok' : 'FAIL'}`);
     }
-    // epochs 10 to 19 with no measured value (a coverage column holds 0 there, a true value): they are marked, no other epoch is
-    const cov = new Set(m.inputs.names.map((n, j) => (n.includes('coverage') && !n.includes('@±') && !n.includes('-ctx')) ? j : -1));
+    // epochs 10 to 19 with no measured value (a coverage column or a measured-share column holds 0 there, a true value):
+    // they are marked, and beside them only the epochs that the stored night marks itself
+    const cov = new Set(m.inputs.names.map((n, j) => ((n.includes('coverage') || n.endsWith('.meas')) && !n.includes('@±') && !n.includes('-ctx')) ? j : -1));
+    const sb = stages(evaluate(m, v.features), measured(m, v.features));
     const night = v.features.map((r, i) => (i >= 10 && i < 20) ? r.map((x, j) => (cov.has(j) ? 0 : null)) : r);
     const p = evaluate(m, night), s = stages(p, measured(m, night)), s0 = stages(p);
     const rest = t => t.slice(0, 10) + t.slice(20), count = t => t.split('-').length - 1;
-    const ok = s.slice(10, 20) === '-'.repeat(10) && !s0.includes('-') && rest(s) === rest(s0);
+    const wantS = [...s0].map((c, i) => ((i >= 10 && i < 20) || sb[i] === '-') ? '-' : c).join('');
+    const ok = s === wantS && !s0.includes('-');
     if (!ok) bad++;
-    console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${'not_scored'.padEnd(17)} epochs ${String(s.length).padStart(3)}  marked ${count(s.slice(10, 20))} of 10, ${count(rest(s))} elsewhere  ${ok ? 'ok' : 'FAIL'}`);
+    console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${'not_scored'.padEnd(17)} epochs ${String(s.length).padStart(3)}  marked ${count(s.slice(10, 20))} of 10, ${count(rest(s))} elsewhere (the stored night marks ${count(rest(sb))})  ${ok ? 'ok' : 'FAIL'}`);
+    if (line === 'eeg') {
+      // the stored night as the feature code wrote it: in a drop-out every EEG column is empty and eeg.meas holds 0 or a small share
+      const jm = m.inputs.names.indexOf('eeg.meas');
+      const gap = v.features.map(r => !r.some((x, k) => k !== jm && Number.isFinite(x)));
+      const nGap = gap.filter(Boolean).length;
+      const ok2 = nGap >= 2 && gap.every((g, i) => !g || Number.isFinite(v.features[i][jm])) && [...sb].every((c, i) => (c === '-') === gap[i]);
+      if (!ok2) bad++;
+      console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${'stored_drop_out'.padEnd(17)} epochs ${String(sb.length).padStart(3)}  marked ${[...sb].filter((c, i) => c === '-' && gap[i]).length} of ${nGap} drop-out epochs, ${[...sb].filter((c, i) => c === '-' && !gap[i]).length} elsewhere  ${ok2 ? 'ok' : 'FAIL'}`);
+    }
   }
 }
 console.log(bad ? `${bad} case(s) FAILED` : 'all cases match');

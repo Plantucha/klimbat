@@ -62,8 +62,8 @@ def one(path, m, cfg, rng):
 def marker():
     """The "not scored" marker on made-up inputs: an epoch with no measured value of its own gets "-"."""
     rng = np.random.default_rng(3); n = 40; gap = slice(10, 20)
-    names = ["a.x", "a.y", "a.x@±2ep", "a.x-ctx", "a.coverage@60s", "time_of_night"]
-    T = rng.normal(size=(n, len(names))).astype(np.float32); T[gap, :2] = np.nan     # the neighbour, context, coverage and time columns keep a value
+    names = ["a.x", "a.y", "a.x@±2ep", "a.x-ctx", "a.coverage@60s", "time_of_night", "a.meas"]
+    T = rng.normal(size=(n, len(names))).astype(np.float32); T[gap, :2] = np.nan; T[gap, 6] = 0.0     # the neighbour, context, coverage, time and measured-share columns keep a value
     T[25, 0] = np.nan                                                                 # one value of two missing: still measured
     mt = N.measured_table(T, names)
     S = rng.normal(size=(2, n * 30)); S[:, gap.start * 30:gap.stop * 30] = np.nan; S[0, 25 * 30:26 * 30] = np.nan
