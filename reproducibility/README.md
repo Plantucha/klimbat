@@ -8,7 +8,7 @@ python reproducibility/reproduce.py --paper eeg        # or: ecg, oximeter, body
 
 With no option this needs no data and no graphics card and takes a few minutes. It runs the checks of the
 repository that need no data: the feature code, the formulas in Python and in JavaScript, absent signal, the
-self-test of the deep-sleep benchmark, the smallest network, the reader of the clinic set, a fit script on
+self-test of the deep-sleep benchmark, the smallest network, the reader of the clinic set, the waveform input of that set, a fit script on
 the loader's folder, the time stamps with their order, and the repository check. Then it lists each table
 and figure of the paper with what it rests on. A check whose tool is missing is reported as skipped. The run
 ends as failed when a check fails, when no check could run, or when `--data` was given and no file was
@@ -37,18 +37,19 @@ I would rather say this plainly than let a reader find it out.
   ([`loader/expected/README.md`](../loader/expected/README.md)). The step from tables to the posteriors
   of a line is [`clinic_lines.py`](clinic_lines.py): it runs the released networks on the tables, each night
   alone, takes the plain mean of the members of a line and writes one file a night;
-  [`evaluation/score.py`](evaluation/score.py) then scores a line. What was checked before release, without a
-  label: on all 994 nights the mean of the feature networks of each of the three sensors (oximeter, heart,
-  strap) equals the stored mean behind the figures of nights scored alone (largest difference 0 at six
-  decimals, 919,246 epochs), and the four lines are written for all 994 nights. What was not checked in this
-  form: the raw-seconds and waveform members against their stored posteriors, and the scores of the four lines
-  from this script end to end. The script does not make the wave files of the waveform member (`--waves`, one
-  lead after `klimbat_nets.prepare_wave`); without them it forms the oximeter and body lines only. It forms
-  no EEG line: the EEG tables of the clinic set can be built (`l72`, `g72`), and the evaluators and the
-  network code are released, but no released script takes those tables to the posteriors of the EEG network
-  line, of the formula and of the smallest network on all nights. So of the four papers' clinic figures, a
-  reader can form those of the oximeter and body lines with released scripts alone. The script needs every
-  weight file that `MANIFEST.json` lists for a member and stops on a folder that holds fewer or others.
+  [`evaluation/score.py`](evaluation/score.py) then scores a line. The same script forms the three EEG lines from the tables
+  `l72` and `g72`: the network line, the formula and the smallest network. The waveform input of the heart
+  and strap lines (`--waves`) comes from [`clinic_waves.py`](clinic_waves.py), which reads the ECG lead of
+  each record and opens no annotation file. So every step from the records of the set to the posteriors of
+  every line of the four papers is a released script. What was checked, without a label, on all 994 nights:
+  the mean of the feature networks of each of the three body sensors (oximeter, heart, strap) equals the
+  stored mean behind the figures of nights scored alone (largest difference 0 at six decimals, 919,246
+  epochs). The three EEG lines, with both members of the network line, were written for all 994 nights and equal the stored posteriors of these lines: the largest difference is 0.000002, and no epoch of the 919,246 has another stage.
+  The waveform input that `clinic_waves.py` builds was compared with the stored input of the scoring on all 994 records: 993 records are equal in every value, and one value of 3,529,904,640 differs, by 0.0000019.
+  What was not checked in this form: the raw-seconds and waveform members of the heart, strap and oximeter
+  lines against their stored posteriors on all nights, and the scores of the lines from these scripts end to
+  end, which need the labels and are the scoring session's to run. The script needs every weight file that
+  `MANIFEST.json` lists for a member and stops on a folder that holds fewer or others.
 - **The scores on restricted cohorts.** They need the same data-use agreements. The papers print figures
   of the pool and of each whole cohort, and no per-night value is published.
 - **The out-of-fold tables on the fit corpora** need level 5.

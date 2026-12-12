@@ -234,8 +234,8 @@ refused. Their checksums are in the seven lists `expected/table-*-challenge.sha2
 tables only and no label file. The reading of the stage files is tested on a made-up record
 ([`tests/clinic_set_reader.py`](../tests/clinic_set_reader.py)). The scoring session also ran it on the real
 stage files and compared its labels with the labels the scoring read: equal on 994 of 994 nights, in every
-epoch. I did not run that comparison myself, because my session loads no label of this set. The waveform input of this set is not built by
-this version.
+epoch. I did not run that comparison myself, because my session loads no label of this set. The waveform input of this set is built by
+[`reproducibility/clinic_waves.py`](../reproducibility/clinic_waves.py), which opens the header and the signal file of a record and no annotation file.
 
 The restricted research cohorts are named in [`ATTRIBUTION.md`](../ATTRIBUTION.md). Their loaders are not
 published, and no per-night value of them is.

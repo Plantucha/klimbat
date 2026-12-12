@@ -277,9 +277,7 @@ Each paper opens with a summary in plain words and a short list of terms.
 
 ## What is in this repository
 
-What is needed to check the work, and to run a released model on your own signal. Two steps are not here:
-the script that takes the EEG tables of the clinic set to the posteriors of the EEG lines, and the script
-that makes the waveform input of the heart and strap lines on that set.
+What is needed to check the work, and to run a released model on your own signal.
 [`reproducibility/README.md`](reproducibility/README.md) says what a reader can and cannot make again.
 
 | Folder | What it holds | Check it |

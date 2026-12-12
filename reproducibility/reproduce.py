@@ -68,6 +68,7 @@ def checks(paper, weights):
         res.append(run('every released weight file (checksum, shape, parameter count, one run)', [py, 'networks/check_networks.py', '--weights', weights], [('py', 'torch')]))
     res.append(run('deep-sleep duration benchmark (its own known answers)', [py, 'benchmarks/n3-duration/n3_duration.py', '--selftest'], [('py', 'numpy')]))
     res.append(run('reader of the clinic test set and the copied beat detector (a made-up record)', [py, 'tests/clinic_set_reader.py'], [('py', 'numpy'), ('exe', 'node')]))
+    res.append(run('waveform input of the clinic test set (a made-up record)', [py, 'reproducibility/clinic_waves.py', '--selftest'], [('py', 'numpy'), ('py', 'scipy'), ('py', 'torch')]))
     res.append(run('a fit script reads the folder the loader builds (synthetic nights)', [py, 'tests/fit_reads_loader.py'], [('py', 'numpy'), ('py', 'torch'), ('exe', 'node')]))
     res.append(run('time stamps of the pre-statements: signers, file hashes, order (no network)', [py, 'pre-statements/stamp.py', 'verify'], [('exe', 'openssl')]))
     res.append(run('repository: links, licence lines, private paths, paper pages', [py, 'check_repo.py']))

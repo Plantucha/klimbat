@@ -5,17 +5,21 @@
 """From input tables and the released weight files to the posteriors of a line, one night at a time.
 
     python reproducibility/clinic_lines.py --tables <folder> --weights <folder> --out <folder>
-                                           [--lines oximeter,body,heart,strap] [--waves <folder>] [--limit N] [--members]
+                                           [--lines LINE,LINE,...] [--waves <folder>] [--limit N] [--members]
 
 --tables   one folder of input tables as loader/build-cache.mjs writes them: <id>.<tag>.json and <id>.<tag>.f32.
-           Tags read: oxy1 and u54 (oximeter line); ecg2r, rsp and e70 (heart line); ecg2r (strap line).
+           Tags read: oxy1 and u54 (oximeter line); ecg2r, rsp and e70 (heart line); ecg2r (strap line);
+           l72 and g72 (EEG network line); l72 (EEG formula and smallest EEG network).
 --weights  the unpacked release archives, the folder that holds MANIFEST.json. A member is the mean of ALL its
            weight files: the script stops when a folder does not hold exactly the files that MANIFEST.json lists
            for it. It does not check their checksums; `networks/check_networks.py --weights` does.
 --out      one folder per line is written into it: <out>/<line>/<id>.post.f32, Float32, epochs x 4
            (wake, light, deep, REM). This is the form that evaluation/score.py reads.
+--lines    of: oximeter, body, heart, strap, eeg, eeg-formula, eeg-small. Without the option every line is
+           formed whose tables are in --tables.
 --waves    a folder of <id>.npy, epochs x 3840: one ECG lead after networks/klimbat_nets.prepare_wave. The heart
-           and strap lines need it. Without it this script forms the oximeter line and the body line only.
+           and strap lines need it; clinic_waves.py makes it for the clinic set. Without it these two lines
+           are not formed.
 --limit    the first N nights by name (a trial)
 --members  also write the mean of each member (feature networks, raw-seconds networks, waveform networks) to
            <out>/members/<member>/, to compare a member with the table of networks/README.md
@@ -24,11 +28,15 @@ What it does. Every network scores each night ALONE (klimbat_nets.posterior and 
 plain mean of its files; a line is formed as networks/README.md says:
     oximeter (F + R) / 2        heart (M + W) / 2 with M = (F + R) / 2
     strap    (F + W) / 2        body  (M + O) / 2, O = the oximeter line
+    eeg      (F + R) / 2, F = the 25 feature networks on table l72, R = the 15 raw-signal networks on table g72
+    eeg-formula   the closed-form stager formulas/eeg/eeg-two-pass-f4-mix-2026-11-24.json on table l72
+    eeg-small     the smallest EEG network networks/small-net/small-net.safetensors on table l72
 So the figures to compare are those of nights scored alone
 (pre-statements/2026-12-06-nights-scored-alone.result.md), not the batched figures of the first tables.
 
-It forms no EEG line: no released script takes the EEG tables of the clinic set to the posteriors of the EEG
-network line, of the formula or of the smallest network. It does not make the wave files of `--waves` either.
+The EEG formula and the smallest EEG network are files of this repository; they need no release archive.
+An epoch with no measured EEG gets a posterior as every other epoch does: this script marks nothing as not
+scored. `stages()` of the evaluators does that.
 
 This script reads no human stage: of a table's .json it parses only the part before "labels". It computes no
 score. The last lines it prints are the score.py commands. A night that lacks a table of the line, or whose
@@ -42,11 +50,13 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'networks'))
 
-LINES = ('oximeter', 'body', 'heart', 'strap')
-NEEDS = {'oximeter': ('O',), 'body': ('M', 'O'), 'heart': ('M', 'W'), 'strap': ('S', 'W')}
-TAGS = {'O': ('oxy1', 'u54'), 'M': ('ecg2r', 'rsp', 'e70'), 'S': ('ecg2r',), 'W': ()}
-TAG_OF_LINE = {'oximeter': 'oxy1', 'body': 'ecg2r', 'heart': 'ecg2r', 'strap': 'ecg2r'}
-SERIES = {'u54': ('spo2', 'pulse'), 'e70': ('ihr', 'ramp', 'resp')}   # the series of a per-second table, in the order the networks read them
+LINES = ('oximeter', 'body', 'heart', 'strap', 'eeg', 'eeg-formula', 'eeg-small')
+NEEDS = {'oximeter': ('O',), 'body': ('M', 'O'), 'heart': ('M', 'W'), 'strap': ('S', 'W'), 'eeg': ('E',), 'eeg-formula': ('EX',), 'eeg-small': ('ES',)}
+TAGS = {'O': ('oxy1', 'u54'), 'M': ('ecg2r', 'rsp', 'e70'), 'S': ('ecg2r',), 'W': (), 'E': ('l72', 'g72'), 'EX': ('l72',), 'ES': ('l72',)}
+TAG_OF_LINE = {'oximeter': 'oxy1', 'body': 'ecg2r', 'heart': 'ecg2r', 'strap': 'ecg2r', 'eeg': 'l72', 'eeg-formula': 'l72', 'eeg-small': 'l72'}
+# the series of a per-second table, in the order the networks read them
+SERIES = {'u54': ('spo2', 'pulse'), 'e70': ('ihr', 'ramp', 'resp'), 'g72': ('delta', 'theta', 'alpha', 'sigma', 'beta', 'gamma')}
+FORMULA = 'eeg-two-pass-f4-mix-2026-11-24.json'
 
 
 def head(path):
@@ -109,6 +119,9 @@ def main():
     if not waves:
         left = [l for l in lines if 'W' in NEEDS[l]]; lines = [l for l in lines if 'W' not in NEEDS[l]]
         if left: print('no --waves folder: not formed: %s' % ', '.join(left))
+    have = {t for k in TAGS for t in TAGS[k] if glob.glob(os.path.join(tables, '*.%s.json' % t))}
+    left = [l for l in lines if any(t not in have for k in NEEDS[l] for t in TAGS[k])]; lines = [l for l in lines if l not in left]
+    if left: print('--tables holds no table of a tag they need: not formed: %s' % ', '.join(left))
     need = {p for l in lines for p in NEEDS[l]}
     if not lines: print('nothing to form'); return 1
 
@@ -131,6 +144,14 @@ def main():
     if 'M' in need: nets['hF'] = feat('heart/feature-net'); nets['hR'] = raw('heart/raw-seconds-net')
     if 'S' in need: nets['sF'] = feat('strap/feature-net')
     if 'W' in need: nets['W'] = [N.load_wave_net(p) for p in files('heart/waveform-net')]
+    if 'E' in need: nets['eF'] = feat('eeg/feature-net'); nets['eR'] = raw('eeg/raw-signal-net')
+    if 'EX' in need or 'ES' in need:
+        sys.path.insert(0, os.path.join(HERE, '..', 'formulas', 'eeg'))
+        import eeg_stage_ref as EF
+        formula = json.load(open(os.path.join(HERE, '..', 'formulas', 'eeg', FORMULA), encoding='utf-8'))
+        if [c.lower() for c in formula['classes']] != ['wake', 'light', 'deep', 'rem']: raise SystemExit('the classes of %s are not wake, light, deep, REM in this order' % FORMULA)
+        eeg_names = list(formula['inputs']['names']) + ['time_of_night']
+    if 'ES' in need: small = N.load_small_net(os.path.join(HERE, '..', 'networks', 'small-net', 'small-net.safetensors'))
     print('weight files loaded: ' + ', '.join('%s %d' % (k, len(v[1]) if isinstance(v, tuple) else len(v)) for k, v in sorted(nets.items())))
 
     ids = sorted({os.path.basename(f).split('.')[0] for f in glob.glob(os.path.join(tables, '*.json'))})
@@ -157,6 +178,12 @@ def main():
         if x.ndim != 2 or x.shape[1] != N.WAVE_EP: raise SystemExit('%s is not epochs x %d' % (p, N.WAVE_EP))
         x = np.asarray(x, np.float32); return mean([N.posterior(n, x) for n in nets['W']])
 
+    def E36(nid):   # table l72 as the formula and the smallest network read it: the 35 EEG columns, then the position in the night
+        t = table(tables, nid, 'l72')
+        if t is None: return None
+        if list(t[1]) != eeg_names: raise SystemExit('night %s: the columns of table l72 are not the inputs of %s' % (nid, FORMULA))
+        return t[0]
+
     def pair(p, q):   # the plain mean of two members, or None when one is absent or their lengths differ
         return None if p is None or q is None or len(p) != len(q) else (p + q) / 2
 
@@ -171,6 +198,12 @@ def main():
             part['M'] = pair(mem['heart-F'], mem['heart-R'])
         if 'S' in need: part['S'] = mem['strap-F'] = F('sF', ['ecg2r'], nid)
         if 'W' in need: part['W'] = mem['waveform'] = W(nid)
+        if 'E' in need:
+            mem['eeg-F'] = F('eF', ['l72'], nid); mem['eeg-R'] = R('eR', 'g72', 6, N.scale_robust, nid)
+            part['E'] = pair(mem['eeg-F'], mem['eeg-R'])
+        if 'EX' in need or 'ES' in need: X36 = E36(nid)
+        if 'EX' in need: part['EX'] = None if X36 is None else np.asarray(EF.evaluate(formula, X36), np.float32)
+        if 'ES' in need: part['ES'] = None if X36 is None else N.small_net_posterior(small[0], small[1], small[2], EF.prepare(X36))
         if members:
             for k, P in mem.items():
                 if P is None: continue

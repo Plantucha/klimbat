@@ -30,6 +30,10 @@ posteriors the papers' figures were scored from:
 The stored posteriors are in half precision and came from a graphics card; this test ran on a processor.
 The waveform networks and the strap feature networks have the class comparison only, not this test.
 
+The three EEG lines were later formed on all 994 nights with
+[`reproducibility/clinic_lines.py`](../reproducibility/clinic_lines.py), from the tables of the public loader, on a
+processor and without a label. The three EEG lines, with both members of the network line, were written for all 994 nights and equal the stored posteriors of these lines: the largest difference is 0.000002, and no epoch of the 919,246 has another stage.
+
 The large weight files are not in the repository. They are release files, attached to the
 [release page](https://github.com/Plantucha/klimbat/releases) as four archives; unpack the four into one folder beside `MANIFEST.json`. The file `MANIFEST.json` lists them with
 their checksums.

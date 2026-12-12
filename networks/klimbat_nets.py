@@ -110,9 +110,11 @@ class WaveNet(nn.Module):
         return self.seq(e.reshape(B, T, -1))
 
 
-def prepare_wave(x, fs, n_epochs):
+def prepare_wave(x, fs, n_epochs, dtype=np.float32):
     """One ECG lead -> n_epochs x 3840. Non-finite to 0; resampled to 128 Hz; 0.5 Hz high-pass, zero phase; divided by
-    the night's 99th percentile of the absolute value; cut to [-4, 4]. Needs scipy."""
+    the night's 99th percentile of the absolute value; cut to [-4, 4]. Needs scipy.
+    dtype: the precision of the result. The steps run in double precision and the result is rounded once.
+    reproducibility/clinic_waves.py asks for half precision, the form the scoring of the papers stored."""
     from fractions import Fraction
     from scipy.signal import butter, resample_poly, sosfiltfilt
     x = np.nan_to_num(np.asarray(x, np.float64), nan=0.0, posinf=0.0, neginf=0.0)
@@ -124,7 +126,7 @@ def prepare_wave(x, fs, n_epochs):
     need = n_epochs * WAVE_EP
     if abs(len(y) - need) > WAVE_FS: raise ValueError(f"length {len(y)} against {need}")
     if len(y) < need: y = np.concatenate([y, np.zeros(need - len(y))])
-    return y[:need].reshape(n_epochs, WAVE_EP).astype(np.float32)
+    return y[:need].reshape(n_epochs, WAVE_EP).astype(dtype)
 
 
 def load_wave_net(path):
