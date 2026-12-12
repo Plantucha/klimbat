@@ -124,7 +124,7 @@ The gain is the same size for networks and for coefficient tables: 0.030 over th
 
 Before the network pair was read I expected +0.02 to +0.04 on the fit side and got +0.013, at the low edge; the blind gain (+0.031) was inside the expected range.
 
-**Table 4. Per-class figures of the same blind evaluation.** The heart row is the present heart ensemble, which includes the waveform member; it is not the earlier heart member that the body ensemble averages. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed.
+**Table 4. Per-class figures of the same blind evaluation.** The heart row is the present heart ensemble, which includes the waveform member; it is not the earlier heart member that the body ensemble averages. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed in that evaluation; Section 4.6 prints per-night quartiles from the later read.
 
 | model | per-night kappa, quartile / median / quartile | recall W / L / D / R | precision W / L / D / R |
 |---|---|---|---|
@@ -140,7 +140,7 @@ The two members fail differently, which is why their mean helps. The heart ensem
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall. The points are those of the batched scoring of the per-class table; for nights scored alone a point moves by 0.006 at most.
 
 ### 4.2 A fitted fusion lost to the plain mean
 
@@ -160,7 +160,7 @@ On 2,029 blind nights it failed. The pulse-fed pair scored 0.4072, below the oxi
 
 A label-free check found the cause in the signal. On the open nights 98.8 % of the pulse detector's beats matched an ECG beat, with a 6 ms interval error; on the blind cohort 94.1 % matched, with a wider tail of errors. Sampling rate and number format were ruled out (run 96.4). Refitting the heart network on pulse-beat nights gave no improvement (+0.0032, interval −0.0210 to +0.0247) (run 97.3a).
 
-Published networks that read the raw finger pulse wave report four-class kappa from 0.54 on clinic patients [P1] to 0.75 on restricted research cohorts [P3], so the pulse wave itself is not the obstacle. My pulse route reduces the wave to beat times with a detector tuned on open recordings, and that reduction is what failed.
+Published networks that read the raw finger pulse wave report four-class kappa from 0.54 on clinic patients [P1] to 0.75 on restricted research cohorts [P2], so the pulse wave itself is not the obstacle. My pulse route reduces the wave to beat times with a detector tuned on open recordings, and that reduction is what failed.
 
 I draw two lessons. A pulse wave is a heart source only as good as its beat detection on that recording chain, and open finger-pulse recordings are cleaner than the blind cohort's. And 66 held-out nights of one laboratory family, with an interval far from zero, were not evidence about another cohort.
 
@@ -172,7 +172,7 @@ More data: adding 285 recordings of one more open apnoea-clinic corpus to the fi
 
 ![combinations](figs/body-fig-combinations.png)
 
-**Figure 2. Every tested combination, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on open nights. The two ring rows are the same construction on 66 held-out open nights and on 2,029 blind nights; the blind row is drawn without its interval. Every row is from the experiments with thirteen heart corpora, before the refit on twelve.
+**Figure 2. The tested combinations, with their 95 % intervals.** The more-data test of Section 4.5 is not drawn. Blue: read once on unseen nights. Grey: out of fold on open nights. The two ring rows are the same construction on 66 held-out open nights and on 2,029 blind nights; the blind row is drawn without its interval. Every row is from the experiments with thirteen heart corpora, before the refit on twelve.
 
 ### 4.6 A strap with an oximeter, nights scored alone, and intervals (added 6 December 2026)
 
@@ -261,6 +261,8 @@ What this changes: the gain of 0.03 in Section 4.1 is a result for one clinic's 
 
 **Selection on the clinic set.** The body ensemble is the product of several evaluations of the same 994 nights (ledger, Appendix A). Each evaluation had its rule written first and was made once, but the nights are the same, and an estimate chosen after several looks is somewhat optimistic. I give no correction for it; the ledger lets a reader count the looks. The evaluations before the release chose among alternatives; the reads of Sections 4.6 and 4.7 came after it and chose nothing.
 
+**Minutes of deep sleep.** Kappa does not say how well a model measures the amount of deep sleep of a night. On the clinic set the body ensemble's count has a mean absolute error of 27.6 minutes a night (central 95 % 26.0 to 29.1), against 29.7 for one constant guess for every night; the formula body ensemble has 29.7 (28.2 to 31.2) and is not apart from the guess (folder `benchmarks/n3-duration` of the release; batched outputs, run of 5 December 2026).
+
 ## 7 Reproducibility
 
 As in the companion papers, every run has a rule written before it, hashes of its scripts, a dry run and a row in the run ledger (Appendix A), the failed runs included. The fit corpora are open and listed with their licences. Per-night values of restricted cohorts are not published. The formula body ensemble can be released whole as two coefficient tables and one line of arithmetic. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. The code that reads each corpus into the common form is in the folder `loader` of the release, from version 0.2.0. The four files of the beat detector that the loader needs are in the release as well (`features/heart/tepna`), copied from one named commit of its public repository, which the heart paper names. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
@@ -290,7 +292,7 @@ The data records and data papers of the fit corpora are listed once, in the refe
 - [D2] de Zambotti M, Goldstone A, Claudatos S, Colrain IM, Baker FC. A validation study of a consumer multi-sensor wristband compared with polysomnography in adults. Chronobiol Int 2018;35(4):465-476. doi:10.1080/07420528.2017.1413578
 - [D3] Altini M, Kinnunen H. The promise of sleep: a multi-sensor approach for accurate sleep stage detection using a wearable ring. Sensors (Basel) 2021;21(13):4302. doi:10.3390/s21134302
 - [P1] Korkalainen H, Aakko J, Duce B, et al. Deep learning enables sleep staging from photoplethysmogram for patients with suspected sleep apnea. Sleep 2020;43(11):zsaa098. doi:10.1093/sleep/zsaa098
-- [P3] Kotzen K, Charlton PH, Salabi S, et al. SleepPPG-Net: a deep learning algorithm for robust sleep staging from continuous photoplethysmography. IEEE J Biomed Health Inform 2023;27(2):924-932. doi:10.1109/JBHI.2022.3225363
+- [P2] Kotzen K, Charlton PH, Salabi S, et al. SleepPPG-Net: a deep learning algorithm for robust sleep staging from continuous photoplethysmography. IEEE J Biomed Health Inform 2023;27(2):924-932. doi:10.1109/JBHI.2022.3225363
 - [S1] Lee YJ, Lee JY, Cho JH, Choi JH. Interrater reliability of sleep stage scoring: a meta-analysis. J Clin Sleep Med 2022;18(1):193-202. doi:10.5664/jcsm.9538
 - [S2] Danker-Hopfe H, Anderer P, Zeitlhofer J, et al. Interrater reliability for sleep scoring according to the Rechtschaffen & Kales and the new AASM standard. J Sleep Res 2009;18(1):74-84. doi:10.1111/j.1365-2869.2008.00700.x
 - [S3] Rosenberg RS, Van Hout S. The American Academy of Sleep Medicine inter-scorer reliability program: sleep stage scoring. J Clin Sleep Med 2013;9(1):81-87. doi:10.5664/jcsm.2350

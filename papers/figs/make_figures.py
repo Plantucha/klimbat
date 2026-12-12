@@ -1,6 +1,6 @@
 # Copyright 2026 Michal Planicka
 # SPDX-License-Identifier: Apache-2.0
-# The figures of the four papers. Every number is typed from a table of a paper (pooled figures only); no data file is read.
+# The figures of the four papers. Every number is typed from a table of a paper (figures of whole cohorts only); no data file is read.
 # Usage: python make_figures.py   (writes the PNG files beside this script; needs matplotlib)
 import os
 import matplotlib

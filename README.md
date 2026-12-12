@@ -124,7 +124,8 @@ The range after a kappa is the central 95 % over nights drawn again. The EEG for
 scoring session reads it on these nights no further. The figures of the heart, strap, oximeter and body lines
 are for nights scored one at a time, as a user scores them. The papers of version 0.2.0 printed these four
 lines from a scoring in padded batches, which reads 0.002 to 0.003 higher (0.5375, 0.5162, 0.5104, 0.5585
-against 0.5357, 0.5140, 0.5088, 0.5551). The texts written before these reads, with time stamps, and their
+against 0.5357, 0.5140, 0.5088, 0.5551). The strap line with the oximeter line read 0.5388 in batches and
+reads 0.5373 for nights scored alone. The texts written before these reads, with time stamps, and their
 results are in [`pre-statements/`](pre-statements/).
 
 ### From EEG
@@ -252,6 +253,7 @@ lesson of the project.**
 - A frontal headband under-reports deep sleep.
 - Scores fall in older and sicker cohorts.
 - Every model stages a finished night. None works on a live signal.
+- No figure here is for a consumer ring or chest strap. The heart, strap, oximeter and body lines were tested on the sensors of sleep studies and on one research wrist device.
 - The repository holds no page that runs the models; it holds what such a page needs.
 - The clinic test set was scored more than once, and the smallest EEG network's second cohort is not blind for it.
 - The MrOS figures of the heart feature member are a lower bound, because the beat detector discards good beats there. A repaired step raises the feature member from 0.4919 to 0.5058; the released step stays the default.

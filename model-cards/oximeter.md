@@ -18,7 +18,7 @@ COVISleep, AAUWSS, BOAS. Licences and records: [`ATTRIBUTION.md`](../ATTRIBUTION
 
 **Test.** 994 nights of 994 people from one clinical sleep laboratory (the labelled half of the
 PhysioNet/Computing in Cardiology Challenge 2018), in no fit. Five restricted research cohorts, 14,461
-nights, pooled figures only. Paper, Section 2.2.
+nights, figures of the pool and of each whole cohort only. Paper, Section 2.2.
 
 **Result.** Kappa 0.51 for the line (0.5088, central 95 % 0.4988 to 0.5190, each night scored alone; the
 paper of version 0.2.0 gives 0.5104 from a scoring in padded batches) and 0.40 for the formula (0.4018,

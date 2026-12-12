@@ -21,7 +21,7 @@ encoder, which its authors pretrained on restricted cohorts.
 
 **Test.** 994 nights of 994 people from one clinical sleep laboratory (the labelled half of the
 PhysioNet/Computing in Cardiology Challenge 2018), in no fit. Headband recordings of one device model,
-128 recordings, scored out of fold. Restricted research cohorts, pooled figures only. Paper,
+128 recordings, scored out of fold. Restricted research cohorts, figures of whole cohorts only. Paper,
 Sections 2 and 4.
 
 **Result.** On the 994 nights: network line kappa 0.71, formula 0.68, smallest network 0.70.

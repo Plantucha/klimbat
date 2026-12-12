@@ -168,14 +168,14 @@ Averaging seeds adds 0.02 to the feature network. The raw-seconds network alone 
 | body ensemble, released (heart member refitted on twelve corpora) | 0.5585 | not computed | 0.8188 / 0.7611 / 0.5760 / 0.6070 | 0.5945 / 0.7914 / 0.6459 / 0.8054 |
 | formula body ensemble, released | 0.4614 | not computed | 0.6497 / 0.7581 / 0.5774 / 0.4524 | 0.5599 / 0.7398 / 0.5664 / 0.6881 |
 
-These figures come from one descriptive evaluation by the scoring session, made after the models were fixed, under its own written rule: 994 clinic nights per line, no length or label mismatch. The evaluation selected nothing. W wake, L light, D deep, R REM. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed.
+These figures come from one descriptive evaluation by the scoring session, made after the models were fixed, under its own written rule: 994 clinic nights per line, no length or label mismatch. The evaluation selected nothing. W wake, L light, D deep, R REM. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed in that evaluation; Section 4.8 prints per-night quartiles from the later read.
 
 The oximetry ensemble is the most even of the body-signal models across classes. Its deep-sleep recall, 0.64, is the highest of any ensemble in the table, at the lowest deep precision (0.53): it calls deep sleep generously. The closed-form stager keeps the deep recall (0.60) and loses REM (0.44 against 0.58) and wake. With the heart network added, wake recall rises from 0.70 to 0.82 and REM precision from 0.68 to 0.80.
 
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall. The points are those of the batched scoring of the per-class table; for nights scored alone a point moves by 0.006 at most.
 
 ### 4.2 Restricted cohorts
 
@@ -275,7 +275,7 @@ The rows differ in three ways at once: the input (a waveform against two 1 Hz nu
 
 ## 6. Limitations
 
-Four limits bear on how these figures should be read.
+Five limits bear on how these figures should be read.
 
 First, the public cohort is not a clean test of the level of this ensemble. It was read seven times as the ensemble was built (run 71.5). Those reads guided development; the reads of section 4.8 came after the release and selected nothing. Each evaluation had its rule written first, and the seed-confirmed difference of section 4.1 is protected by that rule; but the level, 0.510, is the figure of a cohort that guided development. The restricted cohorts were read later and fewer times, and they are the cleaner estimate. The public cohort also comes from one clinic, so it measures one sensor chain and one scoring practice.
 
@@ -283,7 +283,9 @@ Second, the ensemble is not better than its parts everywhere. It is worse than i
 
 Third, the output has four classes. Light sleep is not split, and the fit corpora were scored under more than one manual; the mapping to four classes hides part of that difference, not all of it.
 
-Fourth, cost and setting. The ensemble needs five passes of the feature network and fifteen of the raw-seconds network per night. And no test here is a home night with a consumer ring and a simultaneous scored EEG: every test night was recorded in a sleep laboratory.
+Fourth, cost and setting. The ensemble needs five passes of the feature network and fifteen of the raw-seconds network per night. And no test here is a home night with a consumer ring and a simultaneous scored EEG: every test signal comes from the oximeter of a sleep study or, in one set, from a research wrist device.
+
+Fifth, the minutes of deep sleep. Kappa does not say how well a model measures the amount of deep sleep of a night. On the clinic set the ensemble's count has a mean absolute error of 31.9 minutes a night (central 95 % 30.2 to 33.6) and the closed-form stager's 33.5 (31.9 to 35.2); one constant guess for every night has 29.7. For the amount of deep sleep of a night both are worse than the constant (folder `benchmarks/n3-duration` of the release; batched outputs, run of 5 December 2026).
 
 ## 7. Reproducibility
 

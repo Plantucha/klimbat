@@ -38,9 +38,9 @@ the corpora, and checksums.
 |---|---|---|
 | "You Snooze, You Win", the PhysioNet/Computing in Cardiology Challenge 2018 | ODC-By 1.0 | scores over all 994 labelled nights; no recording |
 | Sleep-EDF Expanded, the sleep-cassette recordings (Section 4.8 of the EEG paper) | ODC-By 1.0 | scores over all 153 recordings; no recording |
-| Sleep Heart Health Study, MESA sleep exam, MrOS sleep visit | data-use agreement with the National Sleep Research Resource | pooled figures only |
-| Cleveland Family Study | the same, and **non-commercial use only** | pooled figures only |
-| A credentialed wrist-device set | PhysioNet credentialed access, data-use agreement | pooled figures only |
+| Sleep Heart Health Study, MESA sleep exam, MrOS sleep visit | data-use agreement with the National Sleep Research Resource | figures of the pool and of each whole cohort; no value of a night |
+| Cleveland Family Study | the same, and **non-commercial use only** | figures of the pool and of each whole cohort; no value of a night |
+| A credentialed wrist-device set | PhysioNet credentialed access, data-use agreement | figures of the pool and of each whole cohort; no value of a night |
 
 No model here was fitted on any of these. No per-night value of a restricted cohort is published. A reader
 who wants to repeat a restricted evaluation must apply for the same agreement.

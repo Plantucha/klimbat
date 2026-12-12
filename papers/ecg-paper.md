@@ -46,7 +46,7 @@ This paper takes the opposite position on all three. (a) **Open data only.** Eve
 
 My contributions are:
 
-- a heart ensemble with and without a breathing signal (kappa 0.5375 and 0.5162 on unseen clinic nights, as released);
+- a heart ensemble with and without a breathing signal (kappa 0.5357 and 0.5140 on unseen clinic nights scored alone, as released; 0.5375 and 0.5162 in the batched scoring of the tables);
 - the finding that the raw ECG waveform adds to beat features only as a second member of a mean;
 - the closed-form stager (0.4303 as released);
 - the measured worth of a breathing belt (about 0.02 as released; 0.03 with thirteen corpora);
@@ -182,7 +182,7 @@ Without the breathing belt the same construction scores 0.5135, again with thirt
 | body ensemble, released | 0.5585 | not computed | 0.8188 / 0.7611 / 0.5760 / 0.6070 | 0.5945 / 0.7914 / 0.6459 / 0.8054 |
 | formula body ensemble, released | 0.4614 | not computed | 0.6497 / 0.7581 / 0.5774 / 0.4524 | 0.5599 / 0.7398 / 0.5664 / 0.6881 |
 
-These figures come from one descriptive evaluation by the scoring session, made after the models were fixed, under its own written rule: 994 clinic nights per line, no length or label mismatch. The evaluation selected nothing. W wake, L light, D deep, R REM. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed.
+These figures come from one descriptive evaluation by the scoring session, made after the models were fixed, under its own written rule: 994 clinic nights per line, no length or label mismatch. The evaluation selected nothing. W wake, L light, D deep, R REM. Rows marked released are the models refitted on twelve corpora, each evaluated once in run 99; their per-night quartiles were not computed in that evaluation; Section 4.7 prints per-night quartiles from the later read.
 
 - These notes use the released rows. Deep sleep is the weak class of the heart ensemble: half of the scored deep epochs are found (recall 0.55), and nearly two thirds of the called ones are right (precision 0.63). REM is called cautiously (recall 0.59, precision 0.79).
 - The formula loses most on REM (recall 0.42 against 0.59) and wake; its deep recall is close to the network's (0.52 against 0.55).
@@ -193,7 +193,7 @@ These figures come from one descriptive evaluation by the scoring session, made 
 
 ![per-class](figs/perclass-fig.png)
 
-**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall.
+**Figure 1. Recall (circles) and precision (squares) per class on the 994 unseen clinic nights, for seven of the released models and means.** Deep sleep and REM are the hard classes for the models without EEG; the heart formula loses most in REM recall. The points are those of the batched scoring of the per-class table; for nights scored alone a point moves by 0.006 at most.
 
 ### 4.2 Restricted cohorts
 
@@ -283,7 +283,7 @@ For a strap with no belt, breathing estimated from the R-wave height adds 0.0035
 
 ![levers](figs/ecg-fig-levers.png)
 
-**Figure 2. Every tested change to the heart ensemble, with its 95 % interval.** Blue: read once on unseen nights. Grey: out of fold on the fit corpora. An open marker has no interval in this figure. Every row is from the experiments with thirteen corpora, before the refit on twelve.
+**Figure 2. Tested changes to the heart ensemble, with their 95 % intervals.** Section 4.4 names further changes that failed; three of them are not drawn. Blue: read once on unseen nights. Grey: out of fold on the fit corpora. An open marker has no interval in this figure. Every row is from the experiments with thirteen corpora, before the refit on twelve.
 
 ### 4.5 How much night the net uses
 
@@ -391,6 +391,8 @@ The third test was the large one. On a restricted family cohort scored blind by 
 One clinic challenge set carries the estimate, and its population is referred patients with one night each. The restricted-cohort table belongs to the earlier ensemble; the present ensemble was read there on 7 December 2026 and is below its feature member (Section 4.2). The ECG lead differs between corpora and I made no per-lead analysis beyond a label-free look at 40 nights a cohort (Section 4.2). I report four classes and no five-class figure. The waveform network is small and its settings were a first guess, so its row is a floor for that route. No home-recorded strap night with labels exists in my data: the strap ensemble is a clinic ECG read without the belt, not a strap recording. The closed-form stager's gain over its predecessor is small, and it is weaker on one apnoea corpus. Deep sleep is the weak class of the released heart ensemble (recall 0.55). The strap ensemble is weakest on wake and the formula on REM.
 
 *A window rule of the breathing-effort block (added 9 December 2026).* In the breathing-effort block the released code computes a window of 150 s or 300 s when at least half of its samples are measured, and it sets the absent samples to zero. Under the stricter rule, that a window counts only when every sample is measured, no feature changes on the data that carry the fit and the estimate. A count without labels on the feature tables of the thirteen fit corpora (688 nights, 227 of them with an effort series) found no cell that becomes absent, and the tables under the two rules are equal byte for byte. On the 994 clinic nights the two rules give the same tables by construction: the belt of that set is stored as integers, so every sample of every window holds a value. The fitted models and the clinic figures therefore stand under either rule. I made no such count on the restricted cohorts of Section 4.2. The stricter rule goes into the feature code with the next version.
+
+*Minutes of deep sleep.* Kappa does not say how well a model measures the amount of deep sleep of a night. On the clinic set the count of the heart ensemble has a mean absolute error of 28.9 minutes a night (central 95 % 27.3 to 30.5), that of the strap ensemble 29.7 (28.0 to 31.3) and that of the closed-form stager 29.2 (27.7 to 30.8), against 29.7 for one constant guess for every night. None of the three is apart from the guess (folder `benchmarks/n3-duration` of the release; batched outputs, run of 5 December 2026).
 
 ## 7 Reproducibility
 

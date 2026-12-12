@@ -28,11 +28,11 @@ The published figures also rest on test data that no model was fitted on. The fu
 
 | cohort | archive | terms | what is published |
 |---|---|---|---|
-| Sleep Heart Health Study (SHHS), visits 1 and 2 | National Sleep Research Resource | data-use agreement | pooled figures only |
-| Multi-Ethnic Study of Atherosclerosis (MESA), sleep exam | National Sleep Research Resource | data-use agreement | pooled figures only |
-| Osteoporotic Fractures in Men Study (MrOS), sleep visit | National Sleep Research Resource | data-use agreement | pooled figures only |
-| Cleveland Family Study (CFS) | National Sleep Research Resource | data-use agreement, non-commercial use only | pooled figures only |
-| A credentialed wrist-device set, named in the heart and oximeter papers | PhysioNet, credentialed access | data-use agreement | pooled figures only |
+| Sleep Heart Health Study (SHHS), visits 1 and 2 | National Sleep Research Resource | data-use agreement | figures of the pool and of each whole cohort; no value of a night |
+| Multi-Ethnic Study of Atherosclerosis (MESA), sleep exam | National Sleep Research Resource | data-use agreement | figures of the pool and of each whole cohort; no value of a night |
+| Osteoporotic Fractures in Men Study (MrOS), sleep visit | National Sleep Research Resource | data-use agreement | figures of the pool and of each whole cohort; no value of a night |
+| Cleveland Family Study (CFS) | National Sleep Research Resource | data-use agreement, non-commercial use only | figures of the pool and of each whole cohort; no value of a night |
+| A credentialed wrist-device set, named in the heart and oximeter papers | PhysioNet, credentialed access | data-use agreement | figures of the pool and of each whole cohort; no value of a night |
 
 No weight, coefficient or per-night value in this release comes from these cohorts. The results on the Cleveland Family Study are reported under its non-commercial terms.
 
