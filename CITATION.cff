@@ -31,7 +31,7 @@ authors:
   - family-names: Planicka
     given-names: Michal
     orcid: https://orcid.org/0009-0008-3501-3596
-version: 0.4.1
+version: 0.4.2
 date-released: "2026-12-12"
 license:
   - Apache-2.0

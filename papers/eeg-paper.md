@@ -4,7 +4,7 @@ Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat, the name of this set of small sleep stagers, is the Czech word for "to nod off".*
 
-DOI of this paper, all versions: [10.5281/zenodo.24862550](https://doi.org/10.5281/zenodo.24862550). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 6, of 12 December 2026; the earlier versions are listed on the page of that DOI.
+DOI of this paper, all versions: [10.5281/zenodo.24862550](https://doi.org/10.5281/zenodo.24862550). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 7, of 12 December 2026, and it goes with version 0.4.2 of the code; the earlier versions are listed on the page of that DOI.
 
 ## Summary in plain words
 
