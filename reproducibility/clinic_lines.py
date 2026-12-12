@@ -9,7 +9,9 @@
 
 --tables   one folder of input tables as loader/build-cache.mjs writes them: <id>.<tag>.json and <id>.<tag>.f32.
            Tags read: oxy1 and u54 (oximeter line); ecg2r, rsp and e70 (heart line); ecg2r (strap line).
---weights  the unpacked release archives, the folder that holds MANIFEST.json
+--weights  the unpacked release archives, the folder that holds MANIFEST.json. A member is the mean of ALL its
+           weight files: the script stops when a folder does not hold exactly the files that MANIFEST.json lists
+           for it. It does not check their checksums; `networks/check_networks.py --weights` does.
 --out      one folder per line is written into it: <out>/<line>/<id>.post.f32, Float32, epochs x 4
            (wake, light, deep, REM). This is the form that evaluation/score.py reads.
 --waves    a folder of <id>.npy, epochs x 3840: one ECG lead after networks/klimbat_nets.prepare_wave. The heart
@@ -24,6 +26,9 @@ plain mean of its files; a line is formed as networks/README.md says:
     strap    (F + W) / 2        body  (M + O) / 2, O = the oximeter line
 So the figures to compare are those of nights scored alone
 (pre-statements/2026-12-06-nights-scored-alone.result.md), not the batched figures of the first tables.
+
+It forms no EEG line: no released script takes the EEG tables of the clinic set to the posteriors of the EEG
+network line, of the formula or of the smallest network. It does not make the wave files of `--waves` either.
 
 This script reads no human stage: of a table's .json it parses only the part before "labels". It computes no
 score. The last lines it prints are the score.py commands. A night that lacks a table of the line, or whose
@@ -41,6 +46,7 @@ LINES = ('oximeter', 'body', 'heart', 'strap')
 NEEDS = {'oximeter': ('O',), 'body': ('M', 'O'), 'heart': ('M', 'W'), 'strap': ('S', 'W')}
 TAGS = {'O': ('oxy1', 'u54'), 'M': ('ecg2r', 'rsp', 'e70'), 'S': ('ecg2r',), 'W': ()}
 TAG_OF_LINE = {'oximeter': 'oxy1', 'body': 'ecg2r', 'heart': 'ecg2r', 'strap': 'ecg2r'}
+SERIES = {'u54': ('spo2', 'pulse'), 'e70': ('ihr', 'ramp', 'resp')}   # the series of a per-second table, in the order the networks read them
 
 
 def head(path):
@@ -83,6 +89,9 @@ def series(folder, nid, tag, count, scale):
     if t is None: return None
     X = t[0]
     if X.shape[1] < count * 30: raise SystemExit('night %s: table %s has %d columns, under %d x 30' % (nid, tag, X.shape[1], count))
+    want = ['sec.%s.s%02d' % (nm, k) for nm in SERIES[tag][:count] for k in range(30)]
+    if len(SERIES[tag]) < count or list(t[1][:len(want)]) != want:
+        raise SystemExit('night %s: the first %d columns of table %s are not the series %s, second by second' % (nid, count * 30, tag, ', '.join(SERIES[tag][:count])))
     return np.stack([scale(X[:, c * 30:(c + 1) * 30].reshape(-1).astype(np.float64)) for c in range(count)]), len(X)
 
 
@@ -103,9 +112,16 @@ def main():
     need = {p for l in lines for p in NEEDS[l]}
     if not lines: print('nothing to form'); return 1
 
+    if not os.path.exists(os.path.join(weights, 'MANIFEST.json')): raise SystemExit('no MANIFEST.json in %s: it says which weight files a member has' % weights)
+    listed = [m['file'] for m in json.load(open(os.path.join(weights, 'MANIFEST.json'), encoding='utf-8'))['files']]
+
     def files(sub):
         f = sorted(glob.glob(os.path.join(weights, sub, '*.safetensors')))
-        if not f: raise SystemExit('no weight file in %s' % os.path.join(weights, sub))
+        want = sorted(os.path.basename(p) for p in listed if os.path.dirname(p) == sub)
+        if not want: raise SystemExit('MANIFEST.json lists no weight file in %s' % sub)
+        if [os.path.basename(p) for p in f] != want:
+            raise SystemExit('%s holds %d weight files; MANIFEST.json lists %d, and not the same names. A member is the mean of all its files: unpack the whole archive'
+                             % (os.path.join(weights, sub), len(f), len(want)))
         return f
     cfg = lambda sub: json.load(open(os.path.join(weights, sub, 'config.json'), encoding='utf-8'))
     feat = lambda sub: (cfg(sub), [N.load_feature_net(p, cfg(sub)) for p in files(sub)])

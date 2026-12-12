@@ -43,7 +43,12 @@ I would rather say this plainly than let a reader find it out.
   decimals, 919,246 epochs), and the four lines are written for all 994 nights. What was not checked in this
   form: the raw-seconds and waveform members against their stored posteriors, and the scores of the four lines
   from this script end to end. The script does not make the wave files of the waveform member (`--waves`, one
-  lead after `klimbat_nets.prepare_wave`); without them it forms the oximeter and body lines only.
+  lead after `klimbat_nets.prepare_wave`); without them it forms the oximeter and body lines only. It forms
+  no EEG line: the EEG tables of the clinic set can be built (`l72`, `g72`), and the evaluators and the
+  network code are released, but no released script takes those tables to the posteriors of the EEG network
+  line, of the formula and of the smallest network on all nights. So of the four papers' clinic figures, a
+  reader can form those of the oximeter and body lines with released scripts alone. The script needs every
+  weight file that `MANIFEST.json` lists for a member and stops on a folder that holds fewer or others.
 - **The scores on restricted cohorts.** They need the same data-use agreements. The papers print figures
   of the pool and of each whole cohort, and no per-night value is published.
 - **The out-of-fold tables on the fit corpora** need level 5.
