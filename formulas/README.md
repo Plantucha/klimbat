@@ -8,6 +8,10 @@ Three sleep stagers that are tables of numbers. No neural network is needed to r
 | `heart/` | heartbeat times, and a breathing belt when there is one | `ecg-two-pass-f8o8-lab-2026-12-03.json` | 14,668 |
 | `oximeter/` | blood oxygen and pulse rate, once a second | `oxy-two-pass-f4-dis-2026-11-24.json` | 2,300 |
 
+The heart file stores, beside its coefficients, 722 scaling constants (a mean and a spread for each of the 361
+inputs of its first pass) and 8 signs. The count of 14,668 leaves them out. Its second pass is a plain
+softmax formula with no second-order part.
+
 Each folder holds three things.
 
 - **The model file.** JSON. It names its inputs, gives the rule in words, and holds every coefficient.

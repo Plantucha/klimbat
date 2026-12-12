@@ -122,8 +122,8 @@ python p75n.py --cache $CACHE --cohorts $EEG --blind-cohorts challenge --teacher
 Three things these two commands lean on are not in this folder. `--model` is the fit's own saved file of a
 feature network, not the `.safetensors` release file. The oximeter teacher folder holds out-of-fold posteriors of
 the same feature network design: five fold fits on `$OXI`, merged with `ens46.py`. The teacher folder of the
-smallest EEG network was built from the posteriors of the EEG feature networks and of a later model on top of
-them (run record 79 and 88); the tool that built it is not included. `--expect-files` is a guard on the number
+smallest EEG network holds the posteriors of a small head on a frozen open-licensed pretrained encoder
+(run records 79 and 88; EEG paper, Section 3.4); the tool that built it is not included. `--expect-files` is a guard on the number
 of night files and holds for my copy of the corpora.
 
 The raw-seconds scripts (`unet66.py` and the three after it) carry a default corpus list from an earlier

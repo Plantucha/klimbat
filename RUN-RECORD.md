@@ -29,7 +29,8 @@ the numbers of that notebook, so the gaps in the numbering are real.
   written as a dated amendment, before the next number was read.
 - The corpora that no fit saw were loaded without their labels. A separate scoring step, which did no
   fitting, read each result once. The clinic set was scored for more than one result; the papers list
-  every read.
+  the reads up to 3 December 2026 in their Appendix A, and the folders `pre-statements` and
+  `benchmarks/n3-duration` hold the texts of the later ones.
 - A run that failed its rule was recorded and not repeated with another setting until it passed.
 
 ## Choices the code points to
