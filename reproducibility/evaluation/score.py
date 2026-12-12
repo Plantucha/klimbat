@@ -15,6 +15,7 @@
 Prints, over the epochs that have a human stage:
   kappa               Cohen's kappa of all epochs of all nights taken together, four classes
   95 % interval       the central 95 % of that kappa over nights drawn again with replacement
+                      (the papers draw persons; that is the same where each person has one night)
   per-night kappa     lower quartile, median, upper quartile (nights with one human class are left out)
   recall, precision   per class
   the confusion table rows = human stage, columns = stager
@@ -44,11 +45,14 @@ def read_night(tables, out, base):
     if 'skipped' in meta: return None
     nid = meta['id']; lab = np.array(meta['labels'], np.int64)
     ps = os.path.join(out, nid + '.stages.txt'); pp = os.path.join(out, nid + '.post.f32')
-    if os.path.exists(ps): pred = np.array(['WLDR'.index(c) for c in open(ps).read().strip()], np.int64)
+    if os.path.exists(ps):
+        s = open(ps).read().strip(); odd = sorted(set(s) - set('WLDR'))
+        if odd: raise SystemExit('%s: the stages file holds %s; this script scores the letters W L D R only' % (nid, ' '.join(repr(c) for c in odd)))
+        pred = np.array(['WLDR'.index(c) for c in s], np.int64)
     elif os.path.exists(pp): pred = np.fromfile(pp, '<f4').reshape(-1, 4).argmax(1)
     else: return None
     if len(pred) != len(lab): raise SystemExit('%s: %d epochs in the output, %d in the table' % (nid, len(pred), len(lab)))
-    return confusion(lab, pred)
+    return nid, confusion(lab, pred)
 
 
 def main():
@@ -56,7 +60,14 @@ def main():
     if len(a) < 2: print(__doc__); return 2
     tables, out = a[0], a[1]; tag = opt('--tag', None); seed = int(opt('--seed', 1)); draws = int(opt('--draws', 2000))
     files = sorted(glob.glob(os.path.join(tables, '*.%s.json' % tag if tag else '*.json')))
-    Cs = [c for c in (read_night(tables, out, os.path.basename(f)[:-5]) for f in files) if c is not None]
+    got = {}; twice = 0
+    for f in files:
+        r = read_night(tables, out, os.path.basename(f)[:-5])
+        if r is None: continue
+        if r[0] in got: twice += 1; continue
+        got[r[0]] = r[1]
+    if twice: print('note: %d tables belong to a night that another table already gave; each night is counted once (name a --tag to choose the table)' % twice)
+    Cs = list(got.values())
     if not Cs: print('no night has both a table and an output'); return 1
     Cs = np.stack(Cs); C = Cs.sum(0)
     print('nights %d, scored epochs %d' % (len(Cs), C.sum()))

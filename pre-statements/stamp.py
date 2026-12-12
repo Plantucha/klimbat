@@ -55,7 +55,8 @@ def ca_args():
         if os.path.isdir(d): return ['-CApath', d]
     import ssl
     f = ssl.get_default_verify_paths().cafile
-    return ['-CAfile', f] if f else []
+    if not f: sys.exit('stamp: no certificate store of the system was found, so no stamp can be verified')
+    return ['-CAfile', f]
 
 
 def run(args, data=None):

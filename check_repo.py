@@ -21,7 +21,7 @@ def files():
 
 def anchors(path):
     t = open(path, encoding="utf-8").read()
-    return {re.sub(r"[^a-z0-9 \-]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ +(.*)$", t, flags=re.M)}
+    return {re.sub(r"[^a-z0-9 _\-]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ +(.*)$", t, flags=re.M)}
 
 
 def main():

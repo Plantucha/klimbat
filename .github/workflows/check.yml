@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the tags too: check_repo.py compares CITATION.cff with the newest tag
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -29,7 +31,7 @@ jobs:
         run: python check_repo.py
       - name: JavaScript syntax
         run: |
-          for f in $(git ls-files '*.mjs' | grep -v 'strap-effort.excerpt.mjs'); do node --check "$f"; done
+          for f in $(git ls-files '*.mjs' '*.js' | grep -v 'strap-effort.excerpt.mjs'); do node --check "$f"; done
       - name: Feature code against known answers
         run: |
           node features/check_features.mjs
