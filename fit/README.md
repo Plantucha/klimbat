@@ -145,6 +145,10 @@ records' labels for the variants of the formula.
 - `seqnet63.py` and `seqnet72.py` put the nights of one person in one fold by a rule on the name of the night
   (`fold_of`, with `--group-subjects`). The rule has no entry for the MIT-BIH polysomnographic set. Two pairs of its
   records carry one number with the letters `a` and `b`, and each pair falls in two folds.
+- The loader writes 631 heart tables for the twelve released corpora, and the fits use 630 nights. The
+  difference is the label gate of `seqnet63.py` (`label_gate`): it refuses a night whose labels put more than
+  half of the sleep in REM or less than a fifth in light sleep. It refused one night of the CAP sleep
+  database. `LABEL_GATE=0` in the environment turns the gate off; the released fits ran with it on.
 - `ens46.py` writes its output folder before it tests that no fit night is in more than one fold. A run that ends
   with that refusal leaves its files behind. Do not use them.
 
