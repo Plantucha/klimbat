@@ -6,8 +6,9 @@
 
     python reproducibility/reproduce.py --paper eeg|ecg|oximeter|body [options]
 
-Without options it needs no data and no graphics card. It runs every check that belongs to the paper and
-prints each table and figure of the paper with what it rests on.
+Without options it needs no data and no graphics card. It runs the checks of the repository that need no
+data and prints each table and figure of the paper with what it rests on. It ends as failed when a check fails,
+when no check could run, or when `--data` was given and no file was compared.
 
 options
   --data DIR      a folder with the open corpora you have, one entry per corpus named by its key
@@ -27,6 +28,7 @@ import argparse, hashlib, json, os, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 LINES = {'eeg': ['eeg'], 'ecg': ['heart'], 'oximeter': ['oximeter'], 'body': ['heart', 'oximeter']}
 OUT = []
+SKIPPED = []
 
 
 def say(s=''):
@@ -44,7 +46,7 @@ def have(mod):
 def run(title, cmd, needs=()):
     for kind, what in needs:
         if (kind == 'py' and not have(what)) or (kind == 'exe' and not shutil.which(what)):
-            say('| %s | skipped: needs %s |' % (title, what)); return None
+            say('| %s | skipped: needs %s |' % (title, what)); SKIPPED.append(title); return None
     t = time.time(); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     last = (r.stdout.strip().splitlines() or [''])[-1][:90]
     say('| %s | %s (%.0f s) %s |' % (title, 'pass' if r.returncode == 0 else '**FAIL**', time.time() - t, last))
@@ -58,11 +60,17 @@ def checks(paper, weights):
     res.append(run('feature code against known answers', ['node', 'features/check_features.mjs'], [('exe', 'node')]))
     res.append(run('per-second series against known answers', ['node', 'features/seconds/check_seconds.mjs'], [('exe', 'node')]))
     res.append(run('formulas against their stored outputs', [py, 'formulas/check_vectors.py'], [('py', 'numpy')]))
+    res.append(run('formulas in JavaScript against the same stored outputs', ['node', 'formulas/check_vectors.mjs'], [('exe', 'node')]))
     res.append(run('absent sensors, drop-outs, filler values', [py, 'tests/missing_signal.py'], [('py', 'numpy'), ('exe', 'node')]))
     if paper == 'eeg' and not weights:
         res.append(run('smallest EEG network against its stored answer', [py, 'networks/check_networks.py'], [('py', 'torch')]))
     if weights:
         res.append(run('every released weight file (checksum, shape, parameter count, one run)', [py, 'networks/check_networks.py', '--weights', weights], [('py', 'torch')]))
+    res.append(run('deep-sleep duration benchmark (its own known answers)', [py, 'benchmarks/n3-duration/n3_duration.py', '--selftest'], [('py', 'numpy')]))
+    res.append(run('reader of the clinic test set and the copied beat detector (a made-up record)', [py, 'tests/clinic_set_reader.py'], [('py', 'numpy'), ('exe', 'node')]))
+    res.append(run('a fit script reads the folder the loader builds (synthetic nights)', [py, 'tests/fit_reads_loader.py'], [('py', 'numpy'), ('py', 'torch'), ('exe', 'node')]))
+    res.append(run('time stamps of the pre-statements: signers, file hashes, order (no network)', [py, 'pre-statements/stamp.py', 'verify'], [('exe', 'openssl')]))
+    res.append(run('repository: links, licence lines, private paths, paper pages', [py, 'check_repo.py']))
     say(); return [r for r in res if r is not None]
 
 
@@ -106,27 +114,30 @@ def corpora(paper, a):
     say('## 3 The open corpora: recording -> prepared night -> input table'); say()
     say('Each file I build is compared with its SHA-256 in `loader/expected/`. "not built" counts files of that list that this run did not make (a corpus cut by `--limit`, or a refused night).'); say()
     say('| corpus | step | same | different | not built |'); say('|---|---|---|---|---|')
-    lim = ['--limit', str(a.limit)] if a.limit else []; bad = 0
+    lim = ['--limit', str(a.limit)] if a.limit else []; bad = 0; found = 0; compared = {}; fails = []
     def row(key, what, res):
         nonlocal bad
-        if res is None: say('| %s | %s | no checksum list | | |' % (key, what)); return
-        bad += res[1]; say('| %s | %s | %d | %s | %d |' % (key, what, res[0], '**%d**' % res[1] if res[1] else '0', res[2]))
+        if res is None: say('| %s | %s | no checksum list | | |' % (key, what)); return 0
+        bad += res[1]; compared[key] = compared.get(key, 0) + res[0] + res[1]
+        say('| %s | %s | %d | %s | %d |' % (key, what, res[0], '**%d**' % res[1] if res[1] else '0', res[2])); return res[0] + res[1]
     for key, c in M['corpora'].items():
         wanted = (('heart' in LINES[paper] and c['heart']) or ('oximeter' in LINES[paper] and c['oximeter']) or ('eeg' in LINES[paper] and c['eeg']))
         if not wanted: continue
         src = os.path.join(os.path.abspath(a.data), key)
         if not os.path.exists(src): say('| %s | not in --data: %s | | | |' % (key, c['folder'])); continue
-        prep = src
+        prep = src; found += 1; compared.setdefault(key, 0)
         if c['prep']:
             prep = os.path.join(work, 'prepared', key); os.makedirs(prep, exist_ok=True)
             rc = step([sys.executable, os.path.join('loader', 'prep', c['prep'][0])] + [x.format(src=src, out=prep) for x in c['prep'][1:]], log)
             row(key, 'prepared night' + ('' if rc == 0 else ' (the script ended with an error, see the log)'), compare(prep, os.path.join(E, 'prepared-%s.sha256' % key)))
+            if rc: fails.append('%s: the script that prepares the nights ended with an error' % key)
         jobs = []
         if 'heart' in LINES[paper] and c['heart']: jobs += [(k, key, key, c.get('heart_options', [])) for k in ('h1', 'h2', 'h3')]
         if 'oximeter' in LINES[paper] and c['oximeter']: jobs += [(k, key, key, []) for k in ('o1', 'o2')]
         eeg = os.path.join(work, 'eeg')
         if 'eeg' in LINES[paper] and c['eeg']:
             rc = step([sys.executable, os.path.join('loader', 'prep', c['eeg_prep'][0])] + [x.format(src=src, prep=prep, eeg=eeg) for x in c['eeg_prep'][1:]] + lim, log)
+            if rc: fails.append('%s: the script that writes the EEG derivation files ended with an error' % key)
             for folder in sorted(set(v['cohort'] for v in c['eeg'])):
                 name = 'boas' if folder == 'boaspsg' else folder
                 row(key, 'EEG derivation files of `%s`' % name, compare(os.path.join(eeg, name), os.path.join(E, 'eeg-%s.sha256' % name), ('.f32',)))
@@ -135,9 +146,16 @@ def corpora(paper, a):
             t = M['tables'][k]; job = '%s-%s' % (k, pool); cache = os.path.join(work, 'tables', job)
             cmd = ['node', os.path.join('loader', 'build-cache.mjs'), '--cohort', cohort, '--dir', prep, '--cache', cache, '--blocks', t['blocks'], '--tag', t['tag']] + t['options'] + extra + lim
             if t['needs_tepna'] and a.tepna: cmd += ['--tepna', os.path.abspath(a.tepna)]
-            step(cmd, log); row(key, 'table `%s` (`%s`)' % (t['tag'], job), compare(os.path.join(cache, cohort), os.path.join(E, 'table-%s.sha256' % job)))
-    say(); say('Log of every command: `%s`.' % os.path.relpath(log, ROOT)); say()
-    return bad
+            rc = step(cmd, log)
+            if not row(key, 'table `%s` (`%s`)' % (t['tag'], job), compare(os.path.join(cache, cohort), os.path.join(E, 'table-%s.sha256' % job))) and rc:
+                fails.append('%s: the loader ended with an error on table `%s` and no file of it was compared' % (key, job))
+    if not found: fails.append('no corpus of this paper is in `--data`: nothing was compared')
+    fails += ['%s: the corpus is in `--data` and no file of it was compared' % k for k, v in compared.items() if not v]
+    say()
+    for f in fails: say('**Failed:** %s.' % f)
+    if fails: say()
+    say('Log of every command: `%s`.' % os.path.relpath(log, ROOT)); say()
+    return bad, len(fails)
 
 
 def main():
@@ -148,13 +166,15 @@ def main():
     a = ap.parse_args()
     say('# Reproduction report: the %s paper' % a.paper); say()
     say('Made by `reproducibility/reproduce.py` on %s, Python %s.' % (time.strftime('%Y-%m-%d'), sys.version.split()[0])); say()
-    res = checks(a.paper, a.weights); tables(a.paper); bad = 0
-    if a.data: bad = corpora(a.paper, a)
+    res = checks(a.paper, a.weights); tables(a.paper); bad = fails = 0
+    if a.data: bad, fails = corpora(a.paper, a)
     else: say('## 3 The open corpora'); say(); say('Not run: give `--data DIR` to rebuild the input tables from the corpora you have.'); say()
     if a.figures:
         say('## 4 Figures'); say(); say('| step | result |'); say('|---|---|'); run('papers/figs/make_figures.py', [sys.executable, 'papers/figs/make_figures.py'], [('py', 'matplotlib')]); say()
-    ok = all(res) and not bad
-    say('**Result: %s.** %d checks ran, %d passed%s.' % ('everything that ran agrees' if ok else 'SOMETHING DIFFERS, see above', len(res), sum(res), '; %d built files differ from their checksum' % bad if bad else ''))
+    ok = bool(res) and all(res) and not bad and not fails
+    what = 'everything that ran agrees' if ok else ('NO CHECK RAN' if not res else 'SOMETHING DIFFERS OR DID NOT RUN, see above')
+    say('**Result: %s.** %d checks ran, %d passed, %d skipped for a missing tool%s%s.' % (what, len(res), sum(res), len(SKIPPED),
+        '; %d built files differ from their checksum' % bad if bad else '', '; %d step(s) of the corpus part failed or compared nothing' % fails if fails else ''))
     if a.report: open(a.report, 'w', encoding='utf-8').write('\n'.join(OUT) + '\n')
     return 0 if ok else 1
 

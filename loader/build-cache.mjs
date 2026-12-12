@@ -766,7 +766,11 @@ function main() {
     setBeatStep(a['beat-step']);
   }
   if (a['fit-rate']) FIT_RATE = true;
-  if (a['no-labels']) NO_LABELS = true;
+  if (a['no-labels']) {
+    // only the reader of the corpus "challenge" honours the flag; every other reader would open its stage files all the same
+    if (a.cohort !== 'challenge') throw new Error(`--no-labels is for the corpus "challenge" only: the reader of "${a.cohort}" opens its stage files`);
+    NO_LABELS = true;
+  }
   mkdirSync(join(a.cache, a.cohort), { recursive: true });
   const ids = COHORTS[a.cohort].list(a.dir).slice(0, a.limit ? +a.limit : undefined),
     step = a.shards ? +a.shards : 1,

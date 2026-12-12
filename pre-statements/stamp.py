@@ -32,9 +32,16 @@ says whether the proof is a proof of this file and whether it names a Bitcoin bl
 
 A file changed after its stamp fails every check.
 
+Order. NAME.result.md is the result of the read that NAME.md states. `verify` reads the time of every stamp and
+fails unless every verified stamp of a result is later than every verified stamp of its pre-statement; where both
+proofs name a Bitcoin block, the block of the result must not be lower. A note (NAME.note-N.md) is checked as a
+file and takes no part in the order: a note can be written before or after the read, and says which. A stamp over
+another hash than SHA-256 fails, and so does a file with no Bitcoin proof file. A proof that still waits for a
+block passes and is counted apart in the last lines.
+
 Needs Python 3 and the `openssl` program; `stamp` and `upgrade` also use the `ots` program when it is
 installed. Exit code 0 when every check holds."""
-import glob, hashlib, os, re, subprocess, sys, tempfile, urllib.request
+import datetime, glob, hashlib, os, re, subprocess, sys, tempfile, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SERVICES = {'digicert': 'http://timestamp.digicert.com', 'sectigo': 'http://timestamp.sectigo.com'}
@@ -61,6 +68,44 @@ def check(path, tsr):
     t = run(['-reply', '-in', tsr, '-text']).stdout.decode('utf-8', 'replace')
     m = re.search(r'Time stamp: (.+)', t); h = re.search(r'Hash Algorithm: (\S+)', t)
     return r.returncode == 0 and b'Verification: OK' in r.stdout, (m.group(1).strip() if m else '?'), (h.group(1) if h else '?')
+
+
+MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+RESULT = '.result.md'
+
+
+def stamp_time(text):
+    """The time of a stamp as openssl prints it ("Dec  6 11:11:52 2026 GMT", with or without a fraction of a second),
+    in UTC; None when it does not have that form."""
+    m = re.fullmatch(r'([A-Z][a-z]{2}) +(\d{1,2}) (\d\d):(\d\d):(\d\d)(?:\.\d+)? (\d{4}) GMT', text.strip())
+    if not m or m.group(1) not in MONTHS: return None
+    try: return datetime.datetime(int(m.group(6)), MONTHS.index(m.group(1)) + 1, *(int(m.group(i)) for i in (2, 3, 4, 5)))
+    except ValueError: return None
+
+
+def with_pre(paths):
+    """The paths, and for each result text among them its pre-statement, so that the order can be checked."""
+    out = list(paths)
+    for p in paths:
+        pre = p[:-len(RESULT)] + '.md'
+        if p.endswith(RESULT) and pre not in out and os.path.exists(pre): out.append(pre)
+    return out
+
+
+def order_problems(times, blocks):
+    """(pairs, problems). times: {file name: [time of each verified stamp]}; blocks: {file name: lowest Bitcoin block
+    of its proof, or None}. One problem for each result text that its stamps do not prove later than its pre-statement."""
+    pairs, out = 0, []
+    for name in sorted(times):
+        if not name.endswith(RESULT): continue
+        pre = name[:-len(RESULT)] + '.md'; pairs += 1
+        if not times[name] or not times.get(pre):
+            out.append(f'{name}: no verified stamp time of the result or of its pre-statement {pre}')
+        elif not max(times[pre]) < min(times[name]):
+            out.append(f'{name}: its earliest stamp ({min(times[name])}) is not later than the latest stamp of {pre} ({max(times[pre])})')
+        elif blocks.get(pre) is not None and blocks.get(name) is not None and blocks[name] < blocks[pre]:
+            out.append(f'{name}: its Bitcoin block {blocks[name]} is lower than block {blocks[pre]} of {pre}')
+    return pairs, out
 
 
 def signer(tsr):
@@ -231,9 +276,9 @@ def ots_check(path):
 
 
 def verify(paths):
-    bad = n = 0
+    bad = n = waits = 0; times, blocks = {}, {}
     for p in paths:
-        stamps = sorted(glob.glob(glob.escape(p) + '.*.tsr'))
+        stamps = sorted(glob.glob(glob.escape(p) + '.*.tsr')); times[os.path.basename(p)] = []; blocks[os.path.basename(p)] = None
         if not stamps: bad += 1; print(f'  FAIL  {os.path.basename(p)}: no stamp'); continue
         sha = hashlib.sha256(open(p, 'rb').read()).hexdigest(); orgs = set()
         for s in stamps:
@@ -242,14 +287,24 @@ def verify(paths):
             elif org is None: ok = False; why = 'the stamp does not name one signing organization'
             elif name not in PINS: ok = False; why = 'no organization is pinned to this name'
             elif org != PINS[name]: ok = False; why = f'"{org}" signed it, not "{PINS[name]}"'
-            else: orgs.add(org); why = f'signed by {org}'
+            elif alg.lower() != 'sha256': ok = False; why = f'the stamp is over a {alg} hash, not SHA-256'
+            elif stamp_time(when) is None: ok = False; why = 'the time of the stamp cannot be read'
+            else: orgs.add(org); times[os.path.basename(p)].append(stamp_time(when)); why = f'signed by {org}'
             bad += not ok
             print('  %-4s %s  %s  %s  sha256 %s  %s' % ('ok' if ok else 'FAIL', os.path.basename(p), name, when, sha[:16], why))
         if len(orgs) < MIN_AUTHORITIES:
             bad += 1; print(f'  FAIL  {os.path.basename(p)}: verified stamps of {len(orgs)} organization(s); {MIN_AUTHORITIES} different ones sign each file')
-        if os.path.exists(p + '.ots'):
-            ok, state = ots_check(p); n += 1; bad += not ok
-            print('  %-4s %s  bitcoin  %s' % ('ok' if ok else 'FAIL', os.path.basename(p), state))
+        if not os.path.exists(p + '.ots'):
+            bad += 1; print(f'  FAIL  {os.path.basename(p)}: no Bitcoin proof file (.ots)'); continue
+        ok, state = ots_check(p); n += 1; bad += not ok
+        m = re.match(r'Bitcoin block (\d+) claimed', state)
+        if ok and m: blocks[os.path.basename(p)] = int(m.group(1))
+        elif ok: waits += 1
+        print('  %-4s %s  bitcoin  %s' % ('ok' if ok else 'FAIL', os.path.basename(p), state))
+    pairs, problems = order_problems(times, blocks); bad += len(problems)
+    for line in problems: print('  FAIL  order  ' + line)
+    print(f'stamp: order: {pairs - len(problems)} of {pairs} result texts are stamped later than their pre-statements')
+    if waits: print(f'stamp: {waits} Bitcoin proof(s) wait for a block: run `upgrade` some hours after the stamp')
     return bad, n
 
 
@@ -280,6 +335,16 @@ def selftest():
     ok['refused: an unknown operation'] = not ots_state(head + b'\x55' + pend, sha)[0]
     ok['refused: a block tied to a value that is not 32 bytes'] = not ots_state(head + b'\xf0' + vu(1) + b'x' + block, sha)[0]
     ok['refused: a wrong header'] = not ots_state(b'\x01' + good_pending[1:], sha)[0]
+    T = lambda s: datetime.datetime(2026, 1, 1, 0, 0, s)
+    ok['a stamp time is read, with and without a fraction of a second'] = (stamp_time('Dec  6 11:11:52 2026 GMT') == datetime.datetime(2026, 12, 6, 11, 11, 52)
+                                                                             == stamp_time('Dec 6 11:11:52.250 2026 GMT'))
+    ok['refused: a time of another form'] = stamp_time('Dec  6 2026') is None and stamp_time('Foo  6 11:11:52 2026 GMT') is None and stamp_time('?') is None
+    ok['a result stamped later than its pre-statement passes'] = order_problems({'a.md': [T(1), T(2)], 'a.result.md': [T(3), T(4)], 'a.note-1.md': [T(9)]}, {}) == (1, [])
+    ok['refused: a result with a stamp that is not later'] = len(order_problems({'a.md': [T(1), T(3)], 'a.result.md': [T(3), T(4)]}, {})[1]) == 1
+    ok['refused: a result with no pre-statement, or with no verified stamp'] = (len(order_problems({'a.result.md': [T(3)]}, {})[1]) == 1
+                                                                                 and len(order_problems({'a.md': [T(1)], 'a.result.md': []}, {})[1]) == 1)
+    ok['refused: a result in a lower Bitcoin block than its pre-statement'] = (len(order_problems({'a.md': [T(1)], 'a.result.md': [T(2)]}, {'a.md': 900, 'a.result.md': 899})[1]) == 1
+                                                                                and order_problems({'a.md': [T(1)], 'a.result.md': [T(2)]}, {'a.md': 900, 'a.result.md': 900}) == (1, []))
     ok['every service name has a pinned organization, and the pins differ'] = set(PINS) == set(SERVICES) and len(set(PINS.values())) == len(PINS) >= MIN_AUTHORITIES
     for k, v in ok.items(): print(f'  {"ok" if v else "FAIL":4s} {k}')
     print('stamp selftest: ' + ('PASS' if all(ok.values()) else 'FAIL'))
@@ -290,12 +355,12 @@ def main(a):
     if a == ['selftest']: return selftest()
     if len(a) >= 2 and a[0] == 'stamp':
         ps = [os.path.abspath(p) for p in a[1:]]
-        bad = sum(stamp(p) + ots_stamp(p) for p in ps); b2, _ = verify(ps); bad += b2
+        bad = sum(stamp(p) + ots_stamp(p) for p in ps); b2, _ = verify(with_pre(ps)); bad += b2
     elif len(a) >= 1 and a[0] == 'upgrade':
         ps = [os.path.abspath(p) for p in a[1:]] or sorted(p[:-4] for p in glob.glob(os.path.join(HERE, '*.ots')))
-        bad = sum(ots_upgrade(p) for p in ps); b2, _ = verify(ps); bad += b2
+        bad = sum(ots_upgrade(p) for p in ps); b2, _ = verify(with_pre(ps)); bad += b2
     elif a and a[0] == 'verify':
-        paths = [os.path.abspath(p) for p in a[1:]] or sorted(p for p in glob.glob(os.path.join(HERE, '*.md')) if os.path.basename(p) != 'README.md')
+        paths = with_pre([os.path.abspath(p) for p in a[1:]]) or sorted(p for p in glob.glob(os.path.join(HERE, '*.md')) if os.path.basename(p) != 'README.md')
         bad, n = verify(paths); print(f'stamp: {n} stamps of {len(paths)} files checked')
     else:
         print(__doc__); return 2

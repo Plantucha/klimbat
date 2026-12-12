@@ -61,7 +61,9 @@ openssl ts -reply -in pre-statements/NAME.md.digicert.tsr -text
 ## What a stamp proves, and what it does not
 
 A stamp proves that the text existed, word for word, at the stamped time. With the stamp of the result it
-proves that the pre-statement is older than the result text.
+proves that the pre-statement is older than the result text. `stamp.py verify` makes that comparison: it
+fails unless every stamp of a result text is later than every stamp of its pre-statement. A note takes no
+part in it; each note says whether it was written before or after the read.
 
 It does not prove that no figure existed before the pre-statement. That rests on the separation of the two
 sessions and on the scoring session's own record of when it ran. A reader who doubts that separation is not

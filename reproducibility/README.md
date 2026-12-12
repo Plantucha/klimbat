@@ -6,9 +6,13 @@ What a reader can make again from this repository, at what cost, and what a read
 python reproducibility/reproduce.py --paper eeg        # or: ecg, oximeter, body
 ```
 
-With no option this needs no data and no graphics card and takes about a minute. It runs every check that
-belongs to the paper and lists each table and figure of the paper with what it rests on. More options add
-more: your copy of the open corpora, the released weights, the figures.
+With no option this needs no data and no graphics card and takes a few minutes. It runs the checks of the
+repository that need no data: the feature code, the formulas in Python and in JavaScript, absent signal, the
+self-test of the deep-sleep benchmark, the smallest network, the reader of the clinic set, a fit script on
+the loader's folder, the time stamps with their order, and the repository check. Then it lists each table
+and figure of the paper with what it rests on. A check whose tool is missing is reported as skipped. The run
+ends as failed when a check fails, when no check could run, or when `--data` was given and no file was
+compared. More options add more: your copy of the open corpora, the released weights, the figures.
 
 ## Five levels
 
