@@ -33,6 +33,7 @@ def edf(path, want):
 
 rows = list(csv.reader(open(os.path.join(SRC, 'SleepStaging.csv'), encoding='utf-8-sig')))
 hdr = rows[0]; recs = [(i, h) for i, h in enumerate(hdr) if h.startswith('s0')]
+if len(set(h for _, h in recs)) != len(recs): sys.exit('SleepStaging.csv names a recording twice; each is needed exactly once')
 done = 0; unknown = {}
 for i, rid in recs[:MAX]:
     p = os.path.join(SRC, rid + '.EDF')

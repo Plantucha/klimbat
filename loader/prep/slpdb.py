@@ -12,7 +12,9 @@
 import sys, os, json, numpy as np, wfdb
 SRC, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 MAP = {'W': 0, '1': 1, '2': 1, '3': 2, '4': 2, 'R': 3}; done = 0
-for rec in [l.strip() for l in open(os.path.join(SRC, 'RECORDS')) if l.strip()]:
+RECS = [l.strip() for l in open(os.path.join(SRC, 'RECORDS')) if l.strip()]
+if len(set(RECS)) != len(RECS): sys.exit('RECORDS names a record twice; each record is needed exactly once')
+for rec in RECS:
     p = os.path.join(SRC, rec); r = wfdb.rdrecord(p); fs = float(r.fs); names = [s.strip() for s in r.sig_name]
     if 'ECG' not in names: print(f'{rec}: no ECG, skipped'); continue
     a = wfdb.rdann(p, 'st'); ep = int(round(30 * fs)); sig = r.p_signal

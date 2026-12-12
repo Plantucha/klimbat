@@ -38,10 +38,17 @@ def onehz(x, fs, lo, hi):
     with np.errstate(all='ignore'): return np.nanmean(x.reshape(-1, k), axis=1)
 
 ze = zipfile.ZipFile(os.path.join(SRC, 'raw_edfs.zip')); za = zipfile.ZipFile(os.path.join(SRC, 'annotations.zip'))
-hyp = {m.split('/')[-1][:-16]: m for m in za.namelist() if m.endswith('_Hypnogramme.csv')}
-done = 0; unknown = {}
+hyp = {}
+for m in za.namelist():
+    if not m.endswith('_Hypnogramme.csv'): continue
+    k = m.split('/')[-1][:-16]
+    if k in hyp: sys.exit(f'{k}: two hypnogram files ({hyp[k]} and {m}); exactly one is needed')
+    hyp[k] = m
+done = 0; unknown = {}; seen = set()
 for m in sorted(n for n in ze.namelist() if n.endswith('_PSG.edf'))[:MAX]:
     sid = m.split('/')[-1][:-8]
+    if sid in seen: sys.exit(f'{sid}: two recordings of this name in raw_edfs.zip; exactly one is needed')
+    seen.add(sid)
     if sid not in hyp: print(f'{sid}: no hypnogram, skipped'); continue
     rows = list(csv.reader(io.StringIO(za.read(hyp[sid]).decode('utf-8', 'replace'))))
     hdr = rows[0]; ti, si = hdr.index('Time'), hdr.index('Sleep Stage'); data = []

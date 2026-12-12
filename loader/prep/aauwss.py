@@ -48,7 +48,8 @@ def xlsx_rows(buf):
     if 'xl/sharedstrings.xml' in nm:
         for m in re.finditer(r'<si\b[^>]*?(?:/>|>(.*?)</si>)', x.read(nm['xl/sharedstrings.xml']).decode('utf-8', 'replace'), re.S):
             ss.append(''.join(re.findall(r'<t\b[^>]*>([^<]*)</t>', m.group(1) or '')))
-    sh = sorted(n for n in x.namelist() if n.lower().startswith('xl/worksheets/sheet'))[0]; rows = []
+    # the first worksheet by its number (sheet2 comes before sheet10)
+    sh = min((n for n in x.namelist() if re.fullmatch(r'xl/worksheets/sheet\d+\.xml', n.lower())), key=lambda n: int(re.search(r'(\d+)\.xml$', n).group(1))); rows = []
     for r in re.findall(r'<row\b[^>]*>(.*?)</row>', x.read(sh).decode('utf-8', 'replace'), re.S):
         c = {}; pos = 0
         for m in re.finditer(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', r, re.S):
@@ -79,10 +80,12 @@ def when(v, t0, secs):
         except ValueError: pass
     return next((x for x in c if -3600 <= x <= secs + 3600), c[0] if c else None)
 
-z = zipfile.ZipFile(SRC); names = z.namelist(); ann = {}
+z = zipfile.ZipFile(SRC); names = z.namelist(); ann = {}; book = {}
 for n in sorted(n for n in names if n.lower().endswith('.xlsx') and 'annotation' in n.lower()):
     k = re.search(r'subject_(\d+)', n.split('/')[-1])
     if not k: continue
+    if int(k.group(1)) in book: sys.exit(f'subject {k.group(1)}: two annotation workbooks ({book[int(k.group(1))]} and {n}); exactly one is needed')
+    book[int(k.group(1))] = n
     try: rows = xlsx_rows(z.read(n))
     except Exception as e: print(f'ann {k.group(1)}: workbook unreadable ({type(e).__name__}: {e}), skipped', flush=True); continue
     hi = next((i for i, r in enumerate(rows) if 'Sleep Stage' in r.values()), None); tc, sc, body = 'B', 'C', rows
@@ -90,13 +93,16 @@ for n in sorted(n for n in names if n.lower().endswith('.xlsx') and 'annotation'
         inv = {v: c for c, v in rows[hi].items()}; sc = inv['Sleep Stage']; body = rows[hi + 1:]
         tc = inv.get('Event Start Time') or next((c for v, c in inv.items() if 'time' in v.lower()), 'B')
     d = [(r[tc], r[sc]) for r in body if r.get(tc) and r.get(sc)]; ann[int(k.group(1))] = d
+    if hi is None: print(f'ann {k.group(1)}: no header row with "Sleep Stage"; the time is taken from column B and the stage from column C', flush=True)
     print(f'ann {k.group(1)}: {len(d)} rows of {len(rows)} · time col {tc} · stage col {sc} · first {d[:1]} · raw row 2 {rows[1] if len(rows) > 1 else None}', flush=True)
 
-done = 0; unknown = {}
+done = 0; unknown = {}; seen = set()
 for m in sorted(n for n in names if n.lower().endswith('.edf'))[:MAX]:
     k = re.fullmatch(r'subject_(\d+)(?:_(\d+))?', m.split('/')[-1][:-4])
     if not k or not ann.get(int(k.group(1))): print(f'{m}: no annotation rows, skipped', flush=True); continue
     sid = k.group(1) + ('_' + k.group(2) if k.group(2) else '')
+    if sid in seen: sys.exit(f'{sid}: two EDF files of this name in the zip; exactly one is needed')
+    seen.add(sid)
     with z.open(m) as f: sig, t0, secs = edf(f, WANT)
     if sig['ECG'] is None: print(f'{sid}: no ECG, skipped', flush=True); continue
     ev = []
@@ -108,11 +114,13 @@ for m in sorted(n for n in names if n.lower().endswith('.edf'))[:MAX]:
     off = ev[0][0]; ecg, fs, _ = sig['ECG']; s0 = int(round(off * fs)); ep = int(round(30 * fs))
     n = min(int(round((ev[-1][0] - off) / 30)) + 1, (len(ecg) - s0) // ep)
     if n < 60: print(f'{sid}: {n} epochs, skipped', flush=True); continue
-    labels = np.full(n, -1, np.int8); offgrid = 0
+    labels = np.full(n, -1, np.int8); offgrid = 0; clash = 0
     for t, v in ev:
         q = (t - off) / 30; e = int(round(q)); offgrid += abs(q - e) > 0.1; c = MAP.get(v.strip().lower())
         if c is None: unknown[v] = unknown.get(v, 0) + 1
-        elif 0 <= e < n: labels[e] = c
+        elif 0 <= e < n:
+            clash += bool(labels[e] >= 0 and labels[e] != c); labels[e] = c
+    if clash: print(f'{sid}: {clash} epochs hold two rows of different stage; the later row is kept', flush=True)
     nid = 'aauwss-' + sid
     meta = {'id': nid, 'subject': 'aauwss-' + k.group(1), 'n': int(n), 'labels': labels.tolist(), 'ecg_fs': fs, 'gridOffsetSec': round(off, 3)}
     ecg[s0: s0 + n * ep].astype(np.float32).tofile(os.path.join(OUT, f'{nid}.ecg.f32'))

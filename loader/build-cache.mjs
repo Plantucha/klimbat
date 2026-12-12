@@ -512,6 +512,9 @@ const prepared = (source) => ({
       .sort(),
   load(dir, id) {
     const m = JSON.parse(readFileSync(join(dir, id + '.json'), 'utf8'));
+    // the file name, the id inside and the count of labels must agree: a mismatch would pair a night with other labels
+    if (m.id !== id) throw new Error(`${id}.json holds the id "${m.id}"`);
+    if (!Array.isArray(m.labels) || m.labels.length !== m.n) throw new Error(`${id}.json: ${Array.isArray(m.labels) ? m.labels.length : 'no'} labels for n = ${m.n}`);
     const f64 = (nm) => {
       const p = join(dir, `${id}.${nm}.f64`);
       if (!existsSync(p)) return null;
