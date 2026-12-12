@@ -123,6 +123,19 @@ compare the values: a table that differs in the last bit of a few cells is the s
 | `CORPORA.md` | every corpus: source, licence, channels, time base, labels, exclusions |
 | `expected/` | SHA-256 of every prepared file and every table I built, and the comparison with the fit |
 
+## Known limits of the scripts
+
+- **A skipped night stays skipped.** `build-cache.mjs` writes a small file for a night that it cannot use, and it
+  does not try that night again while the file is there. Remove the file to build the night again, for example
+  after a change of the loader.
+- **An epoch that a scoring file names twice.** The `prep` scripts put each scored row on the grid of 30-second
+  epochs (for example `hmc.py` and `isleeps.py`). Where a file names one epoch twice, the last row stands and no
+  message is printed. I did not count how often that occurs.
+- **The headband recordings of BOAS.** `prep/eeg.py` takes the headband file and the laboratory file of a night as
+  aligned, with offset 0, because they have the same row count and duration. The script does not test that.
+- **A stopped run.** `prep/eeg.py` does not write a prepared file under a temporary name first. A run that is
+  stopped in the middle of a file can leave a short file. Remove the last file of a stopped run before the next run.
+
 ## What this does not give
 
 - **No recording.** Each corpus stays with its authors, under its licence. See

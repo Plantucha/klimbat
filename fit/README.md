@@ -140,6 +140,14 @@ The scripts are as they ran, comments included. `LOCAL ONLY` meant that a script
 time. `litstack52` is an earlier script of mine with the same rank transform. `family F1` to `F7` are the run
 records' labels for the variants of the formula.
 
+## Known limits of the scripts
+
+- `seqnet63.py` and `seqnet72.py` put the nights of one person in one fold by a rule on the name of the night
+  (`fold_of`, with `--group-subjects`). The rule has no entry for the MIT-BIH polysomnographic set. Two pairs of its
+  records carry one number with the letters `a` and `b`, and each pair falls in two folds.
+- `ens46.py` writes its output folder before it tests that no fit night is in more than one fold. A run that ends
+  with that refusal leaves its files behind. Do not use them.
+
 ## What is not here
 
 - The shell scripts that queued the jobs on my machine.

@@ -85,7 +85,7 @@ Night counts are the nights that enter the heart fit. A corpus may hold a few mo
 
 ### 3.1 Protocol
 
-All model fitting used the open corpora of Table 1 and nothing else. Model choice was made on out-of-fold nights of those corpora: five folds grouped by subject, so that every night of a person, and every derived view of one night, falls in one fold (a check of all fold assignments found no violation). I call an out-of-fold figure on the fit corpora a *selection figure*; it chooses between models and is never quoted as an estimate of performance.
+All model fitting used the open corpora of Table 1 and nothing else. Model choice was made on out-of-fold nights of those corpora: five folds grouped by subject, so that every night of a person, and every derived view of one night, falls in one fold (a check of all fold assignments found no violation of the rule). The rule groups by the name of a night, and it has no entry for the MIT-BIH set: two pairs of its records carry one number with the letters a and b, and each pair falls in two folds. The record page of the set names 16 subjects and lists 18 records, so each pair is probably one person. This touches four fit nights, and selection figures only. I call an out-of-fold figure on the fit corpora a *selection figure*; it chooses between models and is never quoted as an estimate of performance.
 
 Every change to an ensemble was a pre-stated test. Before a run I wrote down the rule that would adopt or drop the change (a minimum difference in kappa and a condition on its interval), my expectation, and the hashes of the scripts. The text was recorded with a time stamp before the run started. Each question was evaluated once. Where an expectation proved wrong I say so in the results.
 
