@@ -144,6 +144,29 @@ the fit people; `fall` networks saw all of them. For a new night, average all fi
 - The weight files hold weights only. The fit's own records (losses, scores on held-out people) are not in
   them.
 
+## The smallest network with 8-bit weights
+
+The smallest EEG network is released with 32-bit weights (58,896 bytes). `small_net_8bit.py` rounds each of its
+30 weight tensors to 8 bits, with one scale per tensor, and compares the result with the released file. It
+reads no human stage.
+
+| Quantity | Value |
+|---|---|
+| Size with 8-bit weights | 14,380 bytes: 13,956 weights, 30 scales, and the mean and spread of the inputs in 32 bits |
+| Stored synthetic night, 240 epochs | largest difference of a posterior 0.0105; 239 of 240 stages equal |
+| 178 nights of four open corpora, 165,812 epochs | 99.80 % of the stages equal; kappa between the two versions 0.997 |
+| Minutes of deep sleep, 8-bit minus released, same nights | mean +0.19, mean absolute 0.35, largest 3.5 |
+| Time for a night of 960 epochs, three nets, one thread | 31 ms on a desktop processor of 2024 (torch 2.14.0) |
+
+Limits of these figures. Only the weights are rounded: the arithmetic stays in floating point, and a version
+with integer arithmetic is not built. The time is not that of a small device. The agreement is between two
+versions of one model. It is not an accuracy: the 8-bit version was not scored against human stages.
+
+```
+python networks/small_net_8bit.py                      # size, the stored night, time
+python networks/small_net_8bit.py <folder> [<folder>]  # and nights: folders of l72 tables of the loader
+```
+
 ## Epochs with no measured value
 
 A network gives four numbers for every epoch, also where the sensor gave nothing. Three helpers mark such epochs:
