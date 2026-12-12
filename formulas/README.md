@@ -56,9 +56,12 @@ there. The evaluators can mark such an epoch as not scored:
 - JavaScript: `stages(p, measured(model, night))` does the same; `stages(p)` names a stage in every epoch.
 
 An epoch is not scored when no column of the epoch itself holds a value. Columns that describe the
-neighbouring minutes do not count, and a coverage column does not count, because 0 is a true value there.
-The limit is zero measured values. I tested no higher limit, so an epoch with a few measured columns is still
-staged. The posterior is not changed, and the figures in the papers were scored with a stage in every epoch.
+neighbouring minutes do not count. A coverage column and a measured-share column (a name that ends in
+`.meas`) do not count either, because 0 is a true value there: the EEG block writes `eeg.meas` = 0 in a
+drop-out. The limit is zero measured values, so an epoch with a few measured columns is still staged. Two
+higher limits were tested on the 994 clinic nights, on the lines that the
+[result](../pre-statements/2026-12-08-not-scored-limit.result.md) names, and I recommend neither. The
+posterior is not changed, and the figures in the papers were scored with a stage in every epoch.
 
 ## The fit corpora
 

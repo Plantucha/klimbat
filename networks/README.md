@@ -151,8 +151,10 @@ m = m | N.measured_series(series)                    # raw-seconds network: any 
 letters = N.stages(p, m)                             # "-" where no member's input was measured
 ```
 
-Columns that describe other epochs, the position in the night and the coverage columns do not count. The limit is
-zero measured values; I tested no higher one. `check_networks.py` tests the marker on made-up inputs.
+Columns that describe other epochs, the position in the night, the coverage columns and a measured-share column
+(a name that ends in `.meas`) do not count. The limit is zero measured values. Two higher limits were tested on
+the 994 clinic nights, on the lines that the [result](../pre-statements/2026-12-08-not-scored-limit.result.md)
+names, and I recommend neither. `check_networks.py` tests the marker on made-up inputs.
 
 ## Licence
 

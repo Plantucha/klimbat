@@ -70,6 +70,10 @@ From the paper, Section 6.
   nights). It is not adopted. Every figure that rests on fewer than a hundred nights deserves the same
   caution.
 - Four classes only.
+- **In-bed recordings only.** Every fit night and every test night above was recorded in bed. On
+  recordings that hold the day as well, the formula called 31 % of the expert's wake epochs light and the
+  smallest network 22 % (paper, Section 4.8). Cut such a recording to the time in bed before a model reads
+  it. No step that finds the time in bed is released here.
 
 ## Do not conclude
 
