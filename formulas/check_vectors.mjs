@@ -42,7 +42,8 @@ for (const [line, cases] of Object.entries(CASES)) {
     const p = evaluate(m, night), s = stages(p, measured(m, night)), s0 = stages(p);
     const rest = t => t.slice(0, 10) + t.slice(20), count = t => t.split('-').length - 1;
     const wantS = [...s0].map((c, i) => ((i >= 10 && i < 20) || sb[i] === '-') ? '-' : c).join('');
-    const ok = s === wantS && !s0.includes('-');
+    const st = (v.not_scored || {})[m.id];   // the stored known answer of the marking
+    const ok = s === wantS && !s0.includes('-') && !!st && st.stored_night === sb && st.epochs_10_to_19_empty === s;
     if (!ok) bad++;
     console.log(`${line.padEnd(8)} ${m.id.padEnd(36)} ${'not_scored'.padEnd(17)} epochs ${String(s.length).padStart(3)}  marked ${count(s.slice(10, 20))} of 10, ${count(rest(s))} elsewhere (the stored night marks ${count(rest(sb))})  ${ok ? 'ok' : 'FAIL'}`);
     if (line === 'eeg') {

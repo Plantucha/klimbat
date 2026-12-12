@@ -25,6 +25,10 @@ const NB = 35;   // block columns of the EEG formula
 const NAMED = ['eeg.lp.delta', 'eeg.lp.theta', 'eeg.lp.alpha', 'eeg.lp.sigma', 'eeg.lp.beta', 'eeg.hj.mob', 'eeg.sef95', 'eeg.ev.sw', 'eeg.ev.spd', 'eeg.ev.eye', 'eeg.ev.hf', 'eeg.r.delta_beta'];
 
 function fail(msg) { throw new Error(msg); }
+// Columns that held no value in any fit night (the coherence columns of the heart formula). Their weights are zero or
+// close to it. A value there is read as not measured, so it cannot move the absent share of an epoch or count as a
+// measurement of the epoch.
+const NEVER_MEASURED = 'resp.coh.';
 
 // rows of 32-bit values; null, undefined and NaN become NaN
 function toNight(rows) {
@@ -160,6 +164,8 @@ export function evaluate(model, night) {
   const names = model.inputs.names, design = model.design;
   if (design.length === 1 && design[0] === 'inputs') {
     if (F[0].length !== names.length) fail('the night does not have the columns of inputs.names');
+    const never = names.map((n, j) => (n.startsWith(NEVER_MEASURED) ? j : -1)).filter(j => j >= 0);
+    if (never.length) F = F.map(r => { const o = Float32Array.from(r); for (const j of never) o[j] = NaN; return o; });
     X = prepareBlocks(F, model.inputs.blocks);
   } else {
     if (F[0].length === NB) F = F.map((r, i) => { const o = new Float32Array(NB + 1); o.set(r, 0); o[NB] = i / F.length; return o; });
@@ -176,6 +182,7 @@ export function evaluate(model, night) {
   }
   let p = null;
   for (const ps of model.passes) {
+    for (let j = 0; j < names.length; j++) if (ps.columns[j] !== names[j]) fail('the first columns of a pass are not inputs.names in their order');
     let cols = X;
     if (ps.posterior_columns) { const pf = pfeat55(p); cols = X.map((r, i) => concat(r, pf[i])); }
     p = runPass(ps, cols);
@@ -185,10 +192,11 @@ export function evaluate(model, night) {
 
 // One true or false per epoch: true when the epoch has at least one measured value of its own. A column of the epoch
 // itself has no '@±' and no '-ctx' in its name and is not time_of_night. A coverage column does not count: 0 is a true
-// value there. The same holds for a column that gives the measured share of the epoch (name ends in '.meas').
+// value there. The same holds for a column that gives the measured share of the epoch (name ends in '.meas'). A column
+// that no fit night measured (NEVER_MEASURED) does not count either.
 export function measured(model, night) {
   const own = [];
-  model.inputs.names.forEach((n, j) => { if (!n.includes('@±') && !n.includes('-ctx') && n !== 'time_of_night' && !n.includes('coverage') && !n.endsWith('.meas')) own.push(j); });
+  model.inputs.names.forEach((n, j) => { if (!n.includes('@±') && !n.includes('-ctx') && n !== 'time_of_night' && !n.includes('coverage') && !n.endsWith('.meas') && !n.startsWith(NEVER_MEASURED)) own.push(j); });
   return night.map(r => own.some(j => Number.isFinite(r[j])));
 }
 

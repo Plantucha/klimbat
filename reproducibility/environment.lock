@@ -10,7 +10,7 @@ matplotlib==3.11.2
 # The example (examples/one_night.py) and the tests (tests/missing_signal.py) also ran with:
 #   python 3.12.16, numpy 2.5.4
 # The checks of the repository run on every push with:
-#   python 3.12, node 20, the newest numpy and the processor build of torch (see .github/workflows/check.yml)
+#   python 3.12, node 22, numpy 2.5.4 and torch 2.14.0, processor build (see .github/workflows/check.yml)
 # The network checks ran with:
 #   torch 2.14.0 (processor build)
 # The fits ran on one graphics card with torch 2.13.0 (ROCm 7.1 build). A fit is not bit-reproducible between machines.

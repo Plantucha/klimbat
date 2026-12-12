@@ -67,6 +67,21 @@ higher limits were tested on the 994 clinic nights, on the lines that the
 [result](../pre-statements/2026-12-08-not-scored-limit.result.md) names, and I recommend neither. The
 posterior is not changed, and the figures in the papers were scored with a stage in every epoch.
 
+The marking is a stored known answer: the key `not_scored` of each `vectors/features-synthetic.json` holds the
+letters for the stored night and for the stored night with ten epochs emptied, and both check programs compare
+with it.
+
+### Columns that no fit night measured
+
+Five columns of the heart formula, the coherence columns (`resp.coh.…`), held no value in any fit night. Their
+weights are zero or close to it (the largest is 0.0004). The evaluators read a value there as not measured, so it
+cannot move the absent share of an epoch or count as a measurement of the epoch.
+
+### Column names
+
+An evaluator refuses a model file when the first columns of a pass are not `inputs.names` in their order. The
+columns after them are made by the evaluator, and their order is held by the stored known answers.
+
 ## The fit corpora
 
 The `fit.names` field lists the corpora a formula was fitted on, by the short names I used.

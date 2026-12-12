@@ -21,12 +21,12 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install numpy and PyTorch (processor build)
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.5.4
+          python -m pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
       - name: Repository (links, licence lines, private paths, paper pages)
         run: python check_repo.py
       - name: JavaScript syntax
@@ -52,8 +52,14 @@ jobs:
         run: python pre-statements/stamp.py selftest && python pre-statements/stamp.py verify
       - name: A fit script reads the folder the loader builds (synthetic nights, one pass)
         run: python tests/fit_reads_loader.py
-      - name: Self-tests of the formula fit scripts
+      - name: Self-tests of the fit scripts
         run: |
           cd fit
           python p75b.py --selftest
           python p75d.py --selftest
+          python p75n.py --selftest
+          python unet66.py --selftest
+          python unet67.py --selftest
+          python unet70.py --selftest
+          python unet72.py --selftest
+          python wave95.py selftest

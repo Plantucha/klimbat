@@ -89,6 +89,7 @@ def evaluate(model, F):
     for ps in model['passes']:
         cols = X if not ps.get('posterior_columns') else np.concatenate([X, pfeat55(p.astype(np.float32))], 1)
         if cols.shape[1] != len(ps['columns']): raise SystemExit('column count of a pass does not match the design')
+        if list(ps['columns'][:len(model['inputs']['names'])]) != list(model['inputs']['names']): raise SystemExit('the first columns of a pass are not inputs.names in their order')
         if ps['kind'] == 'softmax': p = softmax(cols.astype(np.float64) @ np.asarray(ps['W'], np.float64) + np.asarray(ps['b'], np.float64))
         elif ps['kind'] == 'tree':
             s = 1.0 / (1.0 + np.exp(-(cols.astype(np.float64) @ np.asarray(ps['D'], np.float64) + np.asarray(ps['c'], np.float64))))

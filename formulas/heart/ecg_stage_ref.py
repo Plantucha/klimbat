@@ -16,6 +16,11 @@ Kinds this file knows (the ECG line's fits so far):
 import json, sys
 import numpy as np
 
+# Columns that held no value in any fit night (the coherence columns of the heart formula). Their weights are zero or
+# close to it. A value there is read as not measured, so it cannot move the absent share of an epoch or count as a
+# measurement of the epoch.
+NEVER_MEASURED = 'resp.coh.'
+
 def prepare(F, blocks):
     """n x k with NaN -> n x (k + 1 + number of blocks), float32: values with NaN and infinities set to 0 and cut to [-8, 8];
     miss = the share of the epoch's k values that are NaN; one flag per block: 1 if any value of that block is measured
@@ -48,13 +53,15 @@ def softmax(z):
 def evaluate(model, F):
     if model.get('schema') != 'tepna.stage-formula/1': raise SystemExit('unknown schema')
     if list(model['design']) != ['inputs']: raise SystemExit(f"unknown design {model['design']}")
-    F = np.asarray(F, np.float32)
+    F = np.array(F, np.float32)
     if F.shape[1] != len(model['inputs']['names']): raise SystemExit('the night does not have the columns of inputs.names')
+    F[:, [j for j, n in enumerate(model['inputs']['names']) if n.startswith(NEVER_MEASURED)]] = np.nan
     X = prepare(F, model['inputs']['blocks']); p = None
     for ps in model['passes']:
         if ps['kind'] not in ('softmax', 'lowrank-softmax'): raise SystemExit(f"unknown pass kind {ps['kind']}")
         cols = X if not ps.get('posterior_columns') else np.concatenate([X, pfeat55(p.astype(np.float32))], 1)   # the posterior rounds to 32-bit first
         if cols.shape[1] != len(ps['columns']): raise SystemExit('column count of a pass does not match the design')
+        if list(ps['columns'][:len(model['inputs']['names'])]) != list(model['inputs']['names']): raise SystemExit('the first columns of a pass are not inputs.names in their order')
         z = cols.astype(np.float64)
         if ps['kind'] == 'lowrank-softmax':
             z = (z - np.asarray(ps['mean'], np.float64)) / np.asarray(ps['spread'], np.float64)
@@ -72,8 +79,9 @@ def night_of(v, drop=None):
 def measured(model, F):
     """One True or False per epoch: True when the epoch has at least one measured value of its own. A column of the epoch
     itself has no '@±' and no '-ctx' in its name and is not time_of_night. A coverage column does not count: 0 is a true
-    value there. The same holds for a column that gives the measured share of the epoch (name ends in '.meas')."""
-    own = [j for j, n in enumerate(model['inputs']['names']) if '@±' not in n and '-ctx' not in n and n != 'time_of_night' and 'coverage' not in n and not n.endswith('.meas')]
+    value there. The same holds for a column that gives the measured share of the epoch (name ends in '.meas'). A column
+    that no fit night measured (NEVER_MEASURED) does not count either."""
+    own = [j for j, n in enumerate(model['inputs']['names']) if '@±' not in n and '-ctx' not in n and n != 'time_of_night' and 'coverage' not in n and not n.endswith('.meas') and not n.startswith(NEVER_MEASURED)]
     return np.isfinite(np.asarray(F, np.float32)[:, own]).any(1)
 
 def stages(model, F, mark_not_scored=True):

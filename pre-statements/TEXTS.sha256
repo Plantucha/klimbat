@@ -1,0 +1,24 @@
+# SHA-256 and name of every stamped text of this folder. stamp.py verify compares the folder with this list.
+7029cf27559b472d38cf449de365af6fb6ff780f7d508d8db230139c4c302f5a  2026-12-06-intervals-released-lines.md
+c2977669579701adf5dcc688f54f6f06d3d1d6daf4d8821fb888b7f62cdbdff9  2026-12-06-intervals-released-lines.note-1.md
+ef608c9789e4a7fb2a9d62e9eb93e831e4bdf5bbebcec552b445c616cde5750f  2026-12-06-intervals-released-lines.result.md
+0560daef16a6851fc99445e7d8f4f8a179a0103bef98221d2c3cd420dcf1da63  2026-12-06-nights-scored-alone.md
+8f46ccd8515c6d98d6c44b37574e4948bd2dc4bc45fd243313171109a8933095  2026-12-06-nights-scored-alone.result.md
+7aa88e794e1124633d44c532a9d53f7b0b435f690586bdc4e14e9305ec0f43cd  2026-12-06-restricted-cohorts-oximeter-body.md
+3897b7bc9a6f825e6b74e17c41f8a87fbb7625862910865f3f2f32484dd9b0e4  2026-12-06-restricted-cohorts-oximeter-body.note-1.md
+56dd410e8000c25c694bb67d0c368f3edb45f0b7677172fad6449bc69371af1d  2026-12-06-restricted-cohorts-oximeter-body.result.md
+7fea124e2460e0103d83729d7acf4fc92a9d581f245389be603c85c2536ed028  2026-12-06-strap-oximeter-pair.md
+d34ddaf4d759d409e751f8718e393fed5324eb1f9ec44f5f8e37cad0791a876b  2026-12-06-strap-oximeter-pair.result.md
+80acff0955de143745a6b1fee3390a34f9c9130bb1262b76b46e54c028f3dfd7  2026-12-07-restricted-cohorts-heart-strap.md
+a8768e4082e0926d625cb293927eebc64873d6cc0192b2ae8c177c822fcaf3f5  2026-12-07-restricted-cohorts-heart-strap.note-1.md
+5c04459248f44ab63989e6b1dcde3d34b0fe4e8bfbb0a90c769e39ed51af50d0  2026-12-07-restricted-cohorts-heart-strap.note-2.md
+5cf6a5911500b0d5c3d44529701fbb80ffd84f173b07f73fe9b10c611f4f7c7a  2026-12-07-restricted-cohorts-heart-strap.result.md
+ff4f9052c6829435d68210c4dd2a410c6b4855735a401f0cf45216376d08d478  2026-12-08-beat-quality-step-repair.md
+2cd698a7a7cbeddcdf4f870a46a2ee4dcc167d68ee03cf958dcae23571b29516  2026-12-08-beat-quality-step-repair.note-1.md
+c5759b729a4683a38ad4fdc6ddc573b5df0187e28bfe408d110dfbe3ef147ded  2026-12-08-beat-quality-step-repair.note-2.md
+6401c5952b3d30d7aec3217921924fa94524d60f522226636bd7c595d58c3b02  2026-12-08-beat-quality-step-repair.result.md
+d5180f3dc0fbc1ef9377f7ce825a09859defc612ef49962440bc51c90d56b41c  2026-12-08-not-scored-limit.md
+bc8b0f59011a2751f0fbcaacaa4b473e5b76893fe49e0a096878fb072f820118  2026-12-08-not-scored-limit.note-1.md
+1a52cfdc825b92b10c338e0d9ec480e7ef66d7eeb1d039878f8441fe90e0754f  2026-12-08-not-scored-limit.result.md
+1cbe88551dc9fbc0a599374e22a42596ef8211f63a1f798eb1e45f44e516aa9b  2026-12-08-waveform-difference-four-cohorts.md
+b520902b8e1913a12313601cc187732bef5771e8d641acd0c4f5256fe5fc4ca2  2026-12-08-waveform-difference-four-cohorts.result.md

@@ -54,6 +54,7 @@ def evaluate(model, F):
         if ps['kind'] != 'softmax': raise SystemExit(f"unknown pass kind {ps['kind']}")
         cols = X if not ps.get('posterior_columns') else np.concatenate([X, pfeat55(p.astype(np.float32))], 1)   # the posterior rounds to 32-bit first
         if cols.shape[1] != len(ps['columns']): raise SystemExit('column count of a pass does not match the design')
+        if list(ps['columns'][:len(model['inputs']['names'])]) != list(model['inputs']['names']): raise SystemExit('the first columns of a pass are not inputs.names in their order')
         p = softmax(cols.astype(np.float64) @ np.asarray(ps['W'], np.float64) + np.asarray(ps['b'], np.float64))
     return p
 

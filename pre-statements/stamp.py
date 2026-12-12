@@ -32,6 +32,10 @@ says whether the proof is a proof of this file and whether it names a Bitcoin bl
 
 A file changed after its stamp fails every check.
 
+The list. TEXTS.sha256 names every stamped text of this folder with its SHA-256. `verify` without a FILE fails when a
+text of the list is not in the folder, when a text of the folder is not in the list, and when a stamp or proof file
+has no text. `stamp` adds a new text to the list. The history of the repository shows every change of the list.
+
 Order. NAME.result.md is the result of the read that NAME.md states. `verify` reads the time of every stamp and
 fails unless every verified stamp of a result is later than every verified stamp of its pre-statement; where both
 proofs name a Bitcoin block, the block of the result must not be lower. A note (NAME.note-N.md) is checked as a
@@ -309,6 +313,37 @@ def verify(paths):
     return bad, n
 
 
+LIST = os.path.join(HERE, 'TEXTS.sha256')
+
+
+def read_list():
+    out = {}
+    if os.path.exists(LIST):
+        for line in open(LIST, encoding='utf-8'):
+            if line.strip() and not line.startswith('#'): sha, name = line.split(); out[name] = sha
+    return out
+
+
+def list_problems(listed, texts, proofs):
+    """listed: name -> SHA-256 in the list. texts: name -> SHA-256 of the texts in the folder. proofs: the names of the
+    stamp and proof files in the folder. Returns one line per problem."""
+    out = [f'{n}: in the list, not in the folder' for n in sorted(set(listed) - set(texts))]
+    out += [f'{n}: in the folder, not in the list' for n in sorted(set(texts) - set(listed))]
+    out += [f'{n}: the text is not the text of the list' for n in sorted(set(listed) & set(texts)) if listed[n] != texts[n]]
+    for p in sorted(proofs):
+        base = p[:-4] if p.endswith('.ots') else re.sub(r'\.[^.]+\.tsr$', '', p)
+        if base not in texts: out.append(f'{p}: a stamp of a text that is not in the folder')
+    return out
+
+
+def add_to_list(paths):
+    listed = read_list()
+    with open(LIST, 'a', encoding='utf-8') as f:
+        for p in paths:
+            if os.path.dirname(p) == HERE and os.path.basename(p) not in listed:
+                f.write(hashlib.sha256(open(p, 'rb').read()).hexdigest() + '  ' + os.path.basename(p) + '\n')
+
+
 def selftest():
     """The proof parser on made-up proofs, and the rule of two organizations on made-up answers. No network, no file."""
     def vu(n):
@@ -346,6 +381,11 @@ def selftest():
                                                                                  and len(order_problems({'a.md': [T(1)], 'a.result.md': []}, {})[1]) == 1)
     ok['refused: a result in a lower Bitcoin block than its pre-statement'] = (len(order_problems({'a.md': [T(1)], 'a.result.md': [T(2)]}, {'a.md': 900, 'a.result.md': 899})[1]) == 1
                                                                                 and order_problems({'a.md': [T(1)], 'a.result.md': [T(2)]}, {'a.md': 900, 'a.result.md': 900}) == (1, []))
+    L = {'a.md': '1', 'a.result.md': '2'}
+    ok['the list: a folder that holds the listed texts and their stamps passes'] = list_problems(L, dict(L), ['a.md.x.tsr', 'a.md.ots', 'a.result.md.y.tsr']) == []
+    ok['refused: a listed text that is gone, and its stamps left behind'] = len(list_problems(L, {'a.md': '1'}, ['a.result.md.x.tsr', 'a.result.md.ots'])) == 3
+    ok['refused: a text that is not in the list'] = len(list_problems(L, dict(L, **{'b.md': '3'}), [])) == 1
+    ok['refused: a text that is not the text of the list'] = len(list_problems(L, {'a.md': '1', 'a.result.md': '9'}, [])) == 1
     ok['every service name has a pinned organization, and the pins differ'] = set(PINS) == set(SERVICES) and len(set(PINS.values())) == len(PINS) >= MIN_AUTHORITIES
     for k, v in ok.items(): print(f'  {"ok" if v else "FAIL":4s} {k}')
     print('stamp selftest: ' + ('PASS' if all(ok.values()) else 'FAIL'))
@@ -356,13 +396,19 @@ def main(a):
     if a == ['selftest']: return selftest()
     if len(a) >= 2 and a[0] == 'stamp':
         ps = [os.path.abspath(p) for p in a[1:]]
-        bad = sum(stamp(p) + ots_stamp(p) for p in ps); b2, _ = verify(with_pre(ps)); bad += b2
+        bad = sum(stamp(p) + ots_stamp(p) for p in ps); b2, _ = verify(with_pre(ps)); bad += b2; add_to_list(ps)
     elif len(a) >= 1 and a[0] == 'upgrade':
         ps = [os.path.abspath(p) for p in a[1:]] or sorted(p[:-4] for p in glob.glob(os.path.join(HERE, '*.ots')))
         bad = sum(ots_upgrade(p) for p in ps); b2, _ = verify(with_pre(ps)); bad += b2
     elif a and a[0] == 'verify':
         paths = with_pre([os.path.abspath(p) for p in a[1:]]) or sorted(p for p in glob.glob(os.path.join(HERE, '*.md')) if os.path.basename(p) != 'README.md')
         bad, n = verify(paths); print(f'stamp: {n} stamps of {len(paths)} files checked')
+        if len(a) == 1:
+            texts = {os.path.basename(p): hashlib.sha256(open(p, 'rb').read()).hexdigest() for p in paths}
+            proofs = [os.path.basename(p) for p in glob.glob(os.path.join(HERE, '*.tsr')) + glob.glob(os.path.join(HERE, '*.ots'))]
+            probs = list_problems(read_list(), texts, proofs); bad += len(probs)
+            for line in probs: print('  FAIL  list  ' + line)
+            print(f'stamp: list: {len(texts)} texts in the folder, {len(read_list())} in the list, {len(probs)} problem(s)')
     else:
         print(__doc__); return 2
     print('stamp: ' + ('all checks hold' if not bad else f'{bad} check(s) FAILED')); return 1 if bad else 0
