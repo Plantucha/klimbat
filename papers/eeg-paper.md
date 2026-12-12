@@ -92,7 +92,7 @@ The first member is a whole-night sequence network on the 35 inputs, of the same
 
 The first fit of the feature network kept no weights and existed only as its stored outputs. I refitted it with saved files and showed that the files reproduce stored outputs exactly; every night is now scored alone from saved weights.
 
-The ensemble serves two purposes: it is the EEG stager of record, and it is the teacher of the small stagers below. It is too large to print or to run on a small device.
+The ensemble serves two purposes: it is the EEG stager of record, and it is the teacher of the released closed-form stager and of the first small networks below. The released small network has a larger teacher (Section 3.4). It is too large to print or to run on a small device.
 
 ### 3.3 The closed-form stager
 
@@ -375,7 +375,7 @@ Three things follow. First, the loss of the closed form is in its decision for d
 - **In-bed recordings only.** Every fit night and every test night of Sections 4.1 to 4.7 was recorded in bed. On recordings that hold the day as well, the closed-form stager called 31 % of the expert-wake epochs light and the small network 22 % (Section 4.8). No step that finds the time in bed is released here.
 - Apart from the cassette recordings of Section 4.8, which are now read, no open corpus remains whose EEG no model of mine has met.
 - **Several looks at one test set.** The models and the choices of this paper are the product of several evaluations of the same 994 clinic nights (Appendix A). Each evaluation had its rule written first and was made once, but the nights are the same, and a figure chosen after several looks is somewhat optimistic. I give no correction for it; the ledger lets a reader count the looks.
-- **Minutes of deep sleep.** Kappa does not say how well a model measures the amount of deep sleep of a night. On the clinic set the network ensemble's count has a mean absolute error of 23.3 minutes a night (central 95 % 21.9 to 24.7) and the small network's 27.2 (25.8 to 28.7), against 29.7 for one constant guess for every night. Both are below the guess, and the 95 % limits of agreement of both are about 120 minutes wide. The closed-form stager was not read (folder `benchmarks/n3-duration` of the release; batched outputs, run of 5 December 2026).
+- **Minutes of deep sleep.** Kappa does not say how well a model measures the amount of deep sleep of a night. On the clinic set the network ensemble's count has a mean absolute error of 23.3 minutes a night (central 95 % 21.9 to 24.7) and the small network's 27.2 (25.8 to 28.7), against 29.7 for one constant guess for every night. Both are below the guess, and the 95 % limits of agreement of both are about 120 minutes wide. A second readout takes the minutes from the summed probability of deep sleep and not from the count of deep epochs. Its error is 22.3 minutes for the ensemble (paired difference −1.0, 95 % interval −1.7 to −0.3) and 28.2 for the small network (+0.9, +0.4 to +1.5). The released network line reports its minutes by the summed readout and the small network by the count. The comparison was stated before its read. I made the choice of readout after that read, on the same nights, so 22.3 is not a figure on unseen nights for that choice. The closed-form stager was not read (folder `benchmarks/n3-duration` of the release; batched outputs, run of 5 December 2026).
 
 ## 7 Reproducibility
 

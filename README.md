@@ -53,7 +53,7 @@ smallest EEG network are in the repository. The other weights are six files on t
   most accurate lines average in raw-signal networks of 4.5 to 13.1 million parameters
   ([Small is the point](#small-is-the-point)).
 - **A finished night only.** Every model needs the whole recording. There is no live variant.
-- **In-bed recordings only.** Every model was fitted and tested on recordings made in bed. They do not
+- **In-bed recordings only.** Every model was fitted on recordings made in bed, and every headline figure is from such recordings. The models do not
   handle wake outside the sleep period: on 153 open recordings that hold a day and a night, the EEG formula
   called 31 % of the wake epochs light sleep ([EEG paper](papers/eeg-paper.md), Section 4.8). Cut a longer
   recording to the time in bed first.
@@ -139,7 +139,7 @@ accurate one here, and it is not the small one. It is the **reference** for the 
 from its measurements. The second pass corrects that score by looking at the neighbouring minutes. No
 neural network.
 
-**Smallest EEG network.** Three networks of 4,652 parameters each, averaged (13,956 in all; the file also stores the mean and spread of the inputs, 76 numbers), in one 59-kilobyte file, on the same 35 measurements. It has
+**Smallest EEG network.** Three networks of 4,652 parameters each, averaged (13,956 in all; the file also stores the mean and spread of the inputs, 76 numbers, so it holds 14,032 numbers), in one 59-kilobyte file, on the same 35 measurements. It has
 **one blind score: 0.70** on the same 994 clinic nights. On a different cohort (730 nights from one
 research study) it scored 0.78. That cohort is **not blind** for it, because the pretrained model
 behind its teacher had seen part of it. The clinic nights had been used to score the other EEG models
@@ -298,7 +298,7 @@ What is needed to check the work, and to run a released model on your own signal
 
 Every check runs on synthetic signals. No recording is needed and none is included. Only the example in `examples/` downloads one public recording (29 MB).
 
-The large weight files are release files, not part of the repository: 101 files, about 1.5 gigabytes.
+The large weight files are release files, not part of the repository: 101 weight files and the 9 configuration files beside them, about 1.5 gigabytes.
 They are attached to the [release page](https://github.com/Plantucha/klimbat/releases) as four archives, one for each kind of signal. Unpack the four into one folder beside `MANIFEST.json`.
 The code, the formulas and the same weight files are also archived with a DOI: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). Each DOI on this page names all versions of its record and opens the newest one.
 `MANIFEST.json` lists each with its checksum, and `SHA256SUMS` holds the checksums of the four archives and of `MANIFEST.json`:

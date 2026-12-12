@@ -16,7 +16,8 @@
 --out      one folder per line is written into it: <out>/<line>/<id>.post.f32, Float32, epochs x 4
            (wake, light, deep, REM). This is the form that evaluation/score.py reads.
 --lines    of: oximeter, body, heart, strap, eeg, eeg-formula, eeg-small. Without the option every line is
-           formed whose tables are in --tables.
+           formed whose tables are in --tables. A line named here that is not formed, and a line with no night
+           written, give exit code 1.
 --waves    a folder of <id>.npy, epochs x 3840: one ECG lead after networks/klimbat_nets.prepare_wave. The heart
            and strap lines need it; clinic_waves.py makes it for the clinic set. Without it these two lines
            are not formed.
@@ -113,15 +114,15 @@ def main():
     import klimbat_nets as N
     torch.set_num_threads(int(opt('--threads', '4')))
     waves = opt('--waves'); limit = int(opt('--limit', '0')); members = '--members' in a
-    lines = [l for l in opt('--lines', ','.join(LINES)).split(',') if l]
+    lines = [l for l in opt('--lines', ','.join(LINES)).split(',') if l]; asked = '--lines' in a; not_formed = []
     for l in lines:
         if l not in LINES: raise SystemExit('unknown line "%s"; the lines are %s' % (l, ', '.join(LINES)))
     if not waves:
         left = [l for l in lines if 'W' in NEEDS[l]]; lines = [l for l in lines if 'W' not in NEEDS[l]]
-        if left: print('no --waves folder: not formed: %s' % ', '.join(left))
+        if left: print('no --waves folder: not formed: %s' % ', '.join(left)); not_formed += left
     have = {t for k in TAGS for t in TAGS[k] if glob.glob(os.path.join(tables, '*.%s.json' % t))}
     left = [l for l in lines if any(t not in have for k in NEEDS[l] for t in TAGS[k])]; lines = [l for l in lines if l not in left]
-    if left: print('--tables holds no table of a tag they need: not formed: %s' % ', '.join(left))
+    if left: print('--tables holds no table of a tag they need: not formed: %s' % ', '.join(left)); not_formed += left
     need = {p for l in lines for p in NEEDS[l]}
     if not lines: print('nothing to form'); return 1
 
@@ -223,6 +224,9 @@ def main():
     print('to score (this script read no human stage):')
     for l in lines:
         print('  python reproducibility/evaluation/score.py %s %s --tag %s' % (tables, os.path.join(out, l), TAG_OF_LINE[l]))
+    empty = [l for l in lines if not written[l]]
+    if empty: print('FAILED: no night written for: %s' % ', '.join(empty)); return 1
+    if asked and not_formed: print('FAILED: named with --lines and not formed: %s' % ', '.join(not_formed)); return 1
     return 0
 
 

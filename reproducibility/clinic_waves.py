@@ -96,6 +96,7 @@ def main():
                 os.replace(p + '.tmp', p); written += 1
         if (i + 1) % 50 == 0 or i + 1 == len(ids): print('%d of %d records' % (i + 1, len(ids)), flush=True)
     print('records %d: written %d, already there %d, left out (no ECG lead or under one epoch) %d' % (len(ids), written, had, left))
+    if written + had == 0: print('FAILED: no record gave a wave file'); return 1
     return 0
 
 
