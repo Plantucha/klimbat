@@ -302,7 +302,7 @@ Recall by class, with the same interval. Network ensemble: wake 0.855 (0.838 to 
 
 ### 4.8 Against an open stager on day-and-night recordings (added 9 December 2026)
 
-Every figure above is for a recording made in bed. This section asks two things on recordings that hold the day as well: how the released models compare with a widely used open stager on data that neither was fitted on, and what the models do with wake outside the night.
+Every figure above is for a recording made in bed. This section asks two things on recordings that hold the day as well: how the released models compare with a widely used open stager on data that my models were not fitted on and that, by its paper [34], the open stager was not fitted on either, and what the models do with wake outside the night.
 
 **Data.** The 153 sleep-cassette recordings of Sleep-EDF Expanded [32, 33], one frontal derivation (Fpz-Cz). Stages 1 and 2 count as light and stages 3 and 4 as deep; epochs scored as movement or left unscored are dropped. All 153 recordings were used.
 
@@ -334,7 +334,7 @@ Paired by recording, the closed-form stager minus YASA on the same channel: +0.0
 | C, YASA, EEG alone | 0.922 | 0.494 | 0.643 | +37.0 | 38.6 |
 | D, YASA, EEG with eye and muscle channels | 0.845 | 0.545 | 0.663 | +23.4 | 27.7 |
 
-Three things follow. First, the loss of the closed form is in its decision for deep sleep and not in its inputs: the small network reads the same 35 inputs and finds 83 % of the expert-deep epochs, where the closed-form stager finds 46 % and calls 7,028 of the others light. Second, kappa hides the amount of deep sleep. The closed-form stager and YASA on one channel are 0.014 apart in kappa and 51 minutes a night apart in the deep sleep they report, in opposite directions. It is the pattern of Section 4.4 on a corpus of another kind, and a reason to print the deep minutes beside every kappa. Third, on deep sleep the one-channel network of 65 kilobytes is level with the three-channel arm.
+Three things follow. First, the loss of the closed form is in its decision for deep sleep and not in its inputs: the small network reads the same 35 inputs and finds 83 % of the expert-deep epochs, where the closed-form stager finds 46 % and calls 7,028 of the others light. Second, kappa hides the amount of deep sleep. The closed-form stager and YASA on one channel are 0.014 apart in kappa and 51 minutes a night apart in the deep sleep they report, in opposite directions. It is the pattern of Section 4.4 on a corpus of another kind, and a reason to print the deep minutes beside every kappa. Third, on deep sleep the one-channel network of 59 kilobytes is level with the three-channel arm.
 
 **What this section does not show.** The network ensemble was not run here: the arm is the small network. That no training set of YASA holds this corpus rests on its paper [34], and I did not check it in its code. The first table of this comparison was wrong and is not printed: the label file was looked up by a name prefix that both nights of a person share, so 75 of the 153 recordings were scored against the other night of the same person. It showed as a pattern that no stager explains: all four arms failed on the same recordings. The pairing was corrected and the stored outputs were scored again with nothing else changed; I then computed every figure of the table a second time from the corpus labels with a separate pairing, and they agree.
 

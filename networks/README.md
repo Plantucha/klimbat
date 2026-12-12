@@ -6,7 +6,7 @@ This folder holds the definitions of the networks and a loader for their weight 
 |---|---|
 | `klimbat_nets.py` | the four network types, their input preparation and a reader for the weight files |
 | `check_networks.py` | loads every released weight file into its network and runs it once |
-| `small-net/` | the smallest EEG network (65 kilobytes), its settings and a synthetic known answer |
+| `small-net/` | the smallest EEG network (59 kilobytes), its settings and a synthetic known answer |
 
 The class bodies are the ones the fits used. For every network type I gave the same weights and the same
 input to the fit code and to this code: the outputs are equal.

@@ -4,7 +4,7 @@ Paper: [Klimbat EEG](../papers/eeg-paper.md), [doi:10.5281/zenodo.24862550](http
 
 | | |
 |---|---|
-| **Models** | EEG network line: 25 feature networks of 201,924 parameters and 15 raw-signal networks of 13.1 million, averaged. EEG formula: 6,716 coefficients, two passes, no neural network. Smallest EEG network: three networks of 4,652 parameters, averaged, one 65-kilobyte file. |
+| **Models** | EEG network line: 25 feature networks of 201,924 parameters and 15 raw-signal networks of 13.1 million, averaged. EEG formula: 6,716 coefficients, two passes, no neural network. Smallest EEG network: three networks of 4,652 parameters, averaged, one 59-kilobyte file. |
 | **Predicts** | The sleep stage of every 30 seconds: wake, light, deep, REM. |
 | **Fitted to** | The stages a trained person gave to the same night in a sleep laboratory. |
 | **Needs** | One EEG derivation for the whole night (one channel against a reference, or the difference of two channels). |

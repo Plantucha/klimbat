@@ -49,7 +49,7 @@ smallest EEG network are in the repository. The other weights are six files on t
   oximeter app carries the oximeter formula of this repository (the same 2,300 numbers), its EEG app
   carries the EEG formula under the same id, and its heart app carries an earlier fit of the heart formula.
   The apps are separate code: the figures of this repository are for the files in this repository.
-- **"Small" is true of a part.** The formulas, the 65-kilobyte EEG network and the strap line are small. The
+- **"Small" is true of a part.** The formulas, the 59-kilobyte EEG network and the strap line are small. The
   most accurate lines average in raw-signal networks of 4.5 to 13.1 million parameters
   ([Small is the point](#small-is-the-point)).
 - **A finished night only.** Every model needs the whole recording. There is no live variant.
@@ -111,7 +111,7 @@ There are two kinds of model, and one word for a set of them.
 |---|---|---|---|---|
 | **EEG network line** | one or two EEG channels | headband · laboratory EEG | 40 files: 25 feature networks of 201,924 parameters and 15 raw-signal networks of 13.1 million | **0.71** (0.70 to 0.72) |
 | **EEG formula** | one or two EEG channels | headband · laboratory EEG | 6,716 coefficients, two passes | **0.68** (no interval) |
-| **Smallest EEG network** | one or two EEG channels | headband · laboratory EEG | three networks of 4,652 parameters, averaged; one 65-kilobyte file | **0.70** (0.69 to 0.71; one blind score) |
+| **Smallest EEG network** | one or two EEG channels | headband · laboratory EEG | three networks of 4,652 parameters, averaged; one 59-kilobyte file | **0.70** (0.69 to 0.71; one blind score) |
 | **Heart line** | heartbeat times · breathing movement · ECG waveform | ECG and a breathing belt | 35 files: 5 feature networks of 222,596 parameters, 15 waveform networks of 250,916 and 15 raw-seconds networks of 6.7 million | **0.54** (0.53 to 0.55) |
 | **Strap line** | heartbeat times · ECG waveform | chest strap | 20 files: 5 feature networks of 216,388 parameters and the 15 waveform networks | **0.51** (0.50 to 0.52) |
 | **Heart formula** | the heart measurements | ECG and a breathing belt | 14,668 coefficients, two passes | **0.43** (0.42 to 0.44) |
@@ -138,7 +138,7 @@ accurate one here, and it is not the small one. It is the **reference** for the 
 from its measurements. The second pass corrects that score by looking at the neighbouring minutes. No
 neural network.
 
-**Smallest EEG network.** Three networks of 4,652 parameters each, averaged (13,956 in all; the file also stores the mean and spread of the inputs, 76 numbers), in one 65-kilobyte file, on the same 35 measurements. It has
+**Smallest EEG network.** Three networks of 4,652 parameters each, averaged (13,956 in all; the file also stores the mean and spread of the inputs, 76 numbers), in one 59-kilobyte file, on the same 35 measurements. It has
 **one blind score: 0.70** on the same 994 clinic nights. On a different cohort (730 nights from one
 research study) it scored 0.78. That cohort is **not blind** for it, because the pretrained model
 behind its teacher had seen part of it. The clinic nights had been used to score the other EEG models
@@ -301,7 +301,7 @@ Every check runs on synthetic signals. No recording is needed and none is includ
 The large weight files are release files, not part of the repository: 101 files, about 1.5 gigabytes.
 They are attached to the [release page](https://github.com/Plantucha/klimbat/releases) as four archives, one for each kind of signal. Unpack the four into one folder beside `MANIFEST.json`.
 The code, the formulas and the same weight files are also archived with a DOI: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). Each DOI on this page names all versions of its record and opens the newest one.
-`MANIFEST.json` lists each with its checksum, and `SHA256SUMS` holds the checksums of the four archives:
+`MANIFEST.json` lists each with its checksum, and `SHA256SUMS` holds the checksums of the four archives and of `MANIFEST.json`:
 `sha256sum -c SHA256SUMS` in the folder of the downloads checks them.
 
 The loader that reads each published corpus into the form the fit scripts expect is in [`loader/`](loader/).

@@ -96,7 +96,7 @@ differs from the table the fit read.
 | [`experiments/`](experiments/) | `tables.yaml`: every table and figure and what it rests on; a pointer to [`fit/`](../fit/) |
 | [`evaluation/`](evaluation/) | `score.py`: kappa, its interval, per-night kappa, recall and precision |
 | [`figures/`](figures/) | a pointer: the figure code is [`papers/figs/make_figures.py`](../papers/figs/make_figures.py) |
-| [`reports/`](reports/) | the reports of my own runs of `reproduce.py` |
+| [`reports/`](reports/) | the place for a report of `reproduce.py --report`; none of mine is in this version |
 | `environment.lock` | the versions I ran with |
 
 Code: Apache-2.0. **Not a medical device.**
