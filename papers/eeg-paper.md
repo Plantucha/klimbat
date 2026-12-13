@@ -340,6 +340,60 @@ Three things follow. First, the loss of the closed form is in its decision for d
 
 **Record of this comparison (added 12 December 2026).** I wrote this paragraph after the read. It is not a pre-statement and it has no time stamp of its own. *What was written before any score.* On 9 December 2026 at 01:02:54 UTC the rule went as one message to the session that ran the comparison. The message is on the internal message board of the project, which is not public and has no outside time stamp. That the rule is older than the scores therefore rests on my word and on the order of the entries of that board. The message fixed the data and the channel, the four classes, the four arms, the two scopes, the figures (the kappa of each recording with its median, mean and range, the pooled kappa, the pooled confusion table, the accuracy and the paired difference of arm A and arm C), that each arm runs one time with nothing tuned and that every arm is reported, and my expectation. *What was not written before.* For arm B the message said "the released EEG network". The session that ran the arms took the small network, because it is the one that runs on one channel from the files of the release. For the sleep period the message pointed to the definition that this session had used two days before on one recording of this corpus. The message had no rule for deep sleep, no interval, and no rule for arms B and D. *How often the labels were used.* The fitting session had not scored this corpus before. The session that ran the comparison had scored one of its recordings on 7 December 2026. The first scoring of all recordings (9 December, about 02:02 UTC) is the wrong table named above; I saw it. The second scoring (02:14 UTC) gave the table of this section, and no stager ran again for it. The deep-sleep table and my second computation came after it. *The open stager as it ran.* YASA 0.8.1 with MNE 1.13.2 and LightGBM 4.7.0. Arm C called `SleepStaging` with the EEG channel Fpz-Cz alone. Arm D called it with the same EEG channel, the horizontal eye channel and the chin-muscle channel. Neither arm gave the age or the sex of the person (no `metadata` argument). Every other setting had its default value, and `predict()` had no argument. The signal went in at the 100 Hz of the files: the session that ran the arms did not resample it and did not filter it.
 
+### 4.9 The figures of a sleep report (added 13 December 2026)
+
+Kappa asks whether each 30 seconds has the right stage. A sleep report gives other figures: the sleep time of the night, the time to fall asleep, the wake in the night, the time to the first REM sleep. One read gives the error of seven such figures on the 994 clinic nights, and the table of confusions. It was stated in a text that was time-stamped before the scoring session ran it (repository, `pre-statements/2026-12-13-night-statistics-clinic-set.md`, with the result beside it; protocol and script in `benchmarks/night-statistics`). No model ran: the read used the stored outputs of 5 December 2026, from the scoring in padded batches. Each quantity is counted on the epochs that carry a human stage, for the human scorer and for the model alike. Sleep onset is the first epoch of sleep, with no rule of persistence. The error is the mean absolute error over nights, with the central 95 % over nights drawn again 2,000 times. The constant guess gives every night one number, the median of the human scorer. The read selected no model.
+
+| Quantity | Human median | Constant guess | network ensemble: error (central 95 %) | small network: error (central 95 %) |
+|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 52.2 | 22.1 (20.5 to 23.8) | 26.0 (24.2 to 27.8) |
+| Sleep efficiency, points | 85.3 | 9.8 | 4.9 (4.6 to 5.3) | 5.8 (5.4 to 6.2) |
+| Sleep onset latency, min | 3.5 | 6.7 | 9.6 (8.6 to 10.7) ‡ | 10.4 (9.1 to 11.7) ‡ |
+| Wake after sleep onset, min | 59.5 | 40.4 | 18.8 (17.3 to 20.4) | 21.2 (19.7 to 22.8) |
+| REM latency, min | 133.2 to 133.5 | 70.2 to 70.5 | 29.1 (25.7 to 32.5) | 30.7 (27.2 to 34.6) |
+| REM sleep, min | 56.5 | 27.0 | 11.6 (10.7 to 12.4) | 13.3 (12.3 to 14.4) |
+| Light sleep, min | 261.0 | 49.7 | 34.6 (32.7 to 36.7) | 52.3 (49.9 to 55.0) ‡ |
+
+† not apart from the constant guess (the interval of the error holds the error of the guess); ‡ above it, that is worse than the guess (the whole interval lies above). No mark: below the guess. REM latency is counted on the nights that have REM sleep by both sides.
+
+| Quantity | network ensemble: bias (95 % limits of agreement) | network ensemble: rank correlation | small network: bias (95 % limits of agreement) | small network: rank correlation |
+|---|---|---|---|---|
+| Total sleep time, min | −11.5 (−75.7 to +52.7) | 0.900 | −19.5 (−85.3 to +46.3) | 0.883 |
+| Sleep efficiency, points | −2.5 (−16.8 to +11.7) | 0.868 | −4.3 (−18.7 to +10.1) | 0.858 |
+| Sleep onset latency, min | +7.8 (−28.4 to +44.0) | 0.603 | +8.4 (−34.4 to +51.2) | 0.598 |
+| Wake after sleep onset, min | +3.7 (−56.3 to +63.7) | 0.851 | +11.1 (−49.2 to +71.4) | 0.849 |
+| REM latency, min | +3.4 (−117.2 to +124.0) | 0.787 | −0.1 (−125.7 to +125.5) | 0.748 |
+| REM sleep, min | +0.6 (−34.0 to +35.3) | 0.862 | +4.2 (−37.2 to +45.7) | 0.830 |
+| Light sleep, min | +0.5 (−92.4 to +93.4) | 0.685 | −42.9 (−142.7 to +56.8) | 0.664 |
+
+Bias is the model minus the human scorer; the limits of agreement are the mean ± 1.96 SD of that difference.
+
+The network ensemble is not below the constant guess for the sleep onset latency (above). The small network is not below the constant guess for the sleep onset latency (above) and the minutes of light sleep (above).
+
+Both networks are below the constant guess for the total sleep time, with errors of 22.1 and 26.0 minutes on nights whose median is 379 minutes of sleep. Before the read I expected both to be below the guess for the sleep onset latency as well. That guess failed: both are above it (9.6 and 10.4 minutes against 6.7). Each calls the onset late, by 7.8 and 8.4 minutes on average. The human median is 3.5 minutes on these nights, so one number is hard to beat, and the read adds no rule of unbroken sleep. A report built on these stages should not quote the latency of a night without a rule of its own; I tested no such rule.
+
+The small network is also above the guess for the minutes of light sleep. It calls 9.8 % of the light epochs deep and finds 42.9 minutes too little light sleep a night, which is the other side of its surplus of deep sleep (Section 6). Two guesses held: an error of the total sleep time of 15 to 30 minutes, and wake that is mistaken mostly for light sleep.
+
+Confusions of the network ensemble, in per cent of the epochs of each human stage:
+
+| Human scorer | network ensemble: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 85.5 | 13.6 | 0.1 | 0.8 | 0.855 | 0.747 | 0.797 |
+| light | 8.3 | 85.6 | 2.9 | 3.3 | 0.856 | 0.854 | 0.855 |
+| deep | 0.6 | 38.3 | 61.0 | 0.1 | 0.610 | 0.807 | 0.695 |
+| REM | 2.1 | 12.4 | 0.1 | 85.4 | 0.854 | 0.845 | 0.850 |
+
+Confusions of the small network, in per cent of the epochs of each human stage:
+
+| Human scorer | small network: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 88.9 | 9.8 | 0.2 | 1.0 | 0.889 | 0.714 | 0.792 |
+| light | 10.2 | 75.6 | 9.8 | 4.4 | 0.756 | 0.906 | 0.824 |
+| deep | 0.7 | 12.0 | 87.1 | 0.2 | 0.871 | 0.635 | 0.734 |
+| REM | 2.7 | 10.6 | 0.4 | 86.4 | 0.864 | 0.806 | 0.834 |
+
+The limits of this read: one scoring of one night is not the truth, and scorers differ most at sleep onset; the nights come from one clinic; and these nights were scored for kappa several times while the models were built, although no model was chosen by a quantity of this read.
+
 ## 5 Discussion
 
 1. **The level.** Open data and one channel give 0.71 on a clinic never seen, and a table of 6,716 numbers keeps 0.68. These are estimates read once.

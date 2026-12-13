@@ -251,6 +251,60 @@ The comparisons inside this paper were made within the batched scoring, and I di
 
 *Intervals of the batched figures.* Network ensemble 0.5104 (0.5003 to 0.5206), drawn over nights; the range in the abstract (0.483 to 0.537) is over subsets of subjects and is wider by its construction. Closed-form stager 0.4018 (0.3920 to 0.4114). The closed-form stager is no network and has no batch. Its kappa per night has the quartiles 0.286, 0.394 and 0.504, and 13 % of its nights lie below 0.2, against 5 % for the ensemble. A score that predicts, for one recording, how well a stager will agree with the experts has been built for staging from sleep-laboratory signals; it explained 42 % of the variance of the measured agreement [25]. I have no such score for the models of this paper.
 
+### 4.9 The figures of a sleep report (added 13 December 2026)
+
+Kappa asks whether each 30 seconds has the right stage. A sleep report gives other figures: the sleep time of the night, the time to fall asleep, the wake in the night, the time to the first REM sleep. One read gives the error of seven such figures on the 994 clinic nights, and the table of confusions. It was stated in a text that was time-stamped before the scoring session ran it (repository, `pre-statements/2026-12-13-night-statistics-clinic-set.md`, with the result beside it; protocol and script in `benchmarks/night-statistics`). No model ran: the read used the stored outputs of 5 December 2026, from the scoring in padded batches. Each quantity is counted on the epochs that carry a human stage, for the human scorer and for the model alike. Sleep onset is the first epoch of sleep, with no rule of persistence. The error is the mean absolute error over nights, with the central 95 % over nights drawn again 2,000 times. The constant guess gives every night one number, the median of the human scorer. The read selected no model.
+
+| Quantity | Human median | Constant guess | network ensemble: error (central 95 %) | closed-form stager: error (central 95 %) |
+|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 52.2 | 35.5 (33.3 to 37.8) | 42.8 (40.4 to 45.2) |
+| Sleep efficiency, points | 85.3 | 9.8 | 7.9 (7.4 to 8.4) | 9.6 (9.1 to 10.2) † |
+| Sleep onset latency, min | 3.5 | 6.7 | 10.7 (9.8 to 11.7) ‡ | 10.3 (9.4 to 11.2) ‡ |
+| Wake after sleep onset, min | 59.5 | 40.4 | 32.2 (30.2 to 34.3) | 38.4 (36.2 to 40.6) † |
+| REM latency, min | 132.0 to 133.5 | 70.5 to 70.6 | 55.8 (50.8 to 60.6) | 65.6 (60.7 to 70.4) |
+| REM sleep, min | 56.5 | 27.0 | 23.4 (22.0 to 24.8) | 28.9 (27.4 to 30.6) ‡ |
+| Light sleep, min | 261.0 | 49.7 | 51.3 (48.7 to 53.9) † | 51.1 (48.8 to 53.7) † |
+
+† not apart from the constant guess (the interval of the error holds the error of the guess); ‡ above it, that is worse than the guess (the whole interval lies above). No mark: below the guess. REM latency is counted on the nights that have REM sleep by both sides.
+
+| Quantity | network ensemble: bias (95 % limits of agreement) | network ensemble: rank correlation | closed-form stager: bias (95 % limits of agreement) | closed-form stager: rank correlation |
+|---|---|---|---|---|
+| Total sleep time, min | −9.5 (−106.8 to +87.9) | 0.708 | −5.6 (−118.0 to +106.8) | 0.596 |
+| Sleep efficiency, points | −2.0 (−23.8 to +19.8) | 0.597 | −1.2 (−26.5 to +24.2) | 0.384 |
+| Sleep onset latency, min | +7.7 (−25.0 to +40.5) | 0.400 | +3.8 (−31.0 to +38.5) | 0.269 |
+| Wake after sleep onset, min | +1.7 (−88.6 to +92.1) | 0.588 | +1.8 (−100.8 to +104.4) | 0.429 |
+| REM latency, min | −13.8 (−196.1 to +168.4) | 0.494 | −14.9 (−208.4 to +178.6) | 0.416 |
+| REM sleep, min | −8.6 (−70.9 to +53.6) | 0.531 | −9.6 (−83.6 to +64.5) | 0.298 |
+| Light sleep, min | −11.6 (−138.7 to +115.4) | 0.400 | −8.5 (−135.0 to +118.1) | 0.304 |
+
+Bias is the model minus the human scorer; the limits of agreement are the mean ± 1.96 SD of that difference.
+
+The network ensemble is not below the constant guess for the sleep onset latency (above) and the minutes of light sleep (not apart). The closed-form stager is not below the constant guess for the sleep efficiency (not apart), the sleep onset latency (above), the wake after sleep onset (not apart), the minutes of REM sleep (above) and the minutes of light sleep (not apart).
+
+Both models are below the constant guess for the total sleep time, with errors of 35.5 and 42.8 minutes on nights whose median is 379 minutes of sleep. No model of the release, with EEG or without, is below the guess for the sleep onset latency. The human median is 3.5 minutes on these nights, so one number is hard to beat, and both models call the onset late. The closed-form stager is below the guess for the total sleep time and the REM latency only.
+
+Before the read I wrote what I expected. Two guesses failed for the models of this paper. I expected too little wake after sleep onset; the bias is +1.7 and +1.8 minutes. I expected the recall of deep sleep to be the lowest of the four classes; for both models REM sleep is lowest (0.576 and 0.437). Four guesses held: the range of the error of the total sleep time (30 to 55 minutes), the REM latency as the quantity with the widest limits of agreement and a rank correlation under 0.5, deep sleep that is lost mostly to light sleep (33 and 36 % of the deep epochs), and wake that is mistaken mostly for light sleep.
+
+Confusions of the network ensemble, in per cent of the epochs of each human stage:
+
+| Human scorer | network ensemble: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 69.6 | 25.2 | 1.3 | 3.9 | 0.696 | 0.622 | 0.657 |
+| light | 10.7 | 73.8 | 10.5 | 5.0 | 0.738 | 0.772 | 0.755 |
+| deep | 1.9 | 33.3 | 64.2 | 0.6 | 0.642 | 0.531 | 0.582 |
+| REM | 8.2 | 32.5 | 1.7 | 57.6 | 0.576 | 0.676 | 0.622 |
+
+Confusions of the closed-form stager, in per cent of the epochs of each human stage:
+
+| Human scorer | closed-form stager: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 56.5 | 32.5 | 4.2 | 6.8 | 0.565 | 0.528 | 0.546 |
+| light | 11.9 | 70.4 | 10.9 | 6.8 | 0.704 | 0.728 | 0.716 |
+| deep | 2.7 | 35.8 | 60.4 | 1.1 | 0.604 | 0.486 | 0.539 |
+| REM | 13.3 | 40.7 | 2.3 | 43.7 | 0.437 | 0.522 | 0.476 |
+
+The limits of this read: one scoring of one night is not the truth, and scorers differ most at sleep onset; the nights come from one clinic; and these nights were scored for kappa several times while the models were built, although no model was chosen by a quantity of this read.
+
 ## 5. Discussion
 
 **How far open data go.** About 320 open nights carry a finger-oximeter stager to kappa 0.51 on an unseen clinic, and to 0.41 to 0.60 on five further cohorts (0.48 pooled over their 14,461 nights). The start of this programme, the same kind of network on an earlier open set, scored 0.438 (run 55). The rise came from three more open corpora, from averaging seeds, and from averaging two networks that err differently. None of these needed restricted data.

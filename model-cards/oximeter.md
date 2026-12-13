@@ -61,6 +61,56 @@ an epoch with no measured value as *not scored*. The formula's reference evaluat
 column of the epoch itself holds a value ([`formulas/README.md`](../formulas/README.md)). The limit is zero measured values. It is a floor, not a guard: an epoch with part of its inputs missing is still staged. I tested two higher limits, under a quarter and under half of the epoch's own columns measured, on the 994 clinic nights, with the rule fixed before the read ([result](../pre-statements/2026-12-08-not-scored-limit.result.md)). Under half marks about 1 % of the epochs. The kappa on the epochs that stay was not higher but 0.005 lower (0.5034 against 0.5088); the marked epochs were too few to read their own kappa. I recommend no higher limit. This test cannot stand for a consumer recording: the clinic set has few partial drop-outs, and a recording that has many is not in it. The networks module has the same marker: `measured_table()` and `measured_series()` in [`networks/klimbat_nets.py`](../networks/klimbat_nets.py) give the epochs with a measured value, and `stages(p, measured)` writes `-` for the others. The raw-seconds
 network has no flag for a missing series at all: an absent series enters as zeros.
 
+## The figures of a sleep report
+
+Read on 13 December 2026 on the 994 clinic nights, from the stored outputs of the scoring in padded batches. The read was stated and time-stamped before it ran ([text](../pre-statements/2026-12-13-night-statistics-clinic-set.md), [result](../pre-statements/2026-12-13-night-statistics-clinic-set.result.md)); protocol and script are in [`benchmarks/night-statistics`](../benchmarks/night-statistics/README.md). Each figure is counted on the epochs that carry a human stage. Sleep onset is the first epoch of sleep, with no rule of persistence. The constant guess gives every night one number, the median of the human scorer.
+
+**The oximeter line** (kappa of the same files 0.5104).
+
+| Quantity | Human median | Mean absolute error (central 95 %) | Constant guess | Against the guess | Bias (95 % limits of agreement) | Rank correlation |
+|---|---|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 35.5 (33.3 to 37.8) | 52.2 | below | −9.5 (−106.8 to +87.9) | 0.708 |
+| Sleep efficiency, points | 85.3 | 7.9 (7.4 to 8.4) | 9.8 | below | −2.0 (−23.8 to +19.8) | 0.597 |
+| Sleep onset latency, min | 3.5 | 10.7 (9.8 to 11.7) | 6.7 | above | +7.7 (−25.0 to +40.5) | 0.400 |
+| Wake after sleep onset, min | 59.5 | 32.2 (30.2 to 34.3) | 40.4 | below | +1.7 (−88.6 to +92.1) | 0.588 |
+| REM latency, min | 132.0 | 55.8 (50.8 to 60.6) | 70.5 | below | −13.8 (−196.1 to +168.4) | 0.494 |
+| REM sleep, min | 56.5 | 23.4 (22.0 to 24.8) | 27.0 | below | −8.6 (−70.9 to +53.6) | 0.531 |
+| Light sleep, min | 261.0 | 51.3 (48.7 to 53.9) | 49.7 | not apart | −11.6 (−138.7 to +115.4) | 0.400 |
+
+In plain words: the oximeter line does not know the sleep onset latency or the minutes of light sleep of a single night better than one number for every night.
+
+Table of confusions, in per cent of the epochs of each human stage:
+
+| Human scorer | the oximeter line: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 69.6 | 25.2 | 1.3 | 3.9 | 0.696 | 0.622 | 0.657 |
+| light | 10.7 | 73.8 | 10.5 | 5.0 | 0.738 | 0.772 | 0.755 |
+| deep | 1.9 | 33.3 | 64.2 | 0.6 | 0.642 | 0.531 | 0.582 |
+| REM | 8.2 | 32.5 | 1.7 | 57.6 | 0.576 | 0.676 | 0.622 |
+
+**The oximeter formula** (kappa of the same files 0.4018).
+
+| Quantity | Human median | Mean absolute error (central 95 %) | Constant guess | Against the guess | Bias (95 % limits of agreement) | Rank correlation |
+|---|---|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 42.8 (40.4 to 45.2) | 52.2 | below | −5.6 (−118.0 to +106.8) | 0.596 |
+| Sleep efficiency, points | 85.3 | 9.6 (9.1 to 10.2) | 9.8 | not apart | −1.2 (−26.5 to +24.2) | 0.384 |
+| Sleep onset latency, min | 3.5 | 10.3 (9.4 to 11.2) | 6.7 | above | +3.8 (−31.0 to +38.5) | 0.269 |
+| Wake after sleep onset, min | 59.5 | 38.4 (36.2 to 40.6) | 40.4 | not apart | +1.8 (−100.8 to +104.4) | 0.429 |
+| REM latency, min | 133.5 | 65.6 (60.7 to 70.4) | 70.6 | below | −14.9 (−208.4 to +178.6) | 0.416 |
+| REM sleep, min | 56.5 | 28.9 (27.4 to 30.6) | 27.0 | above | −9.6 (−83.6 to +64.5) | 0.298 |
+| Light sleep, min | 261.0 | 51.1 (48.8 to 53.7) | 49.7 | not apart | −8.5 (−135.0 to +118.1) | 0.304 |
+
+In plain words: the oximeter formula does not know the sleep efficiency, the sleep onset latency, the wake after sleep onset, the minutes of REM sleep or the minutes of light sleep of a single night better than one number for every night.
+
+Table of confusions, in per cent of the epochs of each human stage:
+
+| Human scorer | the oximeter formula: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 56.5 | 32.5 | 4.2 | 6.8 | 0.565 | 0.528 | 0.546 |
+| light | 11.9 | 70.4 | 10.9 | 6.8 | 0.704 | 0.728 | 0.716 |
+| deep | 2.7 | 35.8 | 60.4 | 1.1 | 0.604 | 0.486 | 0.539 |
+| REM | 13.3 | 40.7 | 2.3 | 43.7 | 0.437 | 0.522 | 0.476 |
+
 ## Limits
 
 From the paper, Section 6, and the tests here.
@@ -92,3 +142,4 @@ From the paper, Section 6, and the tests here.
   [`benchmarks/n3-duration`](../benchmarks/n3-duration/README.md)).
 - Not a stage for one single 30 seconds. The output is useful over a night.
 - Kappa on these cohorts does not carry over to a population or a sensor that was not tested.
+- Not the time to fall asleep of one night. On the 994 clinic nights the oximeter line and oximeter formula give the sleep onset latency of a night worse than one number for every night (mean error 10.7 and 10.3 minutes against 6.7; [`benchmarks/night-statistics`](../benchmarks/night-statistics/README.md)).

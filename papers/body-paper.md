@@ -229,6 +229,60 @@ What this changes: the gain of 0.03 in Section 4.1 is a result for one clinic's 
 
 *By apnoea severity, sex and age (added 13 December 2026).* Two further reads on the same nights and the same stored outputs ask whether the pooled figures hide a dependence on the sleeper. Each was stated in a text that was time-stamped before the read (repository, folder `pre-statements/`, `2026-12-12-kappa-by-apnoea-severity` and `2026-12-13-kappa-by-sex-and-age`). Every difference is taken inside a cohort, and the cohorts are then averaged with their nights as weights; the interval is the central 95 % over persons drawn again 2,000 times. For the body ensemble: nights with an apnoea-hypopnoea index of 30 and over against nights under 5, −0.0472 (−0.0563 to −0.0388); women against men, on the four cohorts that enrolled both, +0.0396 (+0.0338 to +0.0455), where I had expected a difference inside ±0.03; nights at 65 and over against nights from 18 to under 65, on the four cohorts that hold both, −0.0468 (−0.0527 to −0.0413). Pooled over the five cohorts the ensemble falls from 0.6580 on nights under 50 to 0.4908 at 75 and over; that pooled fall mixes age with cohort. The figures of the heart and oximetry ensembles are in the companion papers; the body ensemble loses the least with age of the four released lines. These are differences between groups, not effects of apnoea, sex or age: inside a cohort the older nights and the nights of men also have more apnoea, and I made no joint model. Disturbed sleep and older sleep are also harder for the human scorer, so a part of each difference can be disagreement of the reference with itself.
 
+### 4.8 The figures of a sleep report (added 13 December 2026)
+
+Kappa asks whether each 30 seconds has the right stage. A sleep report gives other figures: the sleep time of the night, the time to fall asleep, the wake in the night, the time to the first REM sleep. One read gives the error of seven such figures on the 994 clinic nights, and the table of confusions. It was stated in a text that was time-stamped before the scoring session ran it (repository, `pre-statements/2026-12-13-night-statistics-clinic-set.md`, with the result beside it; protocol and script in `benchmarks/night-statistics`). No model ran: the read used the stored outputs of 5 December 2026, from the scoring in padded batches. Each quantity is counted on the epochs that carry a human stage, for the human scorer and for the model alike. Sleep onset is the first epoch of sleep, with no rule of persistence. The error is the mean absolute error over nights, with the central 95 % over nights drawn again 2,000 times. The constant guess gives every night one number, the median of the human scorer. The read selected no model.
+
+| Quantity | Human median | Constant guess | body ensemble: error (central 95 %) | mean of the two closed-form stagers: error (central 95 %) |
+|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 52.2 | 41.2 (38.9 to 43.5) | 41.5 (39.3 to 43.9) |
+| Sleep efficiency, points | 85.3 | 9.8 | 9.1 (8.6 to 9.7) | 9.3 (8.8 to 9.9) † |
+| Sleep onset latency, min | 3.5 | 6.7 | 14.6 (13.3 to 15.8) ‡ | 10.7 (9.8 to 11.7) ‡ |
+| Wake after sleep onset, min | 59.5 | 40.4 | 33.1 (31.2 to 35.0) | 37.1 (35.0 to 39.3) |
+| REM latency, min | 130.0 to 132.0 | 69.3 to 69.6 | 49.8 (45.4 to 54.4) | 66.7 (62.0 to 71.7) † |
+| REM sleep, min | 56.5 | 27.0 | 21.8 (20.4 to 23.3) | 28.8 (27.1 to 30.4) ‡ |
+| Light sleep, min | 261.0 | 49.7 | 48.4 (46.0 to 50.8) † | 49.2 (46.8 to 51.9) † |
+
+† not apart from the constant guess (the interval of the error holds the error of the guess); ‡ above it, that is worse than the guess (the whole interval lies above). No mark: below the guess. REM latency is counted on the nights that have REM sleep by both sides.
+
+| Quantity | body ensemble: bias (95 % limits of agreement) | body ensemble: rank correlation | mean of the two closed-form stagers: bias (95 % limits of agreement) | mean of the two closed-form stagers: rank correlation |
+|---|---|---|---|---|
+| Total sleep time, min | −30.0 (−123.4 to +63.4) | 0.737 | −12.7 (−119.2 to +93.7) | 0.665 |
+| Sleep efficiency, points | −6.6 (−27.2 to +13.9) | 0.675 | −2.8 (−26.8 to +21.2) | 0.495 |
+| Sleep onset latency, min | +12.8 (−30.5 to +56.0) | 0.418 | +5.8 (−28.7 to +40.3) | 0.350 |
+| Wake after sleep onset, min | +17.2 (−66.4 to +100.8) | 0.672 | +6.9 (−90.7 to +104.6) | 0.499 |
+| REM latency, min | +8.9 (−159.1 to +176.8) | 0.573 | +18.5 (−177.1 to +214.2) | 0.430 |
+| REM sleep, min | −14.5 (−70.5 to +41.5) | 0.643 | −20.1 (−88.1 to +47.8) | 0.412 |
+| Light sleep, min | −9.9 (−129.3 to +109.4) | 0.455 | +6.4 (−118.5 to +131.3) | 0.346 |
+
+Bias is the model minus the human scorer; the limits of agreement are the mean ± 1.96 SD of that difference.
+
+The body ensemble is not below the constant guess for the sleep onset latency (above) and the minutes of light sleep (not apart). The mean of the two closed-form stagers is not below the constant guess for the sleep efficiency (not apart), the sleep onset latency (above), the REM latency (not apart), the minutes of REM sleep (above) and the minutes of light sleep (not apart).
+
+The second model of the tables is the plain mean of the closed-form stagers of the two companion papers (kappa 0.4614 on the same files). Both models are below the constant guess for the total sleep time, with errors of 41.2 and 41.5 minutes on nights whose median is 379 minutes of sleep. The body ensemble finds 30.0 minutes too little sleep a night: it calls too much wake (precision of wake 0.594). No model of the release, with EEG or without, is below the guess for the sleep onset latency. The human median is 3.5 minutes on these nights, so one number is hard to beat, and both models call the onset late.
+
+Before the read I wrote what I expected. Three guesses failed for the models of this paper. I expected too little wake after sleep onset; the bias is +17.2 and +6.9 minutes. I expected a rank correlation of the REM latency under 0.5; the body ensemble has 0.573. I expected the recall of deep sleep to be the lowest of the four classes; that holds for the body ensemble, but REM sleep is lowest for the mean of the closed-form stagers (0.452). Four guesses held: the range of the error of the total sleep time (30 to 55 minutes), the REM latency as the quantity with the widest limits of agreement, deep sleep that is lost mostly to light sleep (40 % of the deep epochs for both), and wake that is mistaken mostly for light sleep.
+
+Confusions of the body ensemble, in per cent of the epochs of each human stage:
+
+| Human scorer | body ensemble: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 81.9 | 16.8 | 0.4 | 1.0 | 0.819 | 0.594 | 0.689 |
+| light | 14.9 | 76.1 | 6.0 | 3.0 | 0.761 | 0.791 | 0.776 |
+| deep | 2.0 | 40.0 | 57.6 | 0.3 | 0.576 | 0.646 | 0.609 |
+| REM | 8.1 | 30.5 | 0.7 | 60.7 | 0.607 | 0.805 | 0.692 |
+
+Confusions of the mean of the two closed-form stagers, in per cent of the epochs of each human stage:
+
+| Human scorer | mean of the two closed-form stagers: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 65.0 | 30.2 | 1.9 | 2.9 | 0.650 | 0.560 | 0.601 |
+| light | 12.6 | 75.8 | 7.9 | 3.7 | 0.758 | 0.740 | 0.749 |
+| deep | 2.2 | 39.6 | 57.7 | 0.5 | 0.577 | 0.566 | 0.572 |
+| REM | 11.5 | 41.9 | 1.4 | 45.2 | 0.452 | 0.688 | 0.546 |
+
+The limits of this read: one scoring of one night is not the truth, and scorers differ most at sleep onset; the nights come from one clinic; and these nights were scored for kappa several times while the models were built, although no model was chosen by a quantity of this read.
+
 ## 5 Discussion
 
 1. **What a second signal is worth.** About 0.03 kappa over the better single line, for a network and for a table. This was measured with thirteen heart corpora, on one clinic's nights. On five restricted research cohorts the body ensemble is level with its heart member on the pool and 0.046 below it on one cohort (Section 4.7). Everywhere I looked the mean is above the weaker member (by 0.067 to 0.106 on those cohorts). It is not always above the stronger one. It closes about a sixth of the distance from its heart member (0.530) to a single-channel EEG stager on the same nights (0.713).

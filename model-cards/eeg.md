@@ -53,6 +53,56 @@ recording of an hour or two was not tested.
   (`stages()`, the letter `-`; [`formulas/README.md`](../formulas/README.md)). An epoch with only some
   columns missing is still staged. The networks module has the same marker: `measured_table()` and `measured_series()` in [`networks/klimbat_nets.py`](../networks/klimbat_nets.py) give the epochs with a measured value, and `stages(p, measured)` writes `-` for the others.
 
+## The figures of a sleep report
+
+Read on 13 December 2026 on the 994 clinic nights, from the stored outputs of the scoring in padded batches. The read was stated and time-stamped before it ran ([text](../pre-statements/2026-12-13-night-statistics-clinic-set.md), [result](../pre-statements/2026-12-13-night-statistics-clinic-set.result.md)); protocol and script are in [`benchmarks/night-statistics`](../benchmarks/night-statistics/README.md). Each figure is counted on the epochs that carry a human stage. Sleep onset is the first epoch of sleep, with no rule of persistence. The constant guess gives every night one number, the median of the human scorer.
+
+**The EEG network line** (kappa of the same files 0.7132).
+
+| Quantity | Human median | Mean absolute error (central 95 %) | Constant guess | Against the guess | Bias (95 % limits of agreement) | Rank correlation |
+|---|---|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 22.1 (20.5 to 23.8) | 52.2 | below | −11.5 (−75.7 to +52.7) | 0.900 |
+| Sleep efficiency, points | 85.3 | 4.9 (4.6 to 5.3) | 9.8 | below | −2.5 (−16.8 to +11.7) | 0.868 |
+| Sleep onset latency, min | 3.5 | 9.6 (8.6 to 10.7) | 6.7 | above | +7.8 (−28.4 to +44.0) | 0.603 |
+| Wake after sleep onset, min | 59.5 | 18.8 (17.3 to 20.4) | 40.4 | below | +3.7 (−56.3 to +63.7) | 0.851 |
+| REM latency, min | 133.2 | 29.1 (25.7 to 32.5) | 70.2 | below | +3.4 (−117.2 to +124.0) | 0.787 |
+| REM sleep, min | 56.5 | 11.6 (10.7 to 12.4) | 27.0 | below | +0.6 (−34.0 to +35.3) | 0.862 |
+| Light sleep, min | 261.0 | 34.6 (32.7 to 36.7) | 49.7 | below | +0.5 (−92.4 to +93.4) | 0.685 |
+
+In plain words: the EEG network line does not know the sleep onset latency of a single night better than one number for every night.
+
+Table of confusions, in per cent of the epochs of each human stage:
+
+| Human scorer | the EEG network line: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 85.5 | 13.6 | 0.1 | 0.8 | 0.855 | 0.747 | 0.797 |
+| light | 8.3 | 85.6 | 2.9 | 3.3 | 0.856 | 0.854 | 0.855 |
+| deep | 0.6 | 38.3 | 61.0 | 0.1 | 0.610 | 0.807 | 0.695 |
+| REM | 2.1 | 12.4 | 0.1 | 85.4 | 0.854 | 0.845 | 0.850 |
+
+**The smallest EEG network** (kappa of the same files 0.7015).
+
+| Quantity | Human median | Mean absolute error (central 95 %) | Constant guess | Against the guess | Bias (95 % limits of agreement) | Rank correlation |
+|---|---|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 26.0 (24.2 to 27.8) | 52.2 | below | −19.5 (−85.3 to +46.3) | 0.883 |
+| Sleep efficiency, points | 85.3 | 5.8 (5.4 to 6.2) | 9.8 | below | −4.3 (−18.7 to +10.1) | 0.858 |
+| Sleep onset latency, min | 3.5 | 10.4 (9.1 to 11.7) | 6.7 | above | +8.4 (−34.4 to +51.2) | 0.598 |
+| Wake after sleep onset, min | 59.5 | 21.2 (19.7 to 22.8) | 40.4 | below | +11.1 (−49.2 to +71.4) | 0.849 |
+| REM latency, min | 133.5 | 30.7 (27.2 to 34.6) | 70.5 | below | −0.1 (−125.7 to +125.5) | 0.748 |
+| REM sleep, min | 56.5 | 13.3 (12.3 to 14.4) | 27.0 | below | +4.2 (−37.2 to +45.7) | 0.830 |
+| Light sleep, min | 261.0 | 52.3 (49.9 to 55.0) | 49.7 | above | −42.9 (−142.7 to +56.8) | 0.664 |
+
+In plain words: the smallest EEG network does not know the sleep onset latency or the minutes of light sleep of a single night better than one number for every night.
+
+Table of confusions, in per cent of the epochs of each human stage:
+
+| Human scorer | the smallest EEG network: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 88.9 | 9.8 | 0.2 | 1.0 | 0.889 | 0.714 | 0.792 |
+| light | 10.2 | 75.6 | 9.8 | 4.4 | 0.756 | 0.906 | 0.824 |
+| deep | 0.7 | 12.0 | 87.1 | 0.2 | 0.871 | 0.635 | 0.734 |
+| REM | 2.7 | 10.6 | 0.4 | 86.4 | 0.864 | 0.806 | 0.834 |
+
 ## Limits
 
 From the paper, Section 6.
@@ -87,3 +137,4 @@ From the paper, Section 6.
   what it reports. One number for every night has 29.7
   ([`benchmarks/n3-duration`](../benchmarks/n3-duration/README.md)).
 - A score on laboratory EEG is not a score on a dry-electrode headband at home.
+- Not the time to fall asleep of one night. On the 994 clinic nights the EEG network line and smallest EEG network give the sleep onset latency of a night worse than one number for every night (mean error 9.6 and 10.4 minutes against 6.7; [`benchmarks/night-statistics`](../benchmarks/night-statistics/README.md)).

@@ -202,6 +202,38 @@ of the two. The read and what I expected of it are in
 what a chest strap and a finger or ring oximeter give together. It is 0.02 below the body line, which
 also reads a breathing belt, and 0.02 to 0.03 above each of its two members.
 
+### What the stages give for a sleep report
+
+**The sleep time of a night: every model beats one number for all nights. The time to fall asleep: none
+does.** A sleep report shows more than stages: how long the sleep of the night was, how long it took to fall
+asleep, how much wake there was in the night. On the 994 clinic nights I counted seven such figures from the
+stages of each model and from those of the human scorer. The table gives the mean error of one night. Its
+first row is the error of one number for every night (the median of the human scorer).
+
+| Model | Total sleep time, min | Sleep efficiency, points | Time to fall asleep, min | Wake in the night, min | Time to first REM, min | REM sleep, min | Light sleep, min |
+|---|---|---|---|---|---|---|---|
+| *one number for every night* | *52.2* | *9.8* | *6.7* | *40.4* | *68.7 to 70.6* | *27.0* | *49.7* |
+| EEG network line | 22.1 | 4.9 | 9.6 ‡ | 18.8 | 29.1 | 11.6 | 34.6 |
+| smallest EEG network | 26.0 | 5.8 | 10.4 ‡ | 21.2 | 30.7 | 13.3 | 52.3 ‡ |
+| heart line | 35.3 | 7.9 | 12.5 ‡ | 29.2 | 52.4 | 22.7 | 51.7 † |
+| strap line | 34.1 | 7.6 | 9.6 ‡ | 30.7 | 56.6 | 21.9 | 52.9 ‡ |
+| heart formula | 47.8 | 10.7 ‡ | 12.5 ‡ | 42.3 † | 79.3 ‡ | 30.5 ‡ | 51.0 † |
+| oximeter line | 35.5 | 7.9 | 10.7 ‡ | 32.2 | 55.8 | 23.4 | 51.3 † |
+| oximeter formula | 42.8 | 9.6 † | 10.3 ‡ | 38.4 † | 65.6 | 28.9 ‡ | 51.1 † |
+| body line | 41.2 | 9.1 | 14.6 ‡ | 33.1 | 49.8 | 21.8 | 48.4 † |
+| formula body line | 41.5 | 9.3 † | 10.7 ‡ | 37.1 | 66.7 † | 28.8 ‡ | 49.2 † |
+
+† not apart from one number for every night; ‡ worse than it; no mark: better. Read on 13 December 2026,
+stated and time-stamped before it ran. [`benchmarks/night-statistics`](benchmarks/night-statistics/README.md)
+has the protocol, the intervals, the bias and the tables of confusions.
+
+- The time to fall asleep runs from the first scored epoch to the first epoch of sleep. The median night of
+  the human scorer has 3.5 minutes, so one number is hard to beat on these nights. Every model calls the
+  onset late.
+- Without EEG the models find too little REM sleep (9 to 23 minutes a night), and each stage is mostly
+  mistaken for light sleep.
+- One clinic, referred patients, one night each. The figures do not carry over to healthy sleepers at home.
+
 ---
 
 ## Small is the point
@@ -252,6 +284,7 @@ lesson of the project.**
 ### Known weak points
 
 - Deep sleep is the hardest stage for every model without EEG. Of the minutes of deep sleep of one night the heart, strap and formula lines know no more than one number for every night, the oximeter line knows less, and the body line a little more ([`benchmarks/n3-duration`](benchmarks/n3-duration/README.md)).
+- The time to fall asleep. No model here, with EEG or without, gives the sleep onset latency of a single night better than one number for every night; every model calls the onset late, by 4 to 13 minutes on average. Only the EEG network line knows the minutes of light sleep of a night better than one number ([`benchmarks/night-statistics`](benchmarks/night-statistics/README.md)).
 - A frontal headband under-reports deep sleep.
 - Scores fall with age, with apnoea and on the nights of men. Inside five restricted cohorts, nights at 65 and over score 0.047 to 0.068 below nights under 65, nights with severe apnoea (index of 30 and over) 0.043 to 0.053 below nights with an index under 5, and the nights of men 0.032 to 0.053 below those of women, for the heart, strap, oximeter and body lines alike. Pooled, the heart line reads 0.65 on nights under 50 and 0.47 at 75 and over; the oximeter line 0.59 and 0.41. These are differences between groups, not effects ([apnoea severity](pre-statements/2026-12-12-kappa-by-apnoea-severity.result.md), [sex and age](pre-statements/2026-12-13-kappa-by-sex-and-age.result.md)).
 - Every model stages a finished night. None works on a live signal.
@@ -295,7 +328,7 @@ What is needed to check the work, and to run a released model on your own signal
 | [`tests/`](tests/) | What the chain does when a sensor is absent, drops out or sends a filler value. That a fit script reads the folder the loader builds. The reader of the clinic test set, on a made-up record. | `python tests/missing_signal.py` · `python tests/fit_reads_loader.py` · `python tests/clinic_set_reader.py` |
 | [`model-cards/`](model-cards/) | One page per model family: what it predicts, what it needs, where it fails, what not to conclude. | |
 | [`reproducibility/`](reproducibility/) | What can be made again, at five levels of cost, and what cannot. The corpus manifest, the data licences, a scorer, and one command per paper. | `python reproducibility/reproduce.py --paper eeg` |
-| [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol, script and the first run on the released models. The night-statistics benchmark (the figures of a sleep report and the tables of confusions): protocol and script, written before its first run. | `python benchmarks/n3-duration/n3_duration.py --selftest`, `python benchmarks/night-statistics/night_stats.py --selftest` |
+| [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol, script and the first run on the released models. The night-statistics benchmark (the figures of a sleep report and the tables of confusions): protocol, script and the first run on the released models. | `python benchmarks/n3-duration/n3_duration.py --selftest`, `python benchmarks/night-statistics/night_stats.py --selftest` |
 | [`pre-statements/`](pre-statements/) | The pre-statements of the scoring reads from 6 December 2026 on, each with time stamps that can be checked, and their results. | `python pre-statements/stamp.py verify` |
 | [`RUN-RECORD.md`](RUN-RECORD.md) | What each numbered choice in the code fixed, and why. | |
 

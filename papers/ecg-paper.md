@@ -331,6 +331,69 @@ The comparisons inside this paper (between members, variants and the two ensembl
 
 *Intervals of the batched figures.* Heart ensemble 0.5375 (0.5274 to 0.5480); strap ensemble 0.5162 (0.5058 to 0.5268); closed-form stager 0.4303 (0.4194 to 0.4413). The closed-form stager is no network and has no batch. Its kappa per night has the quartiles 0.302, 0.430 and 0.536, and 11 % of its nights lie below 0.2, against 5 % for the heart ensemble and 6 % for the strap ensemble. A score that predicts, for one recording, how well a stager will agree with the experts has been built for staging from sleep-laboratory signals; it explained 42 % of the variance of the measured agreement [27]. I have no such score for the models of this paper.
 
+### 4.8 The figures of a sleep report (added 13 December 2026)
+
+Kappa asks whether each 30 seconds has the right stage. A sleep report gives other figures: the sleep time of the night, the time to fall asleep, the wake in the night, the time to the first REM sleep. One read gives the error of seven such figures on the 994 clinic nights, and the table of confusions. It was stated in a text that was time-stamped before the scoring session ran it (repository, `pre-statements/2026-12-13-night-statistics-clinic-set.md`, with the result beside it; protocol and script in `benchmarks/night-statistics`). No model ran: the read used the stored outputs of 5 December 2026, from the scoring in padded batches. Each quantity is counted on the epochs that carry a human stage, for the human scorer and for the model alike. Sleep onset is the first epoch of sleep, with no rule of persistence. The error is the mean absolute error over nights, with the central 95 % over nights drawn again 2,000 times. The constant guess gives every night one number, the median of the human scorer. The read selected no model.
+
+| Quantity | Human median | Constant guess | heart ensemble: error (central 95 %) | strap ensemble: error (central 95 %) | closed-form stager: error (central 95 %) |
+|---|---|---|---|---|---|
+| Total sleep time, min | 379.0 | 52.2 | 35.3 (33.2 to 37.6) | 34.1 (31.9 to 36.5) | 47.8 (45.5 to 50.4) |
+| Sleep efficiency, points | 85.3 | 9.8 | 7.9 (7.4 to 8.4) | 7.6 (7.1 to 8.2) | 10.7 (10.2 to 11.3) ‡ |
+| Sleep onset latency, min | 3.5 | 6.7 | 12.5 (11.0 to 14.0) ‡ | 9.6 (8.6 to 10.6) ‡ | 12.5 (11.5 to 13.5) ‡ |
+| Wake after sleep onset, min | 59.5 | 40.4 | 29.2 (27.3 to 31.2) | 30.7 (28.6 to 32.9) | 42.3 (40.1 to 44.7) † |
+| REM latency, min | 130.0 to 133.2 | 68.7 to 70.6 | 52.4 (47.7 to 57.4) | 56.6 (51.7 to 61.5) | 79.3 (74.0 to 84.6) ‡ |
+| REM sleep, min | 56.5 | 27.0 | 22.7 (21.2 to 24.1) | 21.9 (20.5 to 23.3) | 30.5 (28.8 to 32.3) ‡ |
+| Light sleep, min | 261.0 | 49.7 | 51.7 (49.1 to 54.3) † | 52.9 (50.3 to 55.6) ‡ | 51.0 (48.4 to 53.7) † |
+
+† not apart from the constant guess (the interval of the error holds the error of the guess); ‡ above it, that is worse than the guess (the whole interval lies above). No mark: below the guess. REM latency is counted on the nights that have REM sleep by both sides.
+
+| Quantity | heart ensemble: bias (95 % limits of agreement) | heart ensemble: rank correlation | strap ensemble: bias (95 % limits of agreement) | strap ensemble: rank correlation | closed-form stager: bias (95 % limits of agreement) | closed-form stager: rank correlation |
+|---|---|---|---|---|---|---|
+| Total sleep time, min | −10.8 (−108.9 to +87.2) | 0.730 | +8.9 (−88.9 to +106.7) | 0.732 | −21.6 (−137.2 to +94.1) | 0.600 |
+| Sleep efficiency, points | −2.4 (−24.2 to +19.3) | 0.637 | +2.0 (−19.9 to +23.9) | 0.613 | −4.7 (−30.6 to +21.2) | 0.422 |
+| Sleep onset latency, min | +8.4 (−40.8 to +57.6) | 0.393 | +3.8 (−32.0 to +39.6) | 0.336 | +7.1 (−31.0 to +45.3) | 0.280 |
+| Wake after sleep onset, min | +2.5 (−82.0 to +86.9) | 0.679 | −12.7 (−99.4 to +74.1) | 0.641 | +14.4 (−92.9 to +121.8) | 0.414 |
+| REM latency, min | +8.6 (−168.1 to +185.4) | 0.548 | −2.3 (−187.8 to +183.2) | 0.482 | +41.8 (−167.1 to +250.8) | 0.327 |
+| REM sleep, min | −15.3 (−73.6 to +43.0) | 0.616 | −9.2 (−68.5 to +50.1) | 0.594 | −23.4 (−91.4 to +44.6) | 0.406 |
+| Light sleep, min | +11.3 (−116.2 to +138.8) | 0.422 | +15.5 (−114.6 to +145.5) | 0.388 | +6.2 (−123.9 to +136.3) | 0.318 |
+
+Bias is the model minus the human scorer; the limits of agreement are the mean ± 1.96 SD of that difference.
+
+The heart ensemble is not below the constant guess for the sleep onset latency (above) and the minutes of light sleep (not apart). The strap ensemble is not below the constant guess for the sleep onset latency (above) and the minutes of light sleep (above). The closed-form stager is not below the constant guess for the sleep efficiency (above), the sleep onset latency (above), the wake after sleep onset (not apart), the REM latency (above), the minutes of REM sleep (above) and the minutes of light sleep (not apart).
+
+All three models are below the constant guess for the total sleep time, with errors of 34 to 48 minutes on nights whose median is 379 minutes of sleep. No model of the release, with EEG or without, is below the guess for the sleep onset latency. The human median is 3.5 minutes on these nights, so one number is hard to beat, and all three models call the onset late. The closed-form stager is below the guess for the total sleep time only.
+
+Before the read I wrote what I expected. Three guesses failed for the models of this paper. I expected too little wake after sleep onset; the bias is below zero for the strap ensemble only. I expected a rank correlation of the REM latency under 0.5; the heart ensemble has 0.548. I expected the recall of deep sleep to be the lowest of the four classes; that holds for the heart ensemble, but wake is lowest for the strap ensemble and REM sleep for the closed-form stager. Four guesses held: the range of the error of the total sleep time (30 to 55 minutes), the REM latency as the quantity with the widest limits of agreement, deep sleep that is lost mostly to light sleep (37 to 44 % of the deep epochs), and wake that is mistaken mostly for light sleep.
+
+Confusions of the heart ensemble, in per cent of the epochs of each human stage:
+
+| Human scorer | heart ensemble: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 71.9 | 26.6 | 0.4 | 1.1 | 0.719 | 0.633 | 0.673 |
+| light | 11.5 | 79.5 | 6.0 | 3.0 | 0.795 | 0.762 | 0.778 |
+| deep | 1.7 | 43.0 | 54.8 | 0.5 | 0.548 | 0.632 | 0.587 |
+| REM | 4.3 | 35.9 | 1.1 | 58.7 | 0.587 | 0.794 | 0.675 |
+
+Confusions of the strap ensemble, in per cent of the epochs of each human stage:
+
+| Human scorer | strap ensemble: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 59.8 | 36.6 | 0.8 | 2.7 | 0.598 | 0.673 | 0.633 |
+| light | 7.9 | 79.5 | 8.3 | 4.3 | 0.795 | 0.750 | 0.772 |
+| deep | 1.2 | 37.1 | 60.7 | 0.9 | 0.607 | 0.578 | 0.592 |
+| REM | 3.3 | 34.5 | 1.3 | 60.8 | 0.608 | 0.721 | 0.660 |
+
+Confusions of the closed-form stager, in per cent of the epochs of each human stage:
+
+| Human scorer | closed-form stager: wake | light | deep | REM | Recall | Precision | F1 |
+|---|---|---|---|---|---|---|---|
+| wake | 65.3 | 30.8 | 1.6 | 2.3 | 0.653 | 0.513 | 0.575 |
+| light | 15.4 | 74.3 | 7.1 | 3.2 | 0.743 | 0.726 | 0.735 |
+| deep | 2.9 | 44.3 | 52.2 | 0.6 | 0.522 | 0.570 | 0.545 |
+| REM | 13.3 | 43.1 | 1.3 | 42.3 | 0.423 | 0.703 | 0.528 |
+
+The limits of this read: one scoring of one night is not the truth, and scorers differ most at sleep onset; the nights come from one clinic; and these nights were scored for kappa several times while the models were built, although no model was chosen by a quantity of this read.
+
 ## 5 Discussion
 
 **What the figure means.** A stager fitted on 630 nights that anyone may download scores 0.54 with a breathing signal and 0.51 without, on a clinic population it never met. The figure is an estimate in the strict sense: one model, fixed before the evaluation, read once by a session that fitted nothing. It is lower than most published figures, and Table 6 and Table 4 together show how much of that gap is the test design and how much is the size of the fit.
