@@ -22,7 +22,7 @@
 [![Checks](https://github.com/Plantucha/klimbat/actions/workflows/check.yml/badge.svg)](https://github.com/Plantucha/klimbat/actions/workflows/check.yml)
 [![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=anthropic&logoColor=white)](https://claude.com/claude-code)
 
-A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)
+A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha/Tepna](https://github.com/Plantucha/Tepna)  ·  [doi:10.5281/zenodo.22068939](https://doi.org/10.5281/zenodo.22068939)
 
 **The papers as pages: [plantucha.github.io/klimbat](https://plantucha.github.io/klimbat/)**
 

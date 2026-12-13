@@ -31,7 +31,7 @@ authors:
   - family-names: Planicka
     given-names: Michal
     orcid: https://orcid.org/0009-0008-3501-3596
-version: 0.4.4
+version: 0.4.5
 date-released: "2026-12-13"
 license:
   - Apache-2.0
@@ -86,4 +86,18 @@ references:
     publisher:
       name: Zenodo
     doi: 10.5281/zenodo.24862625
+    year: 2026
+  - type: software
+    title: "Tepna — Physiological-Signal Analysis Suite"
+    authors:
+      - family-names: Planicka
+        given-names: Michal
+        orcid: "https://orcid.org/0009-0008-3501-3596"
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.22068939
+    repository-code: "https://github.com/Plantucha/Tepna"
+    url: "https://tepna.net"
+    license: Apache-2.0
+    notes: "The beat detector of the heart and strap models is the ECG engine of Tepna, commit 413963da24d36899d4a916b4dfb16b7e7096f08a."
     year: 2026

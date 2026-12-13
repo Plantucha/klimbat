@@ -4,7 +4,7 @@ Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat, the name of this set of small sleep stagers, is the Czech word for "to nod off".*
 
-DOI of this paper, all versions: [10.5281/zenodo.24862579](https://doi.org/10.5281/zenodo.24862579). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 9, of 13 December 2026, and it goes with version 0.4.4 of the code; the earlier versions are listed on the page of that DOI.
+DOI of this paper, all versions: [10.5281/zenodo.24862579](https://doi.org/10.5281/zenodo.24862579). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 10, of 13 December 2026, and it goes with version 0.4.5 of the code; the earlier versions are listed on the page of that DOI.
 
 ## Summary in plain words
 
@@ -95,7 +95,7 @@ Two sessions shared the work. The fitting session built every model and never lo
 
 For every 30 s epoch I compute 361 inputs in three signal blocks.
 
-The beats come from one ECG lead. The lead is centred on its median and divided by its median absolute deviation, so that its physical unit does not matter; a sample that is not finite is set to zero. A Pan–Tompkins detector [21] on the lead band-passed at 5 to 15 Hz finds the R peaks; each peak is refined to a fraction of a sample, and each beat gets a signal quality index. A beat is usable when its index is at least 0.3 and its interval does not span a beat that the detector rejected. The R amplitude is read on the band-passed trace. The detector is the ECG engine of the Tepna suite, which is public; the release names its version (one commit of the public repository), holds a copy of the files of that commit that the loader needs (`features/heart/tepna`) and holds the exact call (`features/heart/beats.excerpt.mjs`). The strap line uses the same beats.
+The beats come from one ECG lead. The lead is centred on its median and divided by its median absolute deviation, so that its physical unit does not matter; a sample that is not finite is set to zero. A Pan–Tompkins detector [21] on the lead band-passed at 5 to 15 Hz finds the R peaks; each peak is refined to a fraction of a sample, and each beat gets a signal quality index. A beat is usable when its index is at least 0.3 and its interval does not span a beat that the detector rejected. The R amplitude is read on the band-passed trace. The detector is the ECG engine of the Tepna suite [29], which is public; the release names its version (one commit of the public repository), holds a copy of the files of that commit that the loader needs (`features/heart/tepna`) and holds the exact call (`features/heart/beats.excerpt.mjs`). The strap line uses the same beats.
 
 The ECG block has 155 columns:
 
@@ -514,6 +514,7 @@ Funding statements, as each cohort asks: The Sleep Heart Health Study (SHHS) was
 26. Davis-Wilson H, Hegarty-Craver M, Gaur P, et al. Effects of missing data on heart rate variability measured from a smartwatch: exploratory observational study. JMIR Form Res 2025;9:e53645. doi:10.2196/53645
 27. Ganglberger W, Nasiri S, Sun H, et al. Refining sleep staging accuracy: transfer learning coupled with scorability models. Sleep 2024;47(11):zsae202. doi:10.1093/sleep/zsae202
 28. Bakker JP, Ross M, Cerny A, et al. Scoring sleep with artificial intelligence enables quantification of sleep stage ambiguity: hypnodensity based on multiple expert scorers and auto-scoring. Sleep 2023;46(2):zsac154. doi:10.1093/sleep/zsac154
+29. Planicka M. Tepna: physiological-signal analysis suite. Zenodo, software, 2026. doi:10.5281/zenodo.22068939 (all versions; code under Apache-2.0; the fits used the ECG engine of commit `413963da` of the public repository)
 
 ## Appendix A. Run ledger, including the failed variants
 

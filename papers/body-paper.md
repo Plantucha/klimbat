@@ -4,7 +4,7 @@ Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat, the name of this set of small sleep stagers, is the Czech word for "to nod off".*
 
-DOI of this paper, all versions: [10.5281/zenodo.24862625](https://doi.org/10.5281/zenodo.24862625). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 9, of 13 December 2026, and it goes with version 0.4.4 of the code; the earlier versions are listed on the page of that DOI.
+DOI of this paper, all versions: [10.5281/zenodo.24862625](https://doi.org/10.5281/zenodo.24862625). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 10, of 13 December 2026, and it goes with version 0.4.5 of the code; the earlier versions are listed on the page of that DOI.
 
 ## Summary in plain words
 
@@ -325,7 +325,7 @@ The limits of this read: one scoring of one night is not the truth, and scorers 
 
 ## 7 Reproducibility
 
-As in the companion papers, every run has a rule written before it, hashes of its scripts, a dry run and a row in the run ledger (Appendix A), the failed runs included. The fit corpora are open and listed with their licences. Per-night values of restricted cohorts are not published. The formula body ensemble can be released whole as two coefficient tables and one line of arithmetic. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. The code that reads each corpus into the common form is in the folder `loader` of the release, from version 0.2.0. The four files of the beat detector that the loader needs are in the release as well (`features/heart/tepna`), copied from one commit of its public repository; the note in that folder names the commit. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
+As in the companion papers, every run has a rule written before it, hashes of its scripts, a dry run and a row in the run ledger (Appendix A), the failed runs included. The fit corpora are open and listed with their licences. Per-night values of restricted cohorts are not published. The formula body ensemble can be released whole as two coefficient tables and one line of arithmetic. At publication the coefficient tables, the fitting and scoring code and the fitted network weights are released under open licences. Code is under Apache-2.0; weights, coefficient tables, text and figures are under CC BY 4.0. The attribution notice each fit corpus asks for goes with them. The code that reads each corpus into the common form is in the folder `loader` of the release, from version 0.2.0. The four files of the beat detector that the loader needs are in the release as well (`features/heart/tepna`), copied from one commit of the public repository of the Tepna suite [T4]; the note in that folder names the commit. Only weights fitted on open corpora are released, none that met a private recording. No recording, no per-night value and nothing from a restricted cohort is released. Nothing is released before publication.
 
 ## Acknowledgements
 
@@ -362,6 +362,7 @@ The data records and data papers of the fit corpora are listed once, in the refe
 - [T1] Ghassemi MM, Moody BE, Lehman LH, Song C, Li Q, Sun H, Mark RG, Westover MB, Clifford GD. You Snooze, You Win: the PhysioNet/Computing in Cardiology Challenge 2018. Comput Cardiol (2010) 2018;45. doi:10.22489/cinc.2018.049 (PMID 34796237; 1,983 recordings, of which the 994 with public labels are the test nights of this work)
 - [T2] Cohen J. A coefficient of agreement for nominal scales. Educ Psychol Meas 1960;20(1):37-46. doi:10.1177/001316446002000104
 - [T3] Kleiber K, Smith CJ, Beck SD, et al. Familiarization with ambulatory sleep and blood pressure monitoring is necessary for representative data collection. Physiol Rep 2023;11(20):e15843. doi:10.14814/phy2.15843
+- [T4] Planicka M. Tepna: physiological-signal analysis suite. Zenodo, software, 2026. doi:10.5281/zenodo.22068939 (all versions; code under Apache-2.0; the fits used the ECG engine of commit `413963da` of the public repository)
 
 
 ## Appendix A. Run ledger

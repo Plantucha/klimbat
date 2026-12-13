@@ -71,7 +71,8 @@ this code writes: `rsp` also held body-position columns and `oxy1` movement colu
 both (`--drop`), so no released model reads them, and they are not built here.
 
 The heart tables need a beat detector. It is the ECG engine of the
-[Tepna suite](https://github.com/Plantucha/Tepna) (Apache-2.0), and a copy of the four files it needs is in
+[Tepna suite](https://github.com/Plantucha/Tepna) (Apache-2.0,
+[doi:10.5281/zenodo.22068939](https://doi.org/10.5281/zenodo.22068939)), and a copy of the four files it needs is in
 [`features/heart/tepna/`](../features/heart/tepna/), in the version the fits used. The loader reads that copy. `--tepna DIR`
 makes it read the same files from a checkout of Tepna instead.
 [`features/heart/beats.excerpt.mjs`](../features/heart/beats.excerpt.mjs) gives the commit of each file
