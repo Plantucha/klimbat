@@ -34,6 +34,7 @@ A byproduct project of **[Tepna](https://tepna.net)**  ·  [github.com/Plantucha
 git clone https://github.com/Plantucha/klimbat && cd klimbat
 python check_repo.py            # the repository checks itself: no recording and no weight file needed
 python examples/one_night.py    # one public night (29 MB): signal, then table, then one stage per 30 s
+node examples/my_night.mjs night.csv   # a night of your own oximeter (time, SpO2, pulse): one stage per 30 s
 ```
 
 The example needs Python 3 with numpy, and Node.js 20 or later. No GPU and no account. The formulas and the
@@ -41,6 +42,8 @@ smallest EEG network are in the repository. The other weights are six files on t
 [latest release](https://github.com/Plantucha/klimbat/releases/latest): four archives, `MANIFEST.json` and
 `SHA256SUMS`.
 `python reproducibility/fetch_weights.py --kind strap` downloads one archive, checks it and unpacks it.
+`examples/my_night.mjs` needs Node.js alone. It runs the oximeter formula, which was tested on the oximeters of
+sleep laboratories and on no consumer device; the head of the file says what to expect.
 The versions that the checks run with are in `requirements.txt` (numpy) and in `requirements-full.txt`
 (with SciPy and PyTorch, for the networks).
 
