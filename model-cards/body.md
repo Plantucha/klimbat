@@ -56,6 +56,10 @@ From the paper, Section 6.
 - A fitted way to weigh the two members gave no gain over the plain average, and one network on all
   signals together scored 0.04 lower. With 267 nights I cannot tell whether a better method would win.
 - Every limit of both members, their padded-batch scoring included.
+- **Agreement is lower in older sleepers, on severe apnoea and on the nights of men; each difference is small.** Read on
+  13 December 2026 on five restricted cohorts, differences inside cohorts ([apnoea severity](../pre-statements/2026-12-12-kappa-by-apnoea-severity.result.md), [sex and age](../pre-statements/2026-12-13-kappa-by-sex-and-age.result.md)). Nights at 65 and over against
+  nights under 65: −0.047. Apnoea index of 30 and over against under 5: −0.047. Women against men: +0.040. Pooled, the
+  line reads 0.66 on nights under 50 and 0.49 at 75 and over. Differences between groups, not effects: the older nights and the nights of men also have more apnoea.
 
 ## Do not conclude
 

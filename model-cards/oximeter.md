@@ -77,7 +77,10 @@ From the paper, Section 6, and the tests here.
   finding rests on one set of 97 nights.
 - **Four classes.** Light sleep is not split, and the fit corpora were scored under more than one manual.
 - **Cost.** The line needs 20 network passes for a night. The formula needs none.
-- Scores fall in older and sicker cohorts (paper, Section 4.2).
+- **Expect clearly lower agreement at 65 and over and on the nights of men.** Read on 13 December 2026 on five restricted
+  cohorts, differences inside cohorts ([apnoea severity](../pre-statements/2026-12-12-kappa-by-apnoea-severity.result.md), [sex and age](../pre-statements/2026-12-13-kappa-by-sex-and-age.result.md)). Nights at 65 and over against nights under 65: −0.067. Women against
+  men: +0.053. Apnoea index of 30 and over against under 5: −0.044 (small). Pooled, the line reads 0.59 on nights under
+  50 and 0.41 at 75 and over; 0.52 on the nights of women and 0.45 on those of men. Differences between groups, not effects: the older nights and the nights of men also have more apnoea.
 
 ## Do not conclude
 

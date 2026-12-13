@@ -88,6 +88,11 @@ From the paper, Section 6.
 - The waveform network is small and its settings were a first guess.
 - The formula's gain over its earlier version is small, and it is weaker on one apnoea corpus.
 - Four classes only.
+- **Expect clearly lower agreement at 65 and over, and on severe apnoea with a strap.** Read on 13 December 2026 on five
+  restricted cohorts, differences inside cohorts ([apnoea severity](../pre-statements/2026-12-12-kappa-by-apnoea-severity.result.md), [sex and age](../pre-statements/2026-12-13-kappa-by-sex-and-age.result.md)). Nights at 65 and over against nights under 65: heart line
+  −0.052, strap line −0.068. Apnoea index of 30 and over against under 5: heart line −0.043 (small), strap line −0.053.
+  Women against men: heart line +0.032, strap line +0.049 (small). Pooled, the heart line reads 0.65 on nights under 50
+  and 0.47 at 75 and over; the strap line 0.61 and 0.41. Differences between groups, not effects: the older nights and the nights of men also have more apnoea.
 
 ## Do not conclude
 

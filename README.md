@@ -253,7 +253,7 @@ lesson of the project.**
 
 - Deep sleep is the hardest stage for every model without EEG. Of the minutes of deep sleep of one night the heart, strap and formula lines know no more than one number for every night, the oximeter line knows less, and the body line a little more ([`benchmarks/n3-duration`](benchmarks/n3-duration/README.md)).
 - A frontal headband under-reports deep sleep.
-- Scores fall in older and sicker cohorts.
+- Scores fall with age, with apnoea and on the nights of men. Inside five restricted cohorts, nights at 65 and over score 0.05 to 0.07 below nights under 65, nights with severe apnoea (index of 30 and over) 0.04 to 0.05 below nights with an index under 5, and the nights of men 0.03 to 0.05 below those of women, for the heart, strap, oximeter and body lines alike. Pooled, the heart line reads 0.65 on nights under 50 and 0.47 at 75 and over; the oximeter line 0.59 and 0.41. These are differences between groups, not effects ([apnoea severity](pre-statements/2026-12-12-kappa-by-apnoea-severity.result.md), [sex and age](pre-statements/2026-12-13-kappa-by-sex-and-age.result.md)).
 - Every model stages a finished night. None works on a live signal.
 - No figure here is for a consumer ring or chest strap. The heart, strap, oximeter and body lines were tested on the sensors of sleep studies and on one research wrist device.
 - The repository holds no page that runs the models; it holds what such a page needs.
