@@ -99,7 +99,7 @@ a label of these nights. It does not mean that the nights were scored once.
 
 The scoring session scored the clinic set more than once while I built the oximeter and body lines
 (seven reads for the oximeter line). A rule written first governed each read, and the papers list every
-read. A figure chosen after several reads is somewhat optimistic, and I give no correction for it.
+read. A figure chosen after several reads is somewhat optimistic, and I give no correction for it. The reads of the clinic set for this release are final, and the scoring session plans no further read of this set.
 
 ---
 
