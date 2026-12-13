@@ -295,7 +295,7 @@ What is needed to check the work, and to run a released model on your own signal
 | [`tests/`](tests/) | What the chain does when a sensor is absent, drops out or sends a filler value. That a fit script reads the folder the loader builds. The reader of the clinic test set, on a made-up record. | `python tests/missing_signal.py` · `python tests/fit_reads_loader.py` · `python tests/clinic_set_reader.py` |
 | [`model-cards/`](model-cards/) | One page per model family: what it predicts, what it needs, where it fails, what not to conclude. | |
 | [`reproducibility/`](reproducibility/) | What can be made again, at five levels of cost, and what cannot. The corpus manifest, the data licences, a scorer, and one command per paper. | `python reproducibility/reproduce.py --paper eeg` |
-| [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol, script and the first run on the released models. | `python benchmarks/n3-duration/n3_duration.py --selftest` |
+| [`benchmarks/`](benchmarks/) | The deep-sleep duration benchmark: protocol, script and the first run on the released models. The night-statistics benchmark (the figures of a sleep report and the tables of confusions): protocol and script, written before its first run. | `python benchmarks/n3-duration/n3_duration.py --selftest`, `python benchmarks/night-statistics/night_stats.py --selftest` |
 | [`pre-statements/`](pre-statements/) | The pre-statements of the scoring reads from 6 December 2026 on, each with time stamps that can be checked, and their results. | `python pre-statements/stamp.py verify` |
 | [`RUN-RECORD.md`](RUN-RECORD.md) | What each numbered choice in the code fixed, and why. | |
 

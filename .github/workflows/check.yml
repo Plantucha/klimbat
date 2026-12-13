@@ -45,6 +45,8 @@ jobs:
         run: python tests/missing_signal.py
       - name: Deep-sleep duration benchmark (its own known answers)
         run: python benchmarks/n3-duration/n3_duration.py --selftest
+      - name: Night-statistics benchmark (its own known answers)
+        run: python benchmarks/night-statistics/night_stats.py --selftest
       - name: Network code (smallest network against its stored answer)
         run: python networks/check_networks.py
       - name: Reader of the clinic test set and the copied beat detector (a made-up record)
