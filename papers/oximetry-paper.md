@@ -15,7 +15,7 @@ On 994 clinic nights that my models had never seen, the best model agrees with h
 ## Terms used in this paper
 
 - **Ensemble.** A finished stager: one model, or the average of a few models, that gives a stage for every 30 s of a night.
-- **Four classes.** Wake, light sleep (N1 and N2), deep sleep (N3) and REM.
+- **Four classes.** Wake, light sleep (N1 and N2), deep sleep (N3) and REM. N1 is not given apart: it is the stage on which human scorers agree least (kappa 0.24 in a meta-analysis [17]), and most sleep trackers for home use report these four classes.
 - **Kappa.** Cohen's kappa: agreement with the human scorer beyond chance; 0 is chance, 1 is full agreement.
 - **Fit side, out of fold.** Scores on the open recordings used for fitting, each night scored by a model that did not see that person. These figures guided choices and are not estimates.
 - **Blind.** Scores on recordings that no model saw, evaluated once per question by a separate scoring session that fitted nothing. These are the estimates.
@@ -138,7 +138,7 @@ This gives the formula the context that a per-epoch model lacks. A night's first
 
 ### 3.7 Statistics
 
-Agreement is Cohen's kappa [16] over all epochs of a cohort, four classes, at the largest posterior. Differences between two models on the same nights use a paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval; the smallest p this allows is 0.001. The stability of the public-cohort figure is shown by 2,000 random subsets of 134 subjects (run 68.4). Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker. On the clinic set, at three limits fixed before the read (no column of the epoch itself measured, under a quarter, under half), the marker would remove up to 1.1 % of the epochs and change the kappa by 0.000 to −0.005; it would raise no figure.
+Agreement is Cohen's kappa [16] over all epochs of a cohort, four classes, at the largest posterior. Differences between two models on the same nights use a paired bootstrap over subjects, 1,000 resamples, 95 % percentile interval; the smallest p this allows is 0.001. The stability of the public-cohort figure is shown by 2,000 random subsets of 134 subjects (run 68.4). Every figure scores every epoch that carries a human stage. The released code can mark an epoch with no measured value as not scored; no figure of this paper applies that marker. On the clinic set, at three limits fixed before the read (no column of the epoch itself measured, under a quarter, under half), the marker would remove up to 1.1 % of the epochs and change the kappa by 0.000 to −0.005; it would raise no figure. **Many tests.** This paper reports many pre-stated tests on few test sets. Each interval is a 95 % interval for its own test, and I apply no correction for the number of tests. Among so many tests some intervals will exclude zero by chance, so a difference that passes its rule narrowly should be read with that in mind. The run ledger (Appendix A) lets a reader count the tests.
 
 ## 4. Results
 
@@ -275,7 +275,7 @@ The rows differ in three ways at once: the input (a waveform against two 1 Hz nu
 
 ## 6. Limitations
 
-Five limits bear on how these figures should be read.
+Six limits bear on how these figures should be read.
 
 First, the public cohort is not a clean test of the level of this ensemble. It was read seven times as the ensemble was built (run 71.5). Those reads guided development; the reads of section 4.8 came after the release and selected nothing. Each evaluation had its rule written first, and the seed-confirmed difference of section 4.1 is protected by that rule; but the level, 0.510, is the figure of a cohort that guided development. The restricted cohorts were read later and fewer times, and they are the cleaner estimate. The public cohort also comes from one clinic, so it measures one sensor chain and one scoring practice.
 
@@ -286,6 +286,8 @@ Third, the output has four classes. Light sleep is not split, and the fit corpor
 Fourth, cost and setting. The ensemble needs five passes of the feature network and fifteen of the raw-seconds network per night. And no test here is a home night with a consumer ring and a simultaneous scored EEG: every test signal comes from the oximeter of a sleep study or, in one set, from a research wrist device.
 
 Fifth, the minutes of deep sleep. Kappa does not say how well a model measures the amount of deep sleep of a night. On the clinic set the ensemble's count has a mean absolute error of 31.9 minutes a night (central 95 % 30.2 to 33.6) and the closed-form stager's 33.5 (31.9 to 35.2); one constant guess for every night has 29.7. For the amount of deep sleep of a night both are worse than the constant (folder `benchmarks/n3-duration` of the release; batched outputs, run of 5 December 2026).
+
+Sixth, no independent repetition. One person, working with AI assistance, fitted and scored everything in this paper. The scoring session is kept apart from the fitting session by procedure and by records, not by a second institution. No other group has yet repeated a figure of this paper; the release holds what a repetition needs.
 
 ## 7. Reproducibility
 
@@ -307,6 +309,8 @@ Funding statements, as each cohort asks: The Sleep Heart Health Study (SHHS) was
 - **Not a medical device.** These models and formulas do not diagnose or treat any condition and are not FDA or CE cleared. They are for research and personal use only. © 2026 Michal Planicka; text and figures under CC BY 4.0.
 - **Use of AI.** The analysis code, the runs and the drafting of this text were done with AI assistance under the author's direction. The author set the questions and the rules, made every decision recorded in the run ledger, and is responsible for the content. No AI system is an author.
 - **Competing interests.** None declared.
+- **Funding.** The work had no outside funding.
+- **Ethics.** I collected no data for this work. It is a secondary analysis of recordings that their creators published for reuse, or that a research resource provides under a data-use agreement. Approval by an ethics board and the consent of the participants were matters for the creators of each corpus, whose publications are cited. I held no key to the identity of any participant and made no attempt to identify one.
 
 ## References
 

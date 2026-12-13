@@ -238,12 +238,14 @@ lesson of the project.**
 | Idea | What happened |
 |---|---|
 | **A ring alone, with the heartbeat taken from the finger pulse** | A ring has no ECG, so I took heartbeat times from the pulse wave of the finger sensor and fed them to the heart network. On 66 open nights it gained 0.08. On 2,029 unseen nights it lost 0.02 against the oximeter network alone. A check without labels showed why: the pulse wave matched 98.8 % of ECG beats on the open nights but 94.1 % on the unseen ones. |
-| **One network on all body signals** | I gave one network the heart, belt and oximeter inputs together. It scored 0.04 below the plain average of the two separate stagers. Few open recordings carry every signal, so the joint network had little to learn from. |
+| **One network on all body signals** | I gave one network the heart, belt and oximeter inputs together. It scored 0.04 below the plain average of the two separate stagers. Few open recordings carry every signal, so the joint network had little to learn from. In a second try the network learned from every night, with one group of signals hidden at random during the fit, so that it can stage from whatever is present. With both signals it then equalled the plain average, and with the oximeter alone it equalled the oximeter network. With the heart alone it lost 0.015. Not adopted. |
 | **A learned way to combine the stagers** | I fitted a small model to weigh the stagers' outputs. It gave no gain over the plain average. |
 | **A richer oximeter formula** | I let the formula use products of its inputs in a compact form. It gained 0.025 on my own data and lost 0.003 on unseen nights. |
 | **A pretrained clinical-ECG model as the heart stager** | I used an openly licensed model, which others trained on short hospital ECGs, as a fixed front end with a small sleep model on top. It scored 0.39 alone and lowered the heart line when mixed in. Its makers built it for a different task; the result says nothing against the model itself. |
 | **Pulse-wave beats in the heart formula** | I gave the formula beats from the finger pulse in place of ECG beats. It lost 0.04 to 0.05, mostly in recognising wake. |
 | **A deep-sleep correction for the EEG network** | The EEG network finds too little deep sleep on some nights. A correction raised its deep-sleep amount on nights where a heart-based estimate disagreed. It gained 0.058 on 60 nights of one clinic. On 730 unseen nights it changed nothing (−0.002): it found more of the true deep sleep but also called more light sleep deep. Not adopted. |
+| **One number to repair the deep-sleep amount of the EEG formula** | The formula finds too little deep sleep on some clinics. I raised its deep-sleep score by one factor (1.25) and read 175 nights of four open corpora that the formula was not fitted on. The error of the deep-sleep minutes did not fall (−0.7 minutes, interval spans zero). Two corpora had too little deep sleep and gained; one had too much and one was right, and both got worse. One number moves every clinic the same way. Not adopted. |
+| **Loss terms for the amount of deep sleep, smallest EEG network** | I added terms to the fit that reward the right amount of deep sleep and sharper stage boundaries. The best variant lowered the error of the deep-sleep minutes by 0.55 minutes where the rule asked for 1.0, on my own data. Not adopted, and not sent to unseen nights. |
 | **The first EEG formula on a frontal headband** | It scored 0.36 where the rule asked for 0.50. Frontal electrodes show much less deep sleep than laboratory electrodes, and the formula had not been built for that. |
 | **More recordings in the heart fit** | Adding three more open corpora, and later the public clinic nights, gave gains too small for the rule, or a small loss. Not adopted. |
 
@@ -256,6 +258,7 @@ lesson of the project.**
 - No figure here is for a consumer ring or chest strap. The heart, strap, oximeter and body lines were tested on the sensors of sleep studies and on one research wrist device.
 - The repository holds no page that runs the models; it holds what such a page needs.
 - The clinic test set was scored more than once, and the smallest EEG network's second cohort is not blind for it.
+- One person built and scored everything here. No other group has repeated a figure yet.
 - The MrOS figures of the heart feature member are a lower bound, because the beat detector discards good beats there. A repaired step raises the feature member from 0.4919 to 0.5058; the released step stays the default.
 
 Each paper has a limitations section and a full list of runs, failed runs included.
