@@ -18,6 +18,11 @@ Appendix A of each paper. They were not stamped, and their dates rest on my word
 A text is never edited after its stamp. A correction is a new file with its own stamps, and the first file
 stays.
 
+**Texts from 12 December 2026 on.** A text of that date or later was stamped before its read, and it was
+pushed to this repository together with its result, in one push, not before the read. For these texts the
+order of step 1 and step 2 rests on the time stamps alone, and each of their results says so. The stamps
+were made for that: they do not depend on the date of a push.
+
 ## The stamps
 
 Only the SHA-256 of a file leaves the machine. Each file gets three stamps.
@@ -81,3 +86,5 @@ answered by a time stamp.
 | [`2026-12-08-beat-quality-step-repair.md`](2026-12-08-beat-quality-step-repair.md), [note 1](2026-12-08-beat-quality-step-repair.note-1.md), [note 2](2026-12-08-beat-quality-step-repair.note-2.md) | A repaired beat quality step (every figure of a beat read at its own position; the limit of the extreme-value term in time, not in samples) under the released heart and strap feature networks, on five restricted cohorts and the 994 clinic nights | read; [result](2026-12-08-beat-quality-step-repair.result.md): no set falls by more than 0.003, so the repaired step is taken for the heart feature tables; on MrOS the feature member rises by 0.0140; two service stamps; the Bitcoin proof was begun later the same day |
 | [`2026-12-08-waveform-difference-four-cohorts.md`](2026-12-08-waveform-difference-four-cohorts.md) | The heart line minus its feature member on the pool of four restricted cohorts, without MrOS, from the posteriors of the read of 7 December | [result](2026-12-08-waveform-difference-four-cohorts.result.md): −0.0072 (−0.0092 to −0.0054), as expected; two service stamps; the Bitcoin proof was begun later the same day |
 | [`2026-12-08-not-scored-limit.md`](2026-12-08-not-scored-limit.md) | A higher limit for the not-scored marker (measured share of an epoch under 0.25 and under 0.50) for the heart feature member, from the posteriors of the read of 7 December | [result](2026-12-08-not-scored-limit.result.md): no higher limit is recommended; the marker would lower the clinic figure by at most 0.011, not raise it; [note 1](2026-12-08-not-scored-limit.note-1.md): the count without labels, and one model run before the read; two service stamps; the Bitcoin proof was begun later the same day |
+| [`2026-12-12-kappa-by-apnoea-severity.md`](2026-12-12-kappa-by-apnoea-severity.md) | Kappa of the oximeter, heart, strap and body lines by band of apnoea severity, on five restricted cohorts, from the posteriors of the reads of 6 and 7 December | read; [result](2026-12-12-kappa-by-apnoea-severity.result.md): inside the cohorts, kappa on nights with an index of 30 and over is 0.04 to 0.05 below kappa on nights under 5, for every line |
+| [`2026-12-13-kappa-by-sex-and-age.md`](2026-12-13-kappa-by-sex-and-age.md) | Kappa of the same four lines by sex and by age, on the same nights and posteriors | read; [result](2026-12-13-kappa-by-sex-and-age.result.md): inside the cohorts, kappa on the nights of women is 0.03 to 0.05 above that of men, and kappa at 65 and over is 0.05 to 0.07 below that under 65, for every line |
