@@ -1,0 +1,9 @@
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
+# For the networks and the fit scripts as well:
+#   python -m pip install -r requirements-full.txt
+# This takes PyTorch from the package index. The checks of this repository use the processor build:
+#   python -m pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+scipy==1.18.1
+torch==2.14.0

@@ -20,7 +20,7 @@ compared. More options add more: your copy of the open corpora, the released wei
 |---|---|---|---|---|
 | 1 | The checks: feature code, formulas, smallest network, behaviour with absent signal. All on synthetic signals | Python with numpy, Node.js | a minute | `reproduce.py --paper P` |
 | 2 | One prediction from one public recording, checked bit for bit | 29 MB download | a minute | `python examples/one_night.py` |
-| 3 | Every released weight file: checksum, shape, parameter count, one run | the release archives (1.5 GB), torch | minutes | `reproduce.py --paper P --weights DIR` |
+| 3 | Every released weight file: checksum, shape, parameter count, one run | the release archives (1.5 GB; `fetch_weights.py --kind all --dest DIR` downloads and checks them), torch | minutes | `reproduce.py --paper P --weights DIR` |
 | 4 | The input tables of the fits, from the open corpora, compared file by file with my checksums | the corpora of the paper (some are large) | hours | `reproduce.py --paper P --data DIR` |
 | 5 | The fits themselves | level 4, a graphics card | days | commands in [`fit/README.md`](../fit/README.md) |
 

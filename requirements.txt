@@ -1,0 +1,6 @@
+# Copyright 2026 Michal Planicka
+# SPDX-License-Identifier: Apache-2.0
+# What the quick start, the formulas and the benchmarks need:
+#   python -m pip install -r requirements.txt
+# The checks of this repository run with this version (.github/workflows/check.yml).
+numpy==2.5.4

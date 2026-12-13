@@ -54,7 +54,9 @@ jobs:
       - name: Waveform input of the clinic test set (a made-up record)
         run: python reproducibility/clinic_waves.py --selftest
       - name: Time stamps of the pre-statements (no network)
-        run: python pre-statements/stamp.py selftest && python pre-statements/stamp.py verify
+        run: python pre-statements/stamp.py --selftest && python pre-statements/stamp.py verify
+      - name: Download script of the weights (a made-up release, no network)
+        run: python reproducibility/fetch_weights.py --selftest
       - name: A fit script reads the folder the loader builds (synthetic nights, one pass)
         run: python tests/fit_reads_loader.py
       - name: Self-tests of the fit scripts
@@ -67,4 +69,4 @@ jobs:
           python unet67.py --selftest
           python unet70.py --selftest
           python unet72.py --selftest
-          python wave95.py selftest
+          python wave95.py selftest   # this record takes the word without the dashes

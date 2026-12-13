@@ -40,6 +40,9 @@ The example needs Python 3 with numpy, and Node.js 20 or later. No GPU and no ac
 smallest EEG network are in the repository. The other weights are six files on the
 [latest release](https://github.com/Plantucha/klimbat/releases/latest): four archives, `MANIFEST.json` and
 `SHA256SUMS`.
+`python reproducibility/fetch_weights.py --kind strap` downloads one archive, checks it and unpacks it.
+The versions that the checks run with are in `requirements.txt` (numpy) and in `requirements-full.txt`
+(with SciPy and PyTorch, for the networks).
 
 **Before you rely on it:**
 
@@ -339,6 +342,7 @@ They are attached to the [release page](https://github.com/Plantucha/klimbat/rel
 The code, the formulas and the same weight files are also archived with a DOI: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). Each DOI on this page names all versions of its record and opens the newest one.
 `MANIFEST.json` lists each with its checksum, and `SHA256SUMS` holds the checksums of the four archives and of `MANIFEST.json`:
 `sha256sum -c SHA256SUMS` in the folder of the downloads checks them.
+`python reproducibility/fetch_weights.py --kind eeg` (or `heart`, `oximeter`, `strap`, `all`) does the download, the two checks and the unpacking for one kind of signal.
 
 The loader that reads each published corpus into the form the fit scripts expect is in [`loader/`](loader/).
 I ran it again on every night of every open corpus and compared each table with the one the fit had read;

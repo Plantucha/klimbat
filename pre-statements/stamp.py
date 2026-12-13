@@ -393,7 +393,7 @@ def selftest():
 
 
 def main(a):
-    if a == ['selftest']: return selftest()
+    if a in (['selftest'], ['--selftest']): return selftest()
     if len(a) >= 2 and a[0] == 'stamp':
         ps = [os.path.abspath(p) for p in a[1:]]
         bad = sum(stamp(p) + ots_stamp(p) for p in ps); b2, _ = verify(with_pre(ps)); bad += b2; add_to_list(ps)

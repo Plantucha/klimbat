@@ -5,7 +5,8 @@
 1. every relative link and image of every Markdown file points to a file that exists, and its anchor to a heading;
 2. every code file carries a licence line and parses (Python) ;
 3. no file holds a path of a private machine;
-4. the HTML pages of the papers are what papers/build_html.py makes from the Markdown source."""
+4. the HTML pages of the papers are what papers/build_html.py makes from the Markdown source;
+5. the requirement files and the workflows name the same versions."""
 import ast, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -70,6 +71,16 @@ def main():
     print("citation: %d facts of CITATION.cff checked against the papers and the tags" % n_cff)
     rc = subprocess.call([sys.executable, os.path.join(ROOT, "papers", "build_html.py"), "--check"])
     bad += rc != 0
+    pins = set()
+    for f in ("requirements.txt", "requirements-full.txt"):
+        with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
+            pins |= {ln.strip() for ln in fh if "==" in ln and not ln.startswith("#")}
+    installed = set()
+    for f in [x for x in F if x.startswith(".github/workflows/") and x.endswith(".yml")]:
+        with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
+            installed |= set(re.findall(r"pip install ([A-Za-z0-9_.\-]+==[0-9.]+)", fh.read()))
+    for pin in sorted(pins ^ installed):
+        print("version %s is in %s only" % (pin, "the requirement files" if pin in pins else "a workflow")); bad += 1
     print("all checks passed" if not bad else "%d check(s) FAILED" % bad)
     return 1 if bad else 0
 
