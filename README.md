@@ -343,6 +343,10 @@ The code, the formulas and the same weight files are also archived with a DOI: [
 The loader that reads each published corpus into the form the fit scripts expect is in [`loader/`](loader/).
 I ran it again on every night of every open corpus and compared each table with the one the fit had read;
 [`loader/expected/README.md`](loader/expected/README.md) gives the result for each table and every difference.
+For the clinic test set this comparison is complete: I built the seven tables of all 994 nights without the labels and
+compared them with the tables the scoring read. 994 of 994 nights are equal in every cell, for each table, and the
+EEG series are equal in every sample (5,515,476,000 samples). The loader refused no night, and no count of this
+comparison is open ([`loader/CORPORA.md`](loader/CORPORA.md)).
 
 The beat detector is here as well. The heart code starts from a series of beats, and
 [`features/heart/tepna/`](features/heart/tepna/README.md) holds the four files of Tepna that find them, in the
