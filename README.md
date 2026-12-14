@@ -176,6 +176,37 @@ MrOS figure of the feature member is a lower bound: 0.4919, and 0.5058 with the 
 described under the feature code below
 ([note 2](pre-statements/2026-12-07-restricted-cohorts-heart-strap.note-2.md)).
 
+**Beside a published heart-rate stager, on the same nights.** One openly licensed published stager reads
+an ECG lead as the strap line does: SleepECG 1.0.0 with its shipped classifier. I ran it as shipped on
+12,429 nights of four restricted cohorts that neither it nor any model here was fitted on, and the scoring
+session scored all on three classes (wake, non-REM, REM).
+
+| Kappa, three classes | Pool | SHHS visit 1 | SHHS visit 2 | MrOS | CFS |
+|---|---|---|---|---|---|
+| Heart line (ECG and belt) | 0.5867 | 0.6667 | 0.5906 | 0.4833 | 0.7556 |
+| Strap line (ECG only) | 0.5302 | 0.6346 | 0.5492 | 0.3989 | 0.7099 |
+| Published stager, with start time, age and sex | 0.5058 | 0.4345 | 0.5734 | 0.5431 | 0.4607 |
+| Published stager, with the start time only | 0.5079 | 0.4387 | 0.5707 | 0.5449 | 0.4763 |
+| Strap line minus stager | +0.0244 (+0.0189 to +0.0297) | +0.2001 | −0.0242 | −0.1441 | +0.2492 |
+| Heart line minus stager | +0.0810 (+0.0756 to +0.0862) | +0.2323 | +0.0172 | −0.0597 | +0.2949 |
+
+| Recall / precision, pool | wake | non-REM | REM |
+|---|---|---|---|
+| Heart line | 0.604 / 0.946 | 0.959 / 0.699 | 0.511 / 0.819 |
+| Strap line | 0.533 / 0.946 | 0.955 / 0.672 | 0.495 / 0.753 |
+| Published stager, with start time, age and sex | 0.867 / 0.640 | 0.662 / 0.798 | 0.400 / 0.702 |
+| Published stager, with the start time only | 0.862 / 0.644 | 0.668 / 0.796 | 0.402 / 0.691 |
+
+By the rule written before the read, the strap line is not worse than the stager on the pool, and it is
+better. **Do not read that as a ranking.** Two limits are as large as the result. On its authors' own test
+nights the stager reached kappa 0.55 in my run against the 0.70 of its documentation, so I may feed it
+worse than its authors do; I gave it beats from its own detector, and its own reader takes annotated beat
+times. And the cohorts disagree: the stager is clearly better than both lines in MrOS and clearly worse in
+SHHS visit 1 and CFS. The lines here call sleep too often; the stager calls wake too often. Text, result and
+a look at the feeding without labels:
+[`pre-statements/`](pre-statements/2026-12-13-published-heart-stager-same-nights.result.md)
+([note 1](pre-statements/2026-12-13-published-heart-stager-same-nights.note-1.md)).
+
 **Heart formula: kappa 0.43.** The same two-pass form as the EEG formula, on the heart measurements.
 
 The released heart models are refits on **twelve open corpora**. The experiments listed under what did

@@ -4,7 +4,7 @@ Michal Planicka (ORCID 0009-0008-3501-3596), Tepna project
 
 *Klimbat, the name of this set of small sleep stagers, is the Czech word for "to nod off".*
 
-DOI of this paper, all versions: [10.5281/zenodo.24862579](https://doi.org/10.5281/zenodo.24862579). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 11, of 13 December 2026, and it goes with version 0.4.6 of the code; the earlier versions are listed on the page of that DOI.
+DOI of this paper, all versions: [10.5281/zenodo.24862579](https://doi.org/10.5281/zenodo.24862579). Code, formulas and network weights: [10.5281/zenodo.24862629](https://doi.org/10.5281/zenodo.24862629). This is version 11, of 14 December 2026, and it goes with version 0.4.6 of the code; the earlier versions are listed on the page of that DOI.
 
 ## Summary in plain words
 
@@ -394,6 +394,43 @@ Confusions of the closed-form stager, in per cent of the epochs of each human st
 
 The limits of this read: one scoring of one night is not the truth, and scorers differ most at sleep onset; the nights come from one clinic; and these nights were scored for kappa several times while the models were built, although no model was chosen by a quantity of this read.
 
+### 4.9 A published heart-rate stager on the same nights (added 14 December 2026)
+
+Table 6 compares with published stagers by the figures of their abstracts, each on its own data. One read puts an openly licensed published stager and the two released ensembles on the same nights. The stager is SleepECG, version 1.0.0, with its shipped classifier `wrn-gru-mesa` [30]. It reads beat intervals, the clock time of the start of the recording, and the age and sex of the person, and it gives wake, non-REM and REM. Its authors fitted it on 1,773 nights of the Multi-Ethnic Study of Atherosclerosis, so that cohort is out. Four restricted cohorts stay, on which neither side was fitted: the two visits of the Sleep Heart Health Study, the Osteoporotic Fractures in Men Study and the Cleveland Family Study. Neither side is blind there in the strict sense: the stager's authors report it on 1,000 nights of the Sleep Heart Health Study, and I had read my ensembles on all four cohorts on four classes (Section 4.2). The read was stated in a text that was time-stamped before it (repository, `pre-statements/2026-12-13-published-heart-stager-same-nights.md`, with the result beside it). I ran the stager as shipped and without labels: its own beat detector on the ECG lead that my waveform network read, default settings, nothing tuned. The scoring session then scored every arm once. For my ensembles the posteriors of light and deep sleep were added before the stage was taken. The night set is the 12,429 nights of 9,114 persons that every arm staged; the stager refused 7 further nights. Every arm is scored on the epochs on which the stager gives a stage; it gave none on 0.2 % to 1.0 % of the scored epochs of a cohort.
+
+**Table 8. Three-class kappa (wake, non-REM, REM) on the same nights, never fitted by either side; central 95 % over persons drawn again 2,000 times inside each study.**
+
+| | Pool | SHHS visit 1 | SHHS visit 2 | MrOS | CFS |
+|---|---|---|---|---|---|
+| nights | 12,429 | 5,128 | 2,650 | 3,921 | 730 |
+| heart ensemble (ECG and belt) | 0.5867 (0.5831 to 0.5904) | 0.6667 | 0.5906 | 0.4833 | 0.7556 |
+| strap ensemble (ECG only) | 0.5302 (0.5264 to 0.5340) | 0.6346 | 0.5492 | 0.3989 | 0.7099 |
+| published stager, with start time, age and sex | 0.5058 (0.5013 to 0.5104) | 0.4345 | 0.5734 | 0.5431 | 0.4607 |
+| published stager, with the start time only | 0.5079 (0.5034 to 0.5124) | 0.4387 | 0.5707 | 0.5449 | 0.4763 |
+| strap ensemble minus stager | +0.0244 (+0.0189 to +0.0297) | +0.2001 (+0.1928 to +0.2070) | −0.0242 (−0.0342 to −0.0141) | −0.1441 (−0.1531 to −0.1354) | +0.2492 (+0.2305 to +0.2676) |
+| heart ensemble minus stager | +0.0810 (+0.0756 to +0.0862) | +0.2323 (+0.2249 to +0.2391) | +0.0172 (+0.0073 to +0.0267) | −0.0597 (−0.0686 to −0.0509) | +0.2949 (+0.2766 to +0.3123) |
+
+**Table 9. Recall and precision on the pool of Table 8.**
+
+| | wake: recall / precision | non-REM: recall / precision | REM: recall / precision |
+|---|---|---|---|
+| heart ensemble | 0.604 / 0.946 | 0.959 / 0.699 | 0.511 / 0.819 |
+| strap ensemble | 0.533 / 0.946 | 0.955 / 0.672 | 0.495 / 0.753 |
+| published stager, with start time, age and sex | 0.867 / 0.640 | 0.662 / 0.798 | 0.400 / 0.702 |
+| published stager, with the start time only | 0.862 / 0.644 | 0.668 / 0.796 | 0.402 / 0.691 |
+
+The rule of the text was read on the pooled difference. The strap ensemble, which like the stager reads one ECG lead and no other sensor, is not worse than the stager and it is better: +0.0244, with the lower end of the interval above zero. The heart ensemble, which reads a second sensor, is 0.0810 higher. Two limits are as large as that result, and I do not claim from it that my ensembles are the better stagers.
+
+*The check of the stager did not hold.* The text set one check of my use of the stager: its kappa on those nights of its authors' published test list that are in the night set (929 of 1,000). Its documentation prints kappa 0.70 and accuracy 0.83 for the list. In my run it reached 0.5462 and 0.7271, under the floor of 0.60 that the text had set. So my feeding of the stager may differ from its authors', and every figure of the stager in Tables 8 and 9 may be lower than what its authors would get on the same nights. One known difference: the stager's own reader of this cohort takes beat times from the annotation files of the dataset, and I gave it beats from its own detector on the ECG, as a user with a recording and no annotation would.
+
+*The pool hides opposite results.* In SHHS visit 1 and in CFS both ensembles are 0.20 to 0.29 above the stager. In SHHS visit 2 the strap ensemble is 0.024 below it and the heart ensemble 0.017 above it. In MrOS the stager is better than both, by 0.144 against the strap ensemble. The stager's own figure runs from 0.43 to 0.57 over the cohorts and my ensembles' from 0.40 to 0.76, in a different order. The pooled difference is therefore a mean of large differences of both signs, weighted by the sizes of these four cohorts, and a fifth cohort could move it either way. Without MrOS the strap ensemble is 0.1286 above the stager (0.1227 to 0.1343). MrOS is the cohort whose heart tables lack a beat interval in 47.5 % of the epochs (above); the stager's detector, on the same lead, gave a stage on 99 % of them. That points at my beat step as the loser in this cohort, and the read does not prove it.
+
+The two sides err in opposite directions (Table 9). My ensembles call sleep too often: they find 53 % to 60 % of the wake epochs, and 95 % of their wake calls are right. The stager finds 87 % of the wake, and 64 % of its wake calls are right. Both find REM poorly. Age and sex did not help the stager: with them its pooled kappa is 0.0021 lower (0.0007 to 0.0035). By apnoea severity both fall alike: inside the cohorts, from an index under 5 to an index of 30 and over, the strap ensemble loses 0.0701 (0.0596 to 0.0806) of three-class kappa and the stager 0.0669 (0.0534 to 0.0803).
+
+*A look at the feeding, without labels.* The text asked for a look at my feeding of the stager if its check failed (repository, note 1 to the pre-statement). Every recording has a start time in its header, and 96 % to 100 % of them lie between 18:00 and midnight. The lead is the one my waveform network read. On 30 sampled nights a cohort the detector finds 58 to 87 beats a minute, and as many on the inverted lead. One difference from clean beat times shows: on a part of the nights the stager's detector puts extra beats between true ones. Beat intervals under 0.3 s are 18 % of all intervals on the median sampled night of SHHS visit 2, and 0.6 % to 2.8 % in the other cohorts. The stager calls about half of all epochs wake in every cohort (46 % to 58 %). None of this is shown to be the cause, and the gap to the documented figure stays unexplained. The clean test is the stager fed with the annotated beat times on its test list; that would be a new read with its own text.
+
+What I take from the read: on recordings of these four cohorts neither my ensembles nor this stager is ahead everywhere, the stager is the better tool on MrOS, and my use of it fell short of its documented figure on its own test nights. No model and no released file was changed after the read.
+
 ## 5 Discussion
 
 **What the figure means.** A stager fitted on 630 nights that anyone may download scores 0.54 with a breathing signal and 0.51 without, on a clinic population it never met. The figure is an estimate in the strict sense: one model, fixed before the evaluation, read once by a session that fitted nothing. It is lower than most published figures, and Table 6 and Table 4 together show how much of that gap is the test design and how much is the size of the fit.
@@ -404,7 +441,7 @@ The limits of this read: one scoring of one night is not the truth, and scorers 
 
 **Why the formula is behind the network.** Context. The network places REM and deep sleep from 40 to 80 minutes of surrounding night (Table 5); the formula's second pass gives it part of that view and recovers a third of the gap (with thirteen corpora). A table cannot yet read a night the way a recurrent layer does.
 
-**Comparison with published work.** Table 6 sets my figures beside six published heart-signal stagers. None is like for like: each was fitted on restricted or private recordings, most are tested inside the same cohorts, and class counts differ. The nearest design to mine is the independent test of [5] on the same 993-subject clinic set that carries my estimate. That model was fitted on more than 10,000 restricted nights (8,299 and 2,033 of two cohorts) and scores kappa 0.55 there, with 72 % accuracy (Table 7).
+**Comparison with published work.** Table 6 sets my figures beside six published heart-signal stagers. One further stager, openly licensed, I ran myself on the same nights as my ensembles (Section 4.9). None is like for like: each was fitted on restricted or private recordings, most are tested inside the same cohorts, and class counts differ. The nearest design to mine is the independent test of [5] on the same 993-subject clinic set that carries my estimate. That model was fitted on more than 10,000 restricted nights (8,299 and 2,033 of two cohorts) and scores kappa 0.55 there, with 72 % accuracy (Table 7).
 
 **Table 6. Published heart-signal stagers (figures as their abstracts state them).**
 
@@ -453,7 +490,7 @@ The third test was the large one. On a restricted family cohort scored blind by 
 
 ## 6 Limitations
 
-One clinic challenge set carries the estimate, and its population is referred patients with one night each. The restricted-cohort table belongs to the earlier ensemble; the present ensemble was read there on 7 December 2026 and is below its feature member (Section 4.2). The ECG lead differs between corpora and I made no per-lead analysis beyond a label-free look at 40 nights a cohort (Section 4.2). I report four classes and no five-class figure. The waveform network is small and its settings were a first guess, so its row is a floor for that route. No home-recorded strap night with labels exists in my data: the strap ensemble is a clinic ECG read without the belt, not a strap recording. The closed-form stager's gain over its predecessor is small, and it is weaker on one apnoea corpus. Deep sleep is the weak class of the released heart ensemble (recall 0.55). The strap ensemble is weakest on wake and the formula on REM.
+One clinic challenge set carries the estimate, and its population is referred patients with one night each. The one comparison with a published stager on the same nights (Section 4.9) used that stager below its documented figure, and its four cohorts disagree in sign. The restricted-cohort table belongs to the earlier ensemble; the present ensemble was read there on 7 December 2026 and is below its feature member (Section 4.2). The ECG lead differs between corpora and I made no per-lead analysis beyond a label-free look at 40 nights a cohort (Section 4.2). I report four classes and no five-class figure. The waveform network is small and its settings were a first guess, so its row is a floor for that route. No home-recorded strap night with labels exists in my data: the strap ensemble is a clinic ECG read without the belt, not a strap recording. The closed-form stager's gain over its predecessor is small, and it is weaker on one apnoea corpus. Deep sleep is the weak class of the released heart ensemble (recall 0.55). The strap ensemble is weakest on wake and the formula on REM.
 
 *No independent repetition.* One person, working with AI assistance, fitted and scored everything in this paper. The scoring session is kept apart from the fitting session by procedure and by records, not by a second institution. No other group has yet repeated a figure of this paper; the release holds what a repetition needs.
 
@@ -515,6 +552,7 @@ Funding statements, as each cohort asks: The Sleep Heart Health Study (SHHS) was
 27. Ganglberger W, Nasiri S, Sun H, et al. Refining sleep staging accuracy: transfer learning coupled with scorability models. Sleep 2024;47(11):zsae202. doi:10.1093/sleep/zsae202
 28. Bakker JP, Ross M, Cerny A, et al. Scoring sleep with artificial intelligence enables quantification of sleep stage ambiguity: hypnodensity based on multiple expert scorers and auto-scoring. Sleep 2023;46(2):zsac154. doi:10.1093/sleep/zsac154
 29. Planicka M. Tepna: physiological-signal analysis suite. Zenodo, software, 2026. doi:10.5281/zenodo.22068939 (all versions; code under Apache-2.0; the fits used the ECG engine of commit `413963da` of the public repository)
+30. Brunner C, Hofer F. SleepECG: a Python package for sleep staging based on heart rate. J Open Source Softw 2023;8(86):5411. doi:10.21105/joss.05411 (used here: version 1.0.0, BSD-3-Clause, classifier `wrn-gru-mesa`)
 
 ## Appendix A. Run ledger, including the failed variants
 

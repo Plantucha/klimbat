@@ -166,6 +166,21 @@ From the paper, Section 6.
   −0.052, strap line −0.068. Apnoea index of 30 and over against under 5: heart line −0.043 (small), strap line −0.053.
   Women against men: heart line +0.032, strap line +0.049 (both small). Pooled, the heart line reads 0.65 on nights under 50
   and 0.47 at 75 and over; the strap line 0.61 and 0.41. Differences between groups, not effects: the older nights and the nights of men also have more apnoea.
+- **On three classes, by apnoea severity, and beside a published stager.** Read on 14 December 2026 on 12,429 nights of four
+  restricted cohorts ([result](../pre-statements/2026-12-13-published-heart-stager-same-nights.result.md)). Kappa on wake, non-REM and REM:
+
+  | Apnoea-hypopnoea index | nights | heart line | strap line |
+  |---|---|---|---|
+  | under 5 | 3,299 | 0.633 | 0.584 |
+  | 5 to under 15 | 4,285 | 0.593 | 0.537 |
+  | 15 to under 30 | 2,874 | 0.563 | 0.507 |
+  | 30 and over | 1,971 | 0.533 | 0.466 |
+  | all | 12,429 | 0.587 | 0.530 |
+
+  An openly licensed published heart-rate stager (SleepECG 1.0.0, as shipped) reads 0.506 on the same nights. It is clearly
+  better than both lines in the MrOS cohort (0.543 against 0.483 and 0.399) and clearly worse in two others. In my run it stayed
+  below its documented figure on its authors' test nights (0.55 against 0.70), so this is not a ranking. Both lines find only
+  53 % to 60 % of the wake epochs on these recordings: **they call sleep too often.**
 
 ## Do not conclude
 
