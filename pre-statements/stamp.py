@@ -48,6 +48,8 @@ installed. Exit code 0 when every check holds."""
 import datetime, glob, hashlib, os, re, subprocess, sys, tempfile, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Plain http, as the services publish their addresses: the request holds only the SHA-256 of the file, and the reply
+# is a signed statement that OpenSSL verifies, so a changed reply fails.
 SERVICES = {'digicert': 'http://timestamp.digicert.com', 'sectigo': 'http://timestamp.sectigo.com'}
 # the organization that must stand in the certificate that signed a stamp with this name
 PINS = {'digicert': 'DigiCert, Inc.', 'sectigo': 'Sectigo Limited'}
@@ -167,9 +169,13 @@ def ots_upgrade(path):
     """Fetch the path into a Bitcoin block from the calendar servers, once a block holds it."""
     out = path + '.ots'; prog = ots_program()
     if not os.path.exists(out) or not prog: print(f'  note  {os.path.basename(out)}: no proof file or no `ots` program'); return 0
-    subprocess.run([prog, 'upgrade', out], capture_output=True, timeout=180)
+    r = subprocess.run([prog, 'upgrade', out], capture_output=True, timeout=180)
     if os.path.exists(out + '.bak'): os.remove(out + '.bak')
-    _, state = ots_check(path); print(f'  ok    {os.path.basename(out)}: {state}'); return 0
+    _, state = ots_check(path)
+    if r.returncode:      # the program failed, or no block holds the value yet: say what it said, not 'ok'
+        said = (r.stderr or r.stdout).decode('utf-8', 'replace').strip().replace('\n', ' ')[-160:]
+        print(f'  note  {os.path.basename(out)}: `ots upgrade` ended with status {r.returncode} ({said}); the proof file: {state}'); return 0
+    print(f'  ok    {os.path.basename(out)}: {state}'); return 0
 
 
 class OtsError(Exception):

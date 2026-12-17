@@ -59,6 +59,30 @@ function parseTime(cell) {
   return { t: Number.isNaN(d) ? NaN : d / 1000, clock: false };
 }
 
+/* one CSV line -> its cells. A separator inside double quotes belongs to the cell; "" inside quotes is one quote. */
+function cut(line, sep) {
+  const out = [];
+  let cur = '',
+    quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else quoted = !quoted;
+    } else if (ch === sep && !quoted) {
+      out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out.map((c) => c.trim());
+}
+
+/* a pulse column that is there but holds no number: the formula then ran on blood oxygen alone */
+export const pulseEmpty = (rows) => !!rows.pulse && !Array.from(rows.pulse).some(Number.isFinite);
+
 /* the CSV text -> { t, spo2, pulse (or null), dropped, columns }. Rows without a readable time are dropped and counted. */
 export function readCsv(text, want = {}) {
   const lines = text
@@ -66,8 +90,8 @@ export function readCsv(text, want = {}) {
     .split(/\r?\n/)
     .filter((l) => l.trim() !== '');
   if (lines.length < 2) throw new Refused('the file has no rows under its header');
-  const sep = [',', ';', '\t'].map((c) => [lines[0].split(c).length, c]).sort((a, b) => b[0] - a[0])[0][1];
-  const cells = (l) => l.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
+  const sep = [',', ';', '\t'].map((c) => [cut(lines[0], c).length, c]).sort((a, b) => b[0] - a[0])[0][1];
+  const cells = (l) => cut(l, sep);
   const head = cells(lines[0]);
   const find = (kind, must) => {
     const j = want[kind] !== undefined ? head.indexOf(want[kind]) : head.findIndex((h) => NAMES[kind].test(h));
@@ -175,6 +199,7 @@ function run(file, want, out) {
   console.log(`   blood oxygen measured in ${(100 * r.valid).toFixed(0)} % of the seconds`);
   if (rows.dropped) warn.push(`${rows.dropped} row(s) had no time that can be read and were left out.`);
   if (!rows.pulse) warn.push('No pulse-rate column: the formula ran on blood oxygen alone. It was fitted with both, and it is weaker with one.');
+  if (pulseEmpty(rows)) warn.push('The pulse-rate column holds no value: the formula ran on blood oxygen alone. It was fitted with both, and it is weaker with one.');
   if (sec.step > 1.5) warn.push(`One reading every ${sec.step.toFixed(0)} s: each was held until the next. The fits read one value a second; no night like this one was tested.`);
   if (sec.seconds > 14 * 3600) warn.push('The file is longer than 14 hours. The formula takes the whole file as one night in bed; cut it to the time in bed.');
   if (sec.seconds < 3 * 3600) warn.push('The file is shorter than 3 hours. The formula uses the position in the night, so a part of a night is staged as if it were a whole one.');
@@ -229,6 +254,10 @@ function selftest() {
   const gap = 'seconds,SpO2,pulse\n' + rows.filter((r) => r[0] < 3600 || r[0] >= 5400).map((r) => r.join(',')).join('\n'),
     g = stage(gap);
   ok['25 minutes without a reading are not staged'] = g.length === 480 && g.slice(121, 179) === '-'.repeat(58) && !g.slice(0, 118).includes('-');
+  ok['a comma inside a quoted column name is not a separator'] = stage(plain.replace('seconds,SpO2,pulse', 'seconds,"SpO2, %",pulse')) === a;
+  ok['a decimal comma inside a quoted cell is read'] = stage('seconds,SpO2,pulse\n' + rows.map((r) => `${r[0]},"${r[1]},0",${r[2]}`).join('\n')) === a;
+  const blank = readCsv('seconds,SpO2,pulse\n' + rows.map((r) => r[0] + ',' + r[1] + ',').join('\n'));
+  ok['a pulse column with no value is told apart from one with values'] = pulseEmpty(blank) && !pulseEmpty(readCsv(plain)) && !pulseEmpty(readCsv('seconds,SpO2\n' + rows.map((r) => r[0] + ',' + r[1]).join('\n')));
   const noPulse = stage('seconds,SpO2\n' + rows.map((r) => r[0] + ',' + r[1]).join('\n'));
   ok['a night without a pulse column is staged'] = noPulse.length === 480 && /^[WLDR]+$/.test(noPulse);
   const slow = stage('seconds,SpO2,pulse\n' + madeUp(4, 4).map((r) => r.join(',')).join('\n'));

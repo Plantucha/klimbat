@@ -1,0 +1,12 @@
+Klimbat
+Copyright 2026 Michal Planicka
+
+Code: Apache License, Version 2.0 (file LICENSE).
+Formulas, texts, papers and figures: CC BY 4.0 (file LICENSE-CC-BY-4.0.txt).
+Each corpus stays under its own licence (file ATTRIBUTION.md).
+
+The folder features/heart/tepna/ holds four files copied from Tepna
+(Apache-2.0, the same author). The NOTICE file of Tepna is carried with
+them, unchanged: features/heart/tepna/NOTICE.
+
+Not a medical device (file DISCLAIMER.md).

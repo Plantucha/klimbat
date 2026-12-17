@@ -15,7 +15,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 def files():
     out = []
     for d, ds, fs in os.walk(ROOT):
-        ds[:] = [x for x in ds if x not in (".git", "__pycache__", "node_modules")]
+        # not the repository: hidden folders (but the workflows), caches, and a virtual environment under any name
+        ds[:] = [x for x in ds if x not in ("__pycache__", "node_modules", "venv", "env")
+                 and not (x.startswith(".") and x != ".github")
+                 and not os.path.exists(os.path.join(d, x, "pyvenv.cfg"))]
         out += [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, "/") for f in fs]
     return sorted(out)
 
@@ -37,7 +40,7 @@ def main():
             if not os.path.exists(tgt): print("broken link  %s -> %s" % (f, u)); bad += 1
             elif frag and tgt.endswith(".md") and frag not in anchors(tgt): print("no such heading  %s -> %s" % (f, u)); bad += 1
     print("links: %d relative links checked" % n_links)
-    code = [x for x in F if x.endswith((".py", ".mjs"))]
+    code = [x for x in F if x.endswith((".py", ".mjs", ".js"))]
     for f in code:
         t = open(os.path.join(ROOT, f), encoding="utf-8").read()
         if "SPDX-License-Identifier" not in t: print("no licence line  %s" % f); bad += 1
@@ -68,6 +71,7 @@ def main():
     n_cff += 1
     if not v: print("citation file  no version line"); bad += 1
     elif tv and tuple(int(k) for k in v.groups()) < max(tv): print("citation file  version is older than the newest tag"); bad += 1
+    if not tv: print("citation: note  this clone has no version tag (a shallow clone has none): the version of CITATION.cff was not compared with a tag")
     print("citation: %d facts of CITATION.cff checked against the papers and the tags" % n_cff)
     rc = subprocess.call([sys.executable, os.path.join(ROOT, "papers", "build_html.py"), "--check"])
     bad += rc != 0
