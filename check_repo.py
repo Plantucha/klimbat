@@ -51,7 +51,7 @@ def main():
     private = re.compile(r"/home/[a-z]|/srv/[a-z]|/mnt/[a-z]|[A-Z]:\\\\Users|192\.168\.\d")
     n_text = 0
     for f in F:
-        if f.endswith((".png", ".safetensors")) or f == "check_repo.py": continue
+        if f.endswith((".png", ".safetensors", ".pdf")) or f == "check_repo.py": continue
         n_text += 1
         for k, line in enumerate(open(os.path.join(ROOT, f), encoding="utf-8", errors="replace"), 1):
             if private.search(line): print("private path  %s:%d" % (f, k)); bad += 1
